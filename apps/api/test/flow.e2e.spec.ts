@@ -357,6 +357,14 @@ run('PharmTrack end-to-end', () => {
     const logs = await prisma.patientAccessLog.findMany({ where: { patientId: 'PAT-4', action: 'reports.controlled-drugs' } });
     expect(logs.length).toBeGreaterThanOrEqual(2);
     await api().get('/api/v1/reports/controlled-drugs').set(H('PHARMACY_TECHNICIAN', 'u-tech')).expect(403);
+
+    // A return of a controlled drug needs a different witness too, and SupplyTrack gets it.
+    const lineId = ok.body.lines[0].id;
+    await api().post(`/api/v1/dispensing/lines/${lineId}/returns`).set(PHARMACIST).send({ quantity: 2, reason: 'Patient discharged' }).expect(400);
+    await api().post(`/api/v1/dispensing/lines/${lineId}/returns`).set(PHARMACIST).send({ quantity: 2, reason: 'Patient discharged', witnessedBy: 'u-pharm-1' }).expect(400);
+    await api().post(`/api/v1/dispensing/lines/${lineId}/returns`).set(PHARMACIST).send({ quantity: 2, reason: 'Patient discharged', witnessedBy: 'u-pharm-2' }).expect(201);
+    const queued = await prisma.outboxEvent.findFirstOrThrow({ where: { type: 'stock.return', payload: { path: ['reference'], equals: `dispense-line:${lineId}` } } });
+    expect(queued.payload).toMatchObject({ hptCode: 'GE12856', quantity: 2, witnessedBy: 'u-pharm-2' });
   });
 
   it('substitutes only within the substitution group, with a note', async () => {
@@ -381,7 +389,7 @@ run('PharmTrack end-to-end', () => {
     await api().post(`/api/v1/dispensing/lines/${line.id}/returns`).set(PHARMACIST).send({ quantity: 30, reason: 'Too many' }).expect(400);
     await api().post(`/api/v1/dispensing/lines/${line.id}/returns`).set(PHARMACIST).send({ quantity: 7, reason: 'Course stopped by doctor' }).expect(201);
     await app.get(OutboxService).dispatchDue();
-    expect(supply.returns).toHaveLength(1);
+    expect(supply.returns.filter((r: any) => r.hptCode === 'GE10160')).toHaveLength(1);
     expect(clinitrack.events.some((e) => e.type === 'dispense.returned' && e.payload.quantity === 7)).toBe(true);
   });
 

@@ -51,7 +51,8 @@ more than once.
 ```json
 POST /stock/returns
 { "storeId": "STORE-OPD", "hptCode": "…", "batchNumber": "B123", "quantity": 7,
-  "reason": "Course stopped by doctor", "reference": "dispense-line:<uuid>" }
+  "reason": "Course stopped by doctor", "reference": "dispense-line:<uuid>",
+  "witnessedBy": "u-pharm-2" }        (controlled drugs only: who witnessed the return)
 ```
 
 ### 6. Stock-out report

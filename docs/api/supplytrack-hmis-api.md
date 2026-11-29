@@ -38,8 +38,8 @@ In **PharmTrack**:
 | Commit (outbox) | `POST /integration/hmis/stocklevel` `{ reference, storeCode, dispensedOn, witnessName?, lines: [{ item: <HPT>, quantity, batchNumber }] }`. SupplyTrack takes stock from the batches named, so the batch on the label is the batch taken out. The reference is a hash of PharmTrack's key (SupplyTrack allows 60 characters), so a retry is a duplicate there. |
 | Controlled drugs | The witness (PharmTrack user id) is sent as `witnessName`; SupplyTrack records it on the stock movements. |
 | Release | Nothing to release. |
-| Return to stock (outbox) | `POST /integration/hmis/returns` `{ reference, storeCode, item, batchNumber, quantity, reason }`: back on the batch it was dispensed from, at most what was dispensed there through the API. A dispense made with `SUPPLYTRACK_BATCHES=untracked` cannot be returned by batch (dead letter: adjust in SupplyTrack). Controlled-drug returns need a witness in SupplyTrack, which PharmTrack's return does not record yet, so they dead-letter too. |
-| Stock-out report | Not sent: a dead letter; SupplyTrack works stock-outs out itself and pushes `stock.out`. Download PharmTrack's report as CSV. |
+| Return to stock (outbox) | `POST /integration/hmis/returns` `{ reference, storeCode, item, batchNumber, quantity, reason, witnessName? }`: back on the batch it was dispensed from, at most what was dispensed there through the API. Controlled drugs need a witness on the return (PharmTrack asks for one and sends it as `witnessName`). A dispense made with `SUPPLYTRACK_BATCHES=untracked` cannot be returned by batch (dead letter: adjust in SupplyTrack). |
+| Stock-out report | Not sent: SupplyTrack works stock-outs out from its own stock and pushes `stock.out`. The outbox entry completes with nothing sent; the report stays in PharmTrack (screen and CSV). |
 
 ## Events from SupplyTrack
 

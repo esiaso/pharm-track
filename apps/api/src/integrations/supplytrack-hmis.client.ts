@@ -22,8 +22,9 @@ import { SupplyTrackClient } from './supplytrack.client';
  * self-contained token (store, item, batches, witness); `commit` (from the
  * outbox) posts the dispense to `/stocklevel` with each batch named;
  * `release` has nothing to undo. A controlled-drug witness is sent as
- * `witnessName` (PharmTrack's user id). Stock-out reports are not taken over
- * the API: SupplyTrack works stock-outs out itself and pushes stock.out events.
+ * `witnessName` (PharmTrack's user id), on dispenses and returns. Stock-out
+ * reports are not sent: SupplyTrack works stock-outs out itself and pushes
+ * stock.out events.
  */
 @Injectable()
 export class HmisApiSupplyTrackClient extends SupplyTrackClient {
@@ -110,12 +111,18 @@ export class HmisApiSupplyTrackClient extends SupplyTrackClient {
         batchNumber: req.batchNumber,
         quantity: req.quantity,
         reason: req.reason.slice(0, 500),
+        ...(req.witnessedBy ? { witnessName: req.witnessedBy } : {}),
       },
     });
   }
 
+  /**
+   * Not sent: SupplyTrack works stock-outs out from its own stock and tells
+   * PharmTrack with stock.out events, so the report stays in PharmTrack
+   * (screen and CSV). The outbox entry completes with nothing to send.
+   */
   async submitStockOutReport(): Promise<{ reference?: string }> {
-    throw new IntegrationError('SupplyTrack takes no stock-out reports over its API yet: download the report as CSV instead.', undefined, false);
+    return {};
   }
 }
 
