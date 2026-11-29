@@ -2,9 +2,17 @@
 
 import { useRouter } from 'next/navigation';
 import { FormEvent, useEffect, useState } from 'react';
-import { IconCheck, Logo } from '../../components/Icons';
+import { PharmTrackLogo, SuiteIcon, SynergyOneWordmark } from '../../components/Brand';
+import { IconClipboard, IconRepeat, IconShield } from '../../components/Icons';
+import { BRAND } from '../../lib/brand';
 import { ssoEnabled } from '../../lib/auth';
 import { ROLES, useSession } from '../../lib/session';
+
+const HIGHLIGHTS = [
+  { icon: IconClipboard, text: 'Signed prescriptions straight from CliniTrack' },
+  { icon: IconShield, text: 'Allergy, interaction and dose checks before every dispense' },
+  { icon: IconRepeat, text: 'Refills, SMS reminders and stock from SupplyTrack' },
+];
 
 const roleLabel = (r: string) => r.charAt(0) + r.slice(1).toLowerCase().replace(/_/g, ' ');
 
@@ -47,14 +55,12 @@ export default function LoginPage() {
 
   return (
     <div className="login">
-      <main className="login-main">
-        <div className="login-card">
-          <div className="brand"><Logo size={36} /><span>Pharm<b>Track</b></span></div>
-          <div>
-            <h1>Sign in</h1>
-            <p className="muted">
-              {sso ? 'Use your SynergyOne account to open the pharmacy module.' : 'Choose who to work as. This is the development sign-in.'}
-            </p>
+      <div className="login-shell">
+        <main className="login-main">
+          <PharmTrackLogo size="lg" endorsement />
+          <div className="login-title">
+            <h1>Sign in to {BRAND.product}</h1>
+            <p>{BRAND.descriptor}</p>
           </div>
 
           {sso === true && (
@@ -81,25 +87,38 @@ export default function LoginPage() {
               </div>
               <button className="primary block">Sign in</button>
               <p className="dev-note small">
-                Development mode: the API must run with <code>AUTH_MODE=dev-headers</code>. Set the <code>NEXT_PUBLIC_SSO_*</code> settings to sign in with SynergyOne.
+                Development sign-in: the API must run with <code>AUTH_MODE=dev-headers</code>. Set the <code>NEXT_PUBLIC_SSO_*</code> settings to sign in with SynergyOne.
               </p>
             </form>
           )}
-        </div>
-        <p className="muted small login-foot">PharmTrack · SynergyOne pharmacy module</p>
-      </main>
 
-      <aside className="login-aside" aria-hidden="true">
-        <div className="login-aside-inner">
-          <h2>Pharmacy work, in one place</h2>
-          <ul>
-            <li><IconCheck />Prescriptions arrive signed from CliniTrack</li>
-            <li><IconCheck />Safety checks before every dispense</li>
-            <li><IconCheck />Stock from SupplyTrack, billing back to CliniTrack</li>
-            <li><IconCheck />Refill reminders by SMS</li>
-          </ul>
-        </div>
-      </aside>
+          <div className="developed-by">
+            <span>Developed by</span>
+            {/* The corporate logo is supplied on white: it keeps a white tile in dark mode too. */}
+            <span className="corp-tile"><img src="/synergy-informatics-logo.png" alt={BRAND.company} width={115} height={34} /></span>
+          </div>
+        </main>
+
+        <aside className="login-aside" aria-hidden="true">
+          <div className="suite-head">
+            <SuiteIcon size={64} />
+            <div>
+              <SynergyOneWordmark inverse />
+              <small>Application Suite</small>
+            </div>
+          </div>
+          <div className="login-pitch">
+            <p className="pitch-title">{BRAND.tagline}</p>
+            <p className="pitch-text">Dispensing, medication safety and refills for the hospital pharmacy.</p>
+            <ul>
+              {HIGHLIGHTS.map((h) => (
+                <li key={h.text}><span className="pitch-icon"><h.icon width={18} height={18} /></span>{h.text}</li>
+              ))}
+            </ul>
+          </div>
+          <p className="suite-tagline">{BRAND.suiteTagline}</p>
+        </aside>
+      </div>
     </div>
   );
 }

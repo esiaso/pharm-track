@@ -11,15 +11,26 @@ const inter = localFont({
   display: 'swap',
   variable: '--font-inter',
 });
+// Montserrat for brand headlines, as in the SynergyOne brand framework (SIL OFL 1.1, see app/fonts/Montserrat-OFL.txt).
+const montserrat = localFont({
+  src: './fonts/montserrat-latin-wght.woff2',
+  weight: '100 900',
+  display: 'swap',
+  variable: '--font-montserrat',
+});
 
-export const metadata = { title: 'PharmTrack', description: 'SynergyOne pharmacy management' };
+export const metadata = {
+  title: 'PharmTrack · SynergyOne',
+  description: 'Pharmacy management, dispensing and medication safety. Part of the SynergyOne Suite.',
+  icons: { icon: '/favicon.svg' },
+};
 
 // Applies the saved light/dark choice before the first paint.
 const themeScript = `try{var t=localStorage.getItem('pt-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={inter.variable} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${montserrat.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
