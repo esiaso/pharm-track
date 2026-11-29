@@ -12,28 +12,42 @@ import {
 
 type NavItem = { href: string; label: string; icon: ComponentType<SVGProps<SVGSVGElement>>; roles?: string[] };
 
-const NAV: { title: string; items: NavItem[] }[] = [
+type NavGroup = { title: string; items: NavItem[] };
+
+/** Sidebar sections. Each one folds away; the choice is remembered on this browser. */
+const NAV: NavGroup[] = [
   {
-    title: 'Main menu',
+    title: 'Pharmacy',
     items: [
       { href: '/', label: 'Overview', icon: IconHome },
       { href: '/dispensing', label: 'Dispensing', icon: IconPill },
       { href: '/refills', label: 'Refills', icon: IconRepeat },
       { href: '/patients', label: 'Patients', icon: IconUsers },
+    ],
+  },
+  {
+    title: 'Medicines',
+    items: [
       { href: '/formulary', label: 'Formulary', icon: IconBook },
+      { href: '/content', label: 'Clinical content', icon: IconFlask, roles: ['PHARMACIST'] },
     ],
   },
   {
     title: 'Management',
     items: [
       { href: '/reports', label: 'Reports', icon: IconChart, roles: ['PHARMACIST'] },
-      { href: '/content', label: 'Clinical content', icon: IconFlask, roles: ['PHARMACIST'] },
       { href: '/integrations', label: 'Integrations', icon: IconPlug, roles: ['PHARMACIST'] },
+    ],
+  },
+  {
+    title: 'Administration',
+    items: [
       { href: '/privacy', label: 'Data protection', icon: IconShield, roles: ['ADMINISTRATOR'] },
       { href: '/settings', label: 'Settings', icon: IconSettings, roles: ['ADMINISTRATOR', 'PHARMACIST'] },
     ],
   },
 ];
+const NAV_KEY = 'pt-nav-open';
 
 const roleLabel = (r: string) => r.toLowerCase().replace(/_/g, ' ');
 const isActive = (path: string | null, href: string) => (href === '/' ? path === '/' : !!path?.startsWith(href));
@@ -44,6 +58,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   useEffect(() => setMenuOpen(false), [path]);
+  // The sign-in page and the SSO callback stand on their own, without the menu.
+  if (path === '/login' || path?.startsWith('/auth/')) return <>{children}</>;
   return (
     <div className={`shell${collapsed ? ' collapsed' : ''}`}>
       <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} onCollapse={() => setCollapsed(!collapsed)} />
@@ -64,10 +80,43 @@ function useNav() {
   return NAV.map((g) => ({ ...g, items: g.items.filter((n) => !n.roles || hasRole(session, ...n.roles)) })).filter((g) => g.items.length);
 }
 
+/**
+ * Which sidebar sections are unfolded. By default the first section and the one
+ * holding the current page; after that, whatever the user chose. Going to a page
+ * in a folded section (from search, say) unfolds it.
+ */
+function useOpenGroups(path: string | null) {
+  const [open, setOpen] = useState<Record<string, boolean>>({});
+  useEffect(() => {
+    try {
+      setOpen((o) => ({ ...JSON.parse(localStorage.getItem(NAV_KEY) ?? '{}'), ...o }));
+    } catch {
+      /* storage unavailable */
+    }
+  }, []);
+  const activeGroup = NAV.find((g) => g.items.some((n) => isActive(path, n.href)))?.title;
+  // Unfold on moving into another section, but keep a folded section folded across reloads.
+  const lastGroup = useRef(activeGroup);
+  useEffect(() => {
+    if (activeGroup === lastGroup.current) return;
+    lastGroup.current = activeGroup;
+    if (activeGroup) setOpen((o) => (o[activeGroup] ? o : { ...o, [activeGroup]: true }));
+  }, [activeGroup]);
+  const isOpen = (title: string) => open[title] ?? (title === NAV[0]!.title || title === activeGroup);
+  const toggle = (title: string) =>
+    setOpen((o) => {
+      const next = { ...o, [title]: !isOpen(title) };
+      try { localStorage.setItem(NAV_KEY, JSON.stringify(next)); } catch { /* private mode */ }
+      return next;
+    });
+  return { isOpen, toggle };
+}
+
 function Sidebar({ open, onClose, onCollapse }: { open: boolean; onClose: () => void; onCollapse: () => void }) {
   const path = usePathname();
   const groups = useNav();
   const { session, status } = useSession();
+  const { isOpen, toggle } = useOpenGroups(path);
   return (
     <aside className={`sidebar${open ? ' open' : ''}`} aria-label="Main navigation">
       <div className="sidebar-head">
@@ -76,20 +125,29 @@ function Sidebar({ open, onClose, onCollapse }: { open: boolean; onClose: () => 
         <button className="icon-btn ghost show-mobile" onClick={onClose} aria-label="Close menu"><IconClose /></button>
       </div>
       <nav className="sidebar-nav">
-        {groups.map((g) => (
-          <div key={g.title} className="nav-group">
-            <p className="nav-title">{g.title}</p>
-            <ul>
-              {g.items.map((n) => (
-                <li key={n.href}>
-                  <Link href={n.href} className={`nav-item${isActive(path, n.href) ? ' active' : ''}`} aria-current={isActive(path, n.href) ? 'page' : undefined}>
-                    <n.icon /><span>{n.label}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+        {groups.map((g) => {
+          const hasActive = g.items.some((n) => isActive(path, n.href));
+          const expanded = isOpen(g.title);
+          const id = `nav-${g.title.toLowerCase()}`;
+          return (
+            <div key={g.title} className={`nav-group${expanded ? ' open' : ''}`}>
+              <button type="button" className="nav-toggle" aria-expanded={expanded} aria-controls={id} onClick={() => toggle(g.title)}>
+                <span>{g.title}</span>
+                {!expanded && hasActive && <span className="nav-dot" role="img" aria-label="Current page is in this section" />}
+                <IconChevronDown width={16} height={16} />
+              </button>
+              <ul id={id} hidden={!expanded}>
+                {g.items.map((n) => (
+                  <li key={n.href}>
+                    <Link href={n.href} className={`nav-item${isActive(path, n.href) ? ' active' : ''}`} aria-current={isActive(path, n.href) ? 'page' : undefined}>
+                      <n.icon /><span>{n.label}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
       </nav>
       {status === 'ready' && (
         <div className="sidebar-foot">
@@ -258,7 +316,7 @@ function UserMenu() {
             <p className="small">Signed in through SynergyOne as <strong>{session.userId}</strong> ({session.roles.map(roleLabel).join(', ') || 'no PharmTrack role'}).</p>
           ) : (
             <>
-              <p className="muted small">Development sign-in. Set the NEXT_PUBLIC_SSO_* settings to use SynergyOne SSO.</p>
+              <p className="muted small">Development sign-in. Change who you work as here, or sign out to start again.</p>
               <label>User id<input name="userId" defaultValue={session.userId} required /></label>
               <label>
                 Role
@@ -272,7 +330,7 @@ function UserMenu() {
           <label>Pharmacy store<input name="storeId" defaultValue={session.storeId} required /></label>
           <div className="row">
             <button className="primary">Save</button>
-            {session.sso && <button type="button" onClick={signOut}>Sign out</button>}
+            <button type="button" onClick={signOut}>Sign out</button>
           </div>
         </form>
       )}
@@ -280,20 +338,18 @@ function UserMenu() {
   );
 }
 
-/** Shows the sign-in screen when SSO is on and nobody is signed in. */
+/** Sends anyone who is not signed in to the sign-in page, then back to where they were. */
 export function SessionGate({ children }: { children: ReactNode }) {
   const path = usePathname();
-  const { status, signIn } = useSession();
-  if (path?.startsWith('/auth/')) return <>{children}</>;
-  if (status === 'loading') return <p className="muted">Loading…</p>;
-  if (status === 'signed-out')
-    return (
-      <section className="card stack signin">
-        <Logo size={40} />
-        <h1>Sign in to PharmTrack</h1>
-        <p className="muted">Use your SynergyOne account.</p>
-        <button className="primary" onClick={signIn}>Sign in with SynergyOne</button>
-      </section>
-    );
+  const router = useRouter();
+  const { status } = useSession();
+  const bare = path === '/login' || !!path?.startsWith('/auth/');
+  useEffect(() => {
+    if (status !== 'signed-out' || bare) return;
+    const here = window.location.pathname + window.location.search;
+    router.replace(here === '/' ? '/login' : `/login?returnTo=${encodeURIComponent(here)}`);
+  }, [status, bare, router]);
+  if (bare) return <>{children}</>;
+  if (status !== 'ready') return <p className="muted">Loading…</p>;
   return <>{children}</>;
 }
