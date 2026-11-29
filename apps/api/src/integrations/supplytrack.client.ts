@@ -15,6 +15,8 @@ export abstract class SupplyTrackClient {
     allocations: BatchAllocation[];
     reference: string;
     idempotencyKey: string;
+    /** Controlled drugs: who witnessed the dispense (PharmTrack user id). */
+    witnessedBy?: string;
   }): Promise<{ reservationId: string; expiresAt: string }>;
   /** Deducts reserved stock (dispensed). */
   abstract commit(reservationId: string, idempotencyKey: string): Promise<void>;
@@ -55,7 +57,7 @@ export class HttpSupplyTrackClient extends SupplyTrackClient {
   }
 
   reserve(req: Parameters<SupplyTrackClient['reserve']>[0]) {
-    const { idempotencyKey, allocations, ...rest } = req;
+    const { idempotencyKey, allocations, witnessedBy: _witness, ...rest } = req;
     return callJson<{ reservationId: string; expiresAt: string }>(this.base, 'POST', '/reservations', {
       idempotencyKey,
       token: this.token,

@@ -27,41 +27,28 @@ In **PharmTrack**:
 | `SUPPLYTRACK_PROTOCOL` | `hmis-api` |
 | `SUPPLYTRACK_BASE_URL` | SupplyTrack's API, e.g. `http://localhost:3000/api/v1` |
 | `SUPPLYTRACK_API_KEY` | the key from step 1 (`silp_…`), sent as `x-api-key` |
-| `SUPPLYTRACK_BATCHES` | `untracked` until SupplyTrack publishes batches (below) |
+| `SUPPLYTRACK_BATCHES` | leave unset (`api`): PharmTrack reads SupplyTrack's batches. `untracked` only for a SupplyTrack older than its PR 38. |
 
 ## How dispensing maps
 
 | PharmTrack step | SupplyTrack call |
 |---|---|
-| Batches for FEFO | `GET /integration/hmis/stock?storeCode=&item=` (not in SupplyTrack yet, see 1 below). With `SUPPLYTRACK_BATCHES=untracked`: one placeholder batch `SUPPLYTRACK-FEFO`, and SupplyTrack picks the real batches. |
-| Reserve | `POST /integration/hmis/pricelist/item` to check the item exists and is active in that store. Nothing is held; the reservation id carries the store, item, quantity and reference. |
-| Commit (outbox) | `POST /integration/hmis/stocklevel` `{ reference, storeCode, dispensedOn, lines: [{ item: <HPT>, quantity }] }`. SupplyTrack takes the stock FEFO. The reference is a hash of PharmTrack's key (SupplyTrack allows 60 characters), so a retry is a duplicate there. |
+| Batches for FEFO | `GET /integration/hmis/stock?storeCode=&item=`: usable batches only (not on hold, quarantined, expired or not for sale; less reserved). PharmTrack also drops batches it knows are recalled. With `SUPPLYTRACK_BATCHES=untracked`: one placeholder batch `SUPPLYTRACK-FEFO`, and SupplyTrack picks the real batches. |
+| Reserve | `POST /integration/hmis/pricelist/item` to check the item exists and is active in that store. Nothing is held; the reservation id carries the store, item, batches chosen, witness and reference. |
+| Commit (outbox) | `POST /integration/hmis/stocklevel` `{ reference, storeCode, dispensedOn, witnessName?, lines: [{ item: <HPT>, quantity, batchNumber }] }`. SupplyTrack takes stock from the batches named, so the batch on the label is the batch taken out. The reference is a hash of PharmTrack's key (SupplyTrack allows 60 characters), so a retry is a duplicate there. |
+| Controlled drugs | The witness (PharmTrack user id) is sent as `witnessName`; SupplyTrack records it on the stock movements. |
 | Release | Nothing to release. |
-| Return to stock | Not available: a dead letter saying to adjust the stock in SupplyTrack. |
-| Stock-out report | Not available: a dead letter; download the report as CSV. |
+| Return to stock (outbox) | `POST /integration/hmis/returns` `{ reference, storeCode, item, batchNumber, quantity, reason }`: back on the batch it was dispensed from, at most what was dispensed there through the API. A dispense made with `SUPPLYTRACK_BATCHES=untracked` cannot be returned by batch (dead letter: adjust in SupplyTrack). Controlled-drug returns need a witness in SupplyTrack, which PharmTrack's return does not record yet, so they dead-letter too. |
+| Stock-out report | Not sent: a dead letter; SupplyTrack works stock-outs out itself and pushes `stock.out`. Download PharmTrack's report as CSV. |
 
-## What SupplyTrack needs for the full contract
+## Events from SupplyTrack
 
-In order of importance; each is a small endpoint on SupplyTrack's
-`/integration/hmis` controller with the same API key:
+With `PHARMTRACK_BASE_URL` (this API, e.g. `https://pharmtrack/api/v1`) and
+`PHARMTRACK_TOKEN` (a Bearer token this API accepts for a SYSTEM caller) set on
+SupplyTrack, it pushes to `POST /api/v1/integrations/supplytrack/events`:
 
-1. **Batches for an item in a store**: `GET /integration/hmis/stock?storeCode=&item=`
-   → `{ "batches": [{ "batchNumber", "expiryDate", "quantityAvailable" }] }`,
-   usable stock only (not on hold, quarantined or expired; less reserved). Its
-   `inventory/stock` query already has this; it is just not open to API keys.
-   PharmTrack's adapter calls it as soon as it exists.
-2. **Dispense named batches**: `lines[].batchNumber` on `/stocklevel`, and
-   `batchNumber` / `expiryDate` (not only `batchId`) in its reply, so the batch on
-   the label is the batch taken out of stock and recalls can be traced.
-3. **Returns**: `POST /integration/hmis/returns` `{ reference, storeCode, item, batchNumber, quantity, reason }`.
-4. **Events to PharmTrack**: `batch.recalled` (from its Recalls module) and
-   `stock.low` / `stock.out` / `stock.restored` to
-   `POST {PHARMTRACK}/api/v1/integrations/supplytrack/events` (already built in
-   PharmTrack). Without them PharmTrack's recall list and stock-out report stay empty.
-5. **Stock-out report**: `POST /integration/hmis/reports/stock-outs` (or drop it,
-   since SupplyTrack can compute stock-outs itself).
-6. **Controlled drugs**: `/stocklevel` takes a witness only as a username and
-   password, which PharmTrack does not hold, so PharmTrack sends none and
-   SupplyTrack's movement has no witness on it. PharmTrack's own controlled-drug
-   register does record the witness. SupplyTrack could accept the witness's name
-   from an API-key call.
+* `batch.recalled` for each batch number of a recall raised in SupplyTrack.
+* `stock.low` / `stock.out` / `stock.restored` when SupplyTrack's reorder engine
+  raises or clears an alert for an item with a reorder level or AMC, in a pharmacy
+  store or a store with an HMIS LOCATION mapping. `storeId` is that LOCATION code
+  (else SupplyTrack's store code); `hptCode` is the DRUG mapping (else the item code).

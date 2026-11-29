@@ -74,7 +74,7 @@ error stops it, and the log lists every problem at once.
 | `CLINITRACK_BASE_URL`, `CLINITRACK_TOKEN` | yes | `https` expected; localhost is refused. |
 | `SUPPLYTRACK_BASE_URL`, `SUPPLYTRACK_TOKEN` | yes | As above. |
 | `CLINITRACK_PROTOCOL` | no | `pharmtrack-v1` (default) or `synergyone` for CliniTrack's own FHIR message protocol; that needs `CLINITRACK_MESSAGES_TOKEN` and `CLINITRACK_STORES`, and optionally `CLINITRACK_FACILITIES`. See [clinitrack-synergyone.md](api/clinitrack-synergyone.md). |
-| `SUPPLYTRACK_PROTOCOL` | no | `pharmtrack-v1` (default) or `hmis-api` for SupplyTrack's HMIS API; that needs `SUPPLYTRACK_API_KEY`, and `SUPPLYTRACK_BATCHES=untracked` until SupplyTrack publishes batches. See [supplytrack-hmis-api.md](api/supplytrack-hmis-api.md). |
+| `SUPPLYTRACK_PROTOCOL` | no | `pharmtrack-v1` (default) or `hmis-api` for SupplyTrack's HMIS API; that needs `SUPPLYTRACK_API_KEY`; set `SUPPLYTRACK_BATCHES=untracked` only for a SupplyTrack that does not publish batches yet. See [supplytrack-hmis-api.md](api/supplytrack-hmis-api.md). |
 | `SMS_PROVIDER=africastalking`, `AFRICASTALKING_USERNAME`, `SMS_API_KEY`, `SMS_SENDER_ID`, `SMS_WEBHOOK_SECRET` | for SMS | See **SMS through Africa's Talking** below. `http` with `SMS_API_URL` posts to a generic gateway instead. `log` only writes messages to the log (a warning in production). |
 | `JOBS_ENABLED` | no | `false` on request-serving replicas when you run a separate worker. |
 | `RUN_MIGRATIONS` | no | `true` in the one place that applies migrations. |
