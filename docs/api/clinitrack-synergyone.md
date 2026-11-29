@@ -61,24 +61,31 @@ is the outbox key plus the order item id, so a retry is a duplicate to CliniTrac
 
 | PharmTrack event | CliniTrack message |
 |---|---|
-| `dispense.completed` (first fill) | `medication.dispensed` per line: the quantity, the earliest-expiring batch in `contained[Medication].batch` (others in `note`), `whenHandedOver`, the dispenser as `performer`, the drug coded by HPT and ATC |
-| `dispense.returned` | `medication.returned` with the units returned and the reason |
+| `dispense.completed` | `medication.dispensed` per line: the quantity, the earliest-expiring batch in `contained[Medication].batch` (others in `note`), `whenHandedOver`, the dispenser as `performer`, the drug coded by HPT and ATC. A refill carries `type` `RF` (HL7 v3 ActPharmacySupplyType) and names the same order item as the first fill |
+| `dispense.returned` | `medication.returned` with the units returned and the reason, for any fill |
 | `dispense.cancelled` (first fill) | `medication.not-dispensed` with the reason, for each line not dispensed at all |
 | `prescription.accepted`, `drug.upserted`, `price.updated`, `allergy.recorded`, `adr.reported`, `report.submitted` | not sent: CliniTrack has no message for them (marked delivered) |
+
+## Refills and top-ups
+
+Every dispense of a CliniTrack line is sent, each under its own message id.
+CliniTrack treats a `medication.dispensed` for a line it already has as
+dispensed as a top-up (more of the first supply, up to the quantity
+prescribed) or, with `type` `RF`, a refill (up to the quantity prescribed each
+time), and bills each as its own charge on the visit the order came from. The
+first fill's charge, and its credit for what a part fill left out, stay as they
+were. A refill cancelled before it is dispensed sends nothing.
+
+CliniTrack refuses a top-up or refill when that visit's bill is already
+finalised; it shows here as a dead letter, and is applied once the account is
+reopened in CliniTrack and the message is retried.
 
 ## What CliniTrack does not take yet
 
 These fail as dead letters on PharmTrack's Integrations screen, with billing
 marked failed, so they are seen rather than lost:
 
-1. **Refills.** CliniTrack takes one dispense per order line, and a refill has no
-   order line of its own. Until CliniTrack accepts a `medication.dispensed` for a
-   line it already has as dispensed (or PharmTrack's refill creates a new
-   order), refills are billed in CliniTrack by hand.
-2. **Top-ups after a partial dispense.** CliniTrack credits the rest of the
-   charge at a partial dispense and refuses a second one. The fix on CliniTrack's
-   side is the same as for refills.
-3. **Part units.** CliniTrack counts whole units only; PharmTrack refuses to send
+1. **Part units.** CliniTrack counts whole units only; PharmTrack refuses to send
    a fraction rather than round it.
 
 And not covered by either side yet: allergy and patient contact sync (PharmTrack's

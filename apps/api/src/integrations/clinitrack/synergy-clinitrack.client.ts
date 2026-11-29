@@ -16,10 +16,13 @@ type Line = { dispenseLineId: string; quantity: number; batchNumber: string; exp
  *
  * Each message id is derived from the outbox key and the order item, so a
  * retry after a partial failure resends only duplicates CliniTrack ignores.
- * What CliniTrack cannot take yet fails as not retryable (a dead letter on the
- * Integrations screen, with billing marked failed) rather than vanishing:
- * refill dispenses, and a top-up after a partial dispense (CliniTrack takes one
- * dispense per line). See docs/api/clinitrack-synergyone.md.
+ * Every dispense of a CliniTrack line is sent: the first fill, a top-up after
+ * a part fill, and each refill (marked with MedicationDispense.type RF). They
+ * all name the CliniTrack order item the prescription line came from, and
+ * CliniTrack bills each top-up and refill as its own charge. What CliniTrack
+ * cannot take (part units) fails as not retryable: a dead letter on the
+ * Integrations screen, with billing marked failed, rather than vanishing.
+ * See docs/api/clinitrack-synergyone.md.
  */
 @Injectable()
 export class SynergyClinitrackClient extends ClinitrackClient {
@@ -51,9 +54,7 @@ export class SynergyClinitrackClient extends ClinitrackClient {
 
   private async dispensed(p: Record<string, any>, key: string) {
     const lines = (p.lines ?? []) as Line[];
-    if (p.fillType === 'REFILL') {
-      throw new IntegrationError('CliniTrack takes one dispense per prescription line, so a refill cannot be reported: bill it in CliniTrack.', undefined, false);
-    }
+    const refill = p.fillType === 'REFILL';
     const rows = await this.prisma.dispenseLine.findMany({
       where: { id: { in: lines.map((l) => l.dispenseLineId) } },
       select: { id: true, prescriptionItemId: true, prescriptionItem: { select: { externalRef: true } } },
@@ -67,15 +68,10 @@ export class SynergyClinitrackClient extends ClinitrackClient {
       g.lines.push(l);
       byItem.set(row.prescriptionItemId, g);
     }
-    const topUps: string[] = [];
-    for (const [itemId, g] of byItem) {
+    // A refill names the same CliniTrack line as the first fill; CliniTrack tells a
+    // first fill from a top-up by whether it already has the line as dispensed.
+    for (const g of byItem.values()) {
       if (!g.ref) continue; // not a CliniTrack order line
-      // An earlier dispense of this line means CliniTrack already has it as dispensed.
-      const earlier = await this.prisma.dispenseLine.count({ where: { prescriptionItemId: itemId, id: { notIn: g.lines.map((l) => l.dispenseLineId) } } });
-      if (earlier > 0) {
-        topUps.push(g.ref);
-        continue;
-      }
       const quantity = g.lines.reduce((s, l) => s + Number(l.quantity), 0);
       const sorted = [...g.lines].sort((a, b) => a.expiryDate.localeCompare(b.expiryDate));
       const first = sorted[0];
@@ -92,15 +88,9 @@ export class SynergyClinitrackClient extends ClinitrackClient {
           performer: p.dispensedBy,
           medication: { hptCode: first.hptCode, atcCode: first.atcCode, name: [first.genericName, first.strength].filter(Boolean).join(' ') || undefined },
           note: others.length ? `Also from batch ${others.join(', ')}` : undefined,
+          refill,
         }),
         p,
-      );
-    }
-    if (topUps.length) {
-      throw new IntegrationError(
-        `CliniTrack already has line(s) ${topUps.join(', ')} as dispensed and takes no second dispense: bill the extra quantity in CliniTrack.`,
-        undefined,
-        false,
       );
     }
   }
@@ -113,7 +103,6 @@ export class SynergyClinitrackClient extends ClinitrackClient {
     if (!line) throw new IntegrationError(`Dispense line ${p.dispenseLineId} not found`, undefined, false);
     const ref = line.prescriptionItem.externalRef;
     if (!ref) return;
-    if (line.dispenseOrder.kind === 'REFILL') throw new IntegrationError('CliniTrack never had this refill, so its return cannot be reported: credit it in CliniTrack.', undefined, false);
     const rx = line.dispenseOrder.prescription;
     await this.send(
       'medication.returned',
@@ -124,7 +113,8 @@ export class SynergyClinitrackClient extends ClinitrackClient {
   }
 
   private async cancelled(p: Record<string, any>, key: string) {
-    if (p.fillType === 'REFILL') return; // CliniTrack never had the refill
+    // CliniTrack has the line as dispensed by its first fill, so a refill not made changes nothing there.
+    if (p.fillType === 'REFILL') return;
     const items = (p.items ?? []) as { prescriptionItemId: string; externalRef: string | null; hptCode: string; atcCode: string }[];
     const dispensed = await this.prisma.prescriptionItem.findMany({
       where: { id: { in: items.map((i) => i.prescriptionItemId) } },

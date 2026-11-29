@@ -217,6 +217,8 @@ export interface DispenseReply {
   performer?: string;
   medication: { hptCode: string; atcCode?: string; name?: string };
   note?: string;
+  /** A refill of the line: sent as MedicationDispense.type RF, so CliniTrack bills it as a further supply. */
+  refill?: boolean;
 }
 
 function medication(m: DispenseReply['medication'], batch?: { lotNumber?: string; expirationDate?: string }) {
@@ -234,11 +236,15 @@ function medication(m: DispenseReply['medication'], batch?: { lotNumber?: string
   };
 }
 
+/** HL7 v3 ActPharmacySupplyType: RF is a refill. */
+const REFILL_TYPE = { coding: [{ system: 'http://terminology.hl7.org/CodeSystem/v3-ActCode', code: 'RF', display: 'Refill' }] };
+
 /** `medication.dispensed`: the quantity handed over for one order item, with its batch. */
 export function dispensedResource(d: DispenseReply) {
   return {
     resourceType: 'MedicationDispense',
     status: 'completed',
+    ...(d.refill ? { type: REFILL_TYPE } : {}),
     contained: [medication(d.medication, { lotNumber: d.batchNumber, expirationDate: d.expiryDate })],
     medicationReference: { reference: '#med' },
     authorizingPrescription: [{ reference: `MedicationRequest/${d.ref}` }],

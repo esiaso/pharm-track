@@ -36,10 +36,30 @@ describe('SynergyClinitrackClient', () => {
     expect(sent[0].resource.note[0].text).toMatch(/LATE \(10/);
   });
 
-  it('fails refills and top-ups as not retryable, since CliniTrack takes one dispense per line', async () => {
-    await expect(new SynergyClinitrackClient(prisma()).deliverEvent('dispense.completed', { ...payload, fillType: 'REFILL' }, 'k')).rejects.toMatchObject({ retryable: false });
-    await expect(new SynergyClinitrackClient(prisma(1)).deliverEvent('dispense.completed', payload, 'k')).rejects.toMatchObject({ retryable: false, message: expect.stringMatching(/ct-item-1/) });
-    expect(sent).toHaveLength(0);
+  it('sends a top-up as another dispense of the line, and a refill marked RF', async () => {
+    await new SynergyClinitrackClient(prisma(1)).deliverEvent('dispense.completed', payload, 'dispense.completed:ev-2');
+    await new SynergyClinitrackClient(prisma(2)).deliverEvent('dispense.completed', { ...payload, fillType: 'REFILL', fillSequence: 1 }, 'dispense.completed:ev-3');
+    expect(sent.map((m) => m.messageId)).toEqual(['dispense.completed:ev-2:ct-item-1', 'dispense.completed:ev-3:ct-item-1']);
+    expect(sent.map((m) => m.type)).toEqual(['medication.dispensed', 'medication.dispensed']);
+    expect(sent[0].resource.type).toBeUndefined();
+    expect(sent[1].resource).toMatchObject({ authorizingPrescription: [{ reference: 'MedicationRequest/ct-item-1' }], quantity: { value: 60 }, type: { coding: [{ code: 'RF' }] } });
+  });
+
+  it('sends the return of refill medicine, and nothing for a refill cancelled', async () => {
+    const db = {
+      dispenseLine: {
+        findUnique: async () => ({
+          dispenseOrder: { kind: 'REFILL', prescription: { externalId: 'ct-order-1', patientId: 'p', encounterId: 'e' } },
+          prescriptionItem: { externalRef: 'ct-item-1' },
+          drug: { genericName: 'Metformin', strength: '500 mg' },
+        }),
+      },
+    } as any;
+    await new SynergyClinitrackClient(db).deliverEvent('dispense.returned', { dispenseLineId: 'l9', quantity: 4, reason: 'Stopped', hptCode: 'GE10002', atcCode: 'A10BA02' }, 'dispense.returned:ev-4');
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({ type: 'medication.returned', resource: { quantity: { value: 4 }, authorizingPrescription: [{ reference: 'MedicationRequest/ct-item-1' }] } });
+    await new SynergyClinitrackClient(db).deliverEvent('dispense.cancelled', { fillType: 'REFILL', items: [{ prescriptionItemId: 'pi-1', externalRef: 'ct-item-1' }] }, 'k');
+    expect(sent).toHaveLength(1);
   });
 
   it('does not send events CliniTrack has no message for', async () => {
