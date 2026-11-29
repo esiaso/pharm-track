@@ -44,8 +44,9 @@ In **PharmTrack**:
 ## Events from SupplyTrack
 
 With `PHARMTRACK_BASE_URL` (this API, e.g. `https://pharmtrack/api/v1`) and
-`PHARMTRACK_TOKEN` (a Bearer token this API accepts for a SYSTEM caller) set on
-SupplyTrack, it pushes to `POST /api/v1/integrations/supplytrack/events`:
+`PHARMTRACK_TOKEN` set on SupplyTrack, and the same value as
+`SUPPLYTRACK_EVENTS_TOKEN` here (16+ characters), it pushes to
+`POST /api/v1/integrations/supplytrack/events`:
 
 * `batch.recalled` for each batch number of a recall raised in SupplyTrack.
 * `stock.low` / `stock.out` / `stock.restored` when SupplyTrack's reorder engine

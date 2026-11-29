@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { Actor, CurrentActor, Role, Roles } from '../common/auth';
+import { Actor, CurrentActor, Role, Roles, ServiceToken } from '../common/auth';
 import { SupplyTrackEventDto } from './integrations.dto';
 import { IntegrationsService } from './integrations.service';
 
@@ -28,9 +28,14 @@ export class IntegrationsController {
     return this.service.retry(id, actor);
   }
 
-  /** SupplyTrack pushes batch recalls and stock status here. */
+  /**
+   * SupplyTrack pushes batch recalls and stock status here, with
+   * `Authorization: Bearer <SUPPLYTRACK_EVENTS_TOKEN>` (its PHARMTRACK_TOKEN),
+   * or as a SYSTEM user signed in through SSO.
+   */
   @Post('supplytrack/events')
   @HttpCode(200)
+  @ServiceToken('supplytrack', 'SUPPLYTRACK_EVENTS_TOKEN', { orSignedIn: true })
   @Roles(Role.SYSTEM)
   supplytrack(@Body() dto: SupplyTrackEventDto, @CurrentActor() actor: Actor) {
     return this.service.handleSupplyTrackEvent(dto, actor);
