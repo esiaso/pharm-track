@@ -14,7 +14,7 @@ export async function callJson<T>(
   baseUrl: string,
   method: 'GET' | 'POST' | 'PUT',
   path: string,
-  opts: { body?: unknown; idempotencyKey?: string; timeoutMs?: number; token?: string } = {},
+  opts: { body?: unknown; idempotencyKey?: string; timeoutMs?: number; token?: string; headers?: Record<string, string> } = {},
 ): Promise<T> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), opts.timeoutMs ?? 10_000);
@@ -27,6 +27,7 @@ export async function callJson<T>(
         'x-source-system': 'PHARMTRACK',
         ...(opts.idempotencyKey ? { 'idempotency-key': opts.idempotencyKey } : {}),
         ...(opts.token ? { authorization: `Bearer ${opts.token}` } : {}),
+        ...opts.headers,
       },
       body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
     });

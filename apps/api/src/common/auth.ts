@@ -26,6 +26,16 @@ const WEBHOOK_KEY = 'webhook';
  */
 export const Webhook = (service: string) => SetMetadata(WEBHOOK_KEY, service);
 
+const SERVICE_TOKEN_KEY = 'service-token';
+/**
+ * For a sibling system that calls with its own fixed bearer token instead of
+ * an SSO token (CliniTrack's companion messages carry `<COMPANION>_TOKEN`).
+ * The caller must send `Authorization: Bearer <value of envVar>` (16+
+ * characters); it then acts as a SYSTEM user named after the service. With
+ * the setting unset, every call is refused.
+ */
+export const ServiceToken = (service: string, envVar: string) => SetMetadata(SERVICE_TOKEN_KEY, { service, envVar });
+
 /** True when the token matches the secret (16+ characters), compared in constant time. */
 export function webhookTokenOk(token: unknown, secret: string | undefined): boolean {
   if (!secret || secret.length < 16 || typeof token !== 'string') return false;
@@ -83,6 +93,13 @@ export class RolesGuard implements CanActivate {
     if (webhook) {
       if (!webhookTokenOk(req.query?.token, process.env.SMS_WEBHOOK_SECRET)) throw new UnauthorizedException('Missing or invalid webhook token.');
       req.actor = { id: webhook, roles: [Role.SYSTEM] } satisfies Actor;
+      return true;
+    }
+    const service = this.reflector.get<{ service: string; envVar: string } | undefined>(SERVICE_TOKEN_KEY, ctx.getHandler());
+    if (service) {
+      const bearer = /^Bearer (.+)$/i.exec(String(req.headers?.authorization ?? ''))?.[1]?.trim();
+      if (!webhookTokenOk(bearer, process.env[service.envVar])) throw new UnauthorizedException(`Missing or invalid ${service.service} token.`);
+      req.actor = { id: service.service, roles: [Role.SYSTEM] } satisfies Actor;
       return true;
     }
     const actor = await resolveActor(req.headers);

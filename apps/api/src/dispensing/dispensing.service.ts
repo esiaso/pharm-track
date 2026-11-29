@@ -342,8 +342,35 @@ export class DispensingService {
   async cancel(id: string, reason: string, actor: Actor) {
     const order = await this.get(id);
     this.transition(order.status, 'CANCELLED');
-    await this.prisma.dispenseOrder.update({ where: { id }, data: { status: 'CANCELLED', cancelReason: reason } });
-    await this.audit.log(this.prisma, actor, 'dispense.cancel', 'DispenseOrder', id, undefined, { reason });
+    const rx = order.prescription;
+    // What is left undispensed in this fill, so the prescriber hears why.
+    const outstanding = this.itemsForOrder(order)
+      .map((i) => ({ i, left: num(i.quantity)! - this.dispensedInOrder(order.lines, i.id) }))
+      .filter((x) => x.left > 0);
+    const cancelledAt = new Date();
+    await this.prisma.$transaction(async (tx) => {
+      await tx.dispenseOrder.update({ where: { id }, data: { status: 'CANCELLED', cancelReason: reason } });
+      await this.audit.log(tx, actor, 'dispense.cancel', 'DispenseOrder', id, undefined, { reason });
+      if (outstanding.length) {
+        await this.outbox.enqueue(tx, 'CLINITRACK', 'dispense.cancelled', `dispense.cancelled:${id}`, {
+          dispenseOrderId: id,
+          prescriptionId: rx.id,
+          prescriptionExternalId: rx.externalId,
+          fillType: order.kind,
+          fillSequence: order.fillSequence,
+          reason,
+          cancelledAt: cancelledAt.toISOString(),
+          cancelledBy: actor.id,
+          items: outstanding.map(({ i, left }) => ({
+            prescriptionItemId: i.id,
+            externalRef: i.externalRef ?? null,
+            hptCode: i.hptCode,
+            atcCode: i.atcCode,
+            quantityOutstanding: left,
+          })),
+        });
+      }
+    });
     return this.get(id);
   }
 
@@ -386,7 +413,8 @@ export class DispensingService {
 
   /** INITIAL orders cover every item; REFILL orders cover only the refill's item. */
   private itemsForOrder(order: Awaited<ReturnType<DispensingService['get']>>): Item[] {
-    const all = order.prescription.items;
+    // Lines CliniTrack cancelled on their own are not filled.
+    const all = order.prescription.items.filter((i) => !i.cancelledAt);
     if (order.kind === 'REFILL') return all.filter((i) => i.id === order.refillSchedule?.prescriptionItemId);
     return all;
   }

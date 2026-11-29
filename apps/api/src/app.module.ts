@@ -8,6 +8,7 @@ import { IdempotencyInterceptor } from './common/idempotency.interceptor';
 import { DispensingModule } from './dispensing/dispensing.module';
 import { FormularyModule } from './formulary/formulary.module';
 import { IntegrationsModule } from './integrations/integrations.module';
+import { ClinitrackModule } from './integrations/clinitrack/clinitrack.module';
 import { PrescriptionsModule } from './prescriptions/prescriptions.module';
 import { PrismaModule, PrismaService } from './prisma/prisma.service';
 import { RecordsModule } from './records/records.module';
@@ -54,6 +55,7 @@ class HealthController {
     FormularyModule,
     RecordsModule,
     PrescriptionsModule,
+    ClinitrackModule,
     RefillsModule,
     DispensingModule,
     ReportsModule,

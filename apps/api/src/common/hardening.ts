@@ -12,10 +12,13 @@ export const LARGE_BODY_PATHS = [/^\/api\/v1\/content\//];
 export const DEFAULT_BODY_LIMIT = '1mb';
 export const IMPORT_BODY_LIMIT = '25mb';
 
+/** JSON (and FHIR JSON) types the API reads: CliniTrack sends its messages as application/fhir+json. */
+export const JSON_TYPES = ['application/json', 'application/fhir+json', 'application/*+json'];
+
 /** JSON bodies up to 1 MB, 25 MB for content imports; small form bodies (SMS delivery reports). */
 export function bodyParsers(): RequestHandler[] {
-  const small = json({ limit: DEFAULT_BODY_LIMIT });
-  const large = json({ limit: IMPORT_BODY_LIMIT });
+  const small = json({ limit: DEFAULT_BODY_LIMIT, type: JSON_TYPES });
+  const large = json({ limit: IMPORT_BODY_LIMIT, type: JSON_TYPES });
   return [
     (req, res, next) => (LARGE_BODY_PATHS.some((p) => p.test(req.path)) ? large : small)(req, res, next),
     urlencoded({ extended: false, limit: '100kb' }),

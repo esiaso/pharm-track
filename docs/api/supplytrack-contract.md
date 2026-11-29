@@ -1,6 +1,9 @@
 # PharmTrack → SupplyTrack contract (v1)
 
 Status: **proposed by PharmTrack**, to be confirmed with the SupplyTrack team.
+SupplyTrack as built offers only its HMIS stock API; PharmTrack can use that
+(`SUPPLYTRACK_PROTOCOL=hmis-api`), see [supplytrack-hmis-api.md](supplytrack-hmis-api.md),
+which also lists what SupplyTrack needs to add for the rest of this contract.
 Items are identified by **PPB HPT code**. Base: `{SUPPLYTRACK}/api/v1`.
 Every write carries `Idempotency-Key`; SupplyTrack must return the original
 result for a repeated key.

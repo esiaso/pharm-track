@@ -141,6 +141,7 @@ model Drug {
   adverseReactions    AdverseDrugReaction[]
   allergies           Allergy[]
   controlledEntries   ControlledDrugRegisterEntry[]
+  externalCodes       ExternalDrugCode[]
 
   @@index([atcCode])
   @@index([genericName])
@@ -520,10 +521,18 @@ model PrescriptionItem {
   quantity          Decimal
   refillsAuthorised Int             @default(0)
   instructions      String?
+  /// The sending system's id for this line, e.g. CliniTrack's order item id
+  /// (its MedicationRequest id). Replies to CliniTrack name it.
+  externalRef       String?
+  /// Set when CliniTrack cancels this line alone; the rest of the prescription stays open.
+  cancelledAt       DateTime?
+  cancelReason      String?
   quantityDispensed Decimal         @default(0)
   safetyAlerts      SafetyAlert[]
   dispenseLines     DispenseLine[]
   refillSchedule    RefillSchedule?
+
+  @@index([externalRef])
 }
 
 /// Every alert raised for an item, at prescribing or at pharmacist verification,
@@ -982,4 +991,40 @@ model RetentionRun {
   trigger   String // CRON | MANUAL
   actorId   String?
   results   Json
+}
+
+/// Every message received from another SynergyOne system on its own protocol
+/// (CliniTrack's FHIR message envelopes). The message id makes a resend a no-op;
+/// a refused message is kept with the reason, and a corrected resend under the
+/// same id is applied.
+model InboundMessage {
+  id          String   @id @default(uuid())
+  source      String // e.g. CLINITRACK
+  messageId   String
+  type        String
+  status      String // PROCESSED | REJECTED
+  reason      String?
+  payload     Json
+  response    Json?
+  attempts    Int      @default(1)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([source, messageId])
+  @@index([source, status, createdAt])
+}
+
+/// How another system's drug codes map to PharmTrack drugs, e.g. CliniTrack's
+/// service item code to the PPB HPT code. A code that is itself an HPT code
+/// needs no row.
+model ExternalDrugCode {
+  system    String // e.g. CLINITRACK
+  code      String
+  hptCode   String
+  drug      Drug     @relation(fields: [hptCode], references: [hptCode])
+  updatedBy String
+  updatedAt DateTime @updatedAt
+
+  @@id([system, code])
+  @@index([hptCode])
 }
