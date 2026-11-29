@@ -30,6 +30,8 @@ export abstract class SupplyTrackClient {
     reason: string;
     reference: string;
     idempotencyKey: string;
+    /** Controlled drugs: who witnessed the return. */
+    witnessedBy?: string;
   }): Promise<void>;
   /** Monthly stock-out report for a facility. Returns SupplyTrack's reference. */
   abstract submitStockOutReport(report: unknown, idempotencyKey: string): Promise<{ reference?: string }>;

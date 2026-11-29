@@ -92,9 +92,12 @@ describe('HmisApiSupplyTrackClient (SupplyTrack HMIS API)', () => {
     expect(u[0].batchNumber).toBe('SUPPLYTRACK-FEFO');
   });
 
-  it('fails stock-out reports as not retryable', async () => {
+  it('sends the witness of a controlled-drug return, and sends no stock-out report', async () => {
     const c = new HmisApiSupplyTrackClient();
-    await expect(c.submitStockOutReport()).rejects.toMatchObject({ retryable: false });
+    await c.returnStock({ storeId: 'OPD-PH', hptCode: 'MO10001', batchNumber: 'B', quantity: 1, reason: 'Not used', reference: 'r', idempotencyKey: 'k', witnessedBy: 'user-witness-2' });
+    expect(JSON.parse(String(calls[0].init.body))).toMatchObject({ witnessName: 'user-witness-2' });
+    await expect(c.submitStockOutReport()).resolves.toEqual({});
+    expect(calls).toHaveLength(1);
     expect(() => decodeReservation('res-1')).toThrow(/HMIS API/);
   });
 });

@@ -28,6 +28,8 @@ export class DispenseDto {
 export class ReturnDto {
   @IsNumber() @IsPositive() quantity: number;
   @IsString() @MinLength(3) reason: string;
+  /** Controlled drugs: who witnessed the return (not the person recording it). */
+  @IsOptional() @IsString() witnessedBy?: string;
 }
 
 export class BillingStatusLineDto {

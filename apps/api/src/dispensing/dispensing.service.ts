@@ -300,10 +300,16 @@ export class DispensingService {
 
   /** Patient returns medicine: restock via SupplyTrack and reverse the bill in CliniTrack. */
   async returnLine(lineId: string, dto: ReturnDto, actor: Actor) {
-    const line = await this.prisma.dispenseLine.findUnique({ where: { id: lineId }, include: { dispenseOrder: { include: { lines: true } } } });
+    const line = await this.prisma.dispenseLine.findUnique({ where: { id: lineId }, include: { dispenseOrder: { include: { lines: true } }, drug: true } });
     if (!line) throw new NotFoundException(`Dispense line ${lineId} not found.`);
     const returnable = num(line.quantity)! - num(line.quantityReturned)!;
     if (dto.quantity > returnable) throw new BadRequestException(`Only ${returnable} can be returned on this line.`);
+    // Controlled drugs come back to stock with a second person, as they went out.
+    const controlled = line.drug.controlledSchedule !== 'NONE';
+    if (controlled) {
+      if (!dto.witnessedBy?.trim()) throw new BadRequestException(`${line.drug.genericName} is a controlled drug: a witness must confirm the return.`);
+      if (dto.witnessedBy.trim() === actor.id) throw new BadRequestException('The witness must be a different person from the one recording the return.');
+    }
     const returnId = randomUUID();
     await this.prisma.$transaction(async (tx) => {
       await tx.dispenseLine.update({ where: { id: lineId }, data: { quantityReturned: { increment: dto.quantity } } });
@@ -315,6 +321,7 @@ export class DispensingService {
         quantity: dto.quantity,
         reason: dto.reason,
         reference: `dispense-line:${line.id}`,
+        ...(controlled ? { witnessedBy: dto.witnessedBy!.trim() } : {}),
       });
       await this.outbox.enqueue(tx, 'CLINITRACK', 'dispense.returned', `dispense.returned:${returnId}`, {
         returnId,
