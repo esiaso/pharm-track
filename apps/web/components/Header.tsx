@@ -9,6 +9,7 @@ import {
   IconBook, IconChart, IconChevronDown, IconClose, IconFlask, IconHome, IconMenu, IconMoon, IconPanel, IconPill,
   IconPlug, IconRepeat, IconSearch, IconSettings, IconShield, IconSun, IconUsers, Logo,
 } from './Icons';
+import { PharmTrackLogo } from './Brand';
 
 type NavItem = { href: string; label: string; icon: ComponentType<SVGProps<SVGSVGElement>>; roles?: string[] };
 
@@ -120,7 +121,7 @@ function Sidebar({ open, onClose, onCollapse }: { open: boolean; onClose: () => 
   return (
     <aside className={`sidebar${open ? ' open' : ''}`} aria-label="Main navigation">
       <div className="sidebar-head">
-        <Link href="/" className="brand"><Logo size={30} /><span>Pharm<b>Track</b></span></Link>
+        <Link href="/" className="brand" aria-label="PharmTrack home"><PharmTrackLogo size="sm" /></Link>
         <button className="icon-btn ghost hide-mobile" onClick={onCollapse} aria-label="Collapse sidebar"><IconPanel /></button>
         <button className="icon-btn ghost show-mobile" onClick={onClose} aria-label="Close menu"><IconClose /></button>
       </div>
