@@ -9,6 +9,7 @@ SMS reminders.
 - Brief: [docs/PROMPT.md](docs/PROMPT.md)
 - Architecture, workflows, phased plan: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Integration contracts: [CliniTrack](docs/api/clinitrack-contract.md) · [SupplyTrack](docs/api/supplytrack-contract.md) · [OpenAPI](docs/api/openapi.json)
+- The siblings as built: [CliniTrack's FHIR message protocol](docs/api/clinitrack-synergyone.md) (`CLINITRACK_PROTOCOL=synergyone`) · [SupplyTrack's HMIS API](docs/api/supplytrack-hmis-api.md) (`SUPPLYTRACK_PROTOCOL=hmis-api`)
 - FHIR R4 facade: [docs/FHIR.md](docs/FHIR.md) · Data protection review: [docs/DATA-PROTECTION.md](docs/DATA-PROTECTION.md)
 - Deployment (Docker, settings, Zebra printers): [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
 - Load test (a year of data, timings, how to rerun): [docs/LOAD-TEST.md](docs/LOAD-TEST.md)

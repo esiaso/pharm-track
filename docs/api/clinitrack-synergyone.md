@@ -1,0 +1,88 @@
+# PharmTrack ↔ CliniTrack on CliniTrack's own protocol
+
+CliniTrack (clini-track-synergyone) does not call PharmTrack's proposed contract
+([clinitrack-contract.md](clinitrack-contract.md)). It talks to every SynergyOne
+companion with FHIR R4 message envelopes (its `docs/synergyone-integration.md`).
+With `CLINITRACK_PROTOCOL=synergyone` PharmTrack speaks that protocol in both
+directions. The default, `pharmtrack-v1`, leaves the proposed contract as it was.
+
+## Setting it up
+
+In **CliniTrack** (`apps/api/.env`, then the Integration screen):
+
+| Setting | Value |
+|---|---|
+| `PHARMTRACK_ADAPTER` | `http` |
+| `PHARMTRACK_URL` | `{PHARMTRACK}/api/v1/integrations/clinitrack` (locally `http://localhost:3002/api/v1/integrations/clinitrack`) |
+| `PHARMTRACK_TOKEN` | a secret of 16+ characters, the same as PharmTrack's `CLINITRACK_MESSAGES_TOKEN` |
+| `PHARMTRACK_INBOUND_TOKEN` | a second secret, the same as PharmTrack's `CLINITRACK_TOKEN` |
+| Route | Integration → PHARMACY → `pharmtrack` (per facility) |
+
+In **PharmTrack** (`apps/api/.env`):
+
+| Setting | Value |
+|---|---|
+| `CLINITRACK_PROTOCOL` | `synergyone` |
+| `CLINITRACK_BASE_URL` | CliniTrack's API, e.g. `http://localhost:4000/api/v1` |
+| `CLINITRACK_MESSAGES_TOKEN` | CliniTrack's `PHARMTRACK_TOKEN` |
+| `CLINITRACK_TOKEN` | CliniTrack's `PHARMTRACK_INBOUND_TOKEN` |
+| `CLINITRACK_FACILITIES` | CliniTrack facility code → PharmTrack facility id, e.g. `{"DEMO":"FAC-1"}` (a code not listed is used as the id) |
+| `CLINITRACK_STORES` | the store that fills a facility's orders, one id or one per category: `{"FAC-1":{"outpatient":"STORE-OPD","inpatient":"STORE-IPD","discharge":"STORE-OPD"}}`, `"*"` for any facility |
+
+PharmTrack will not start in production with `synergyone` set and the token or
+the stores missing.
+
+**Drug codes.** CliniTrack names a medicine by its own service item code. A code
+that is also a PPB HPT code needs nothing. Any other code is mapped once by a
+pharmacist: `PUT /api/v1/integrations/clinitrack/drug-codes`
+`{ "codes": [{ "code": "DRG-AMOX-500", "hptCode": "GE10160" }] }` (list with
+`GET`). An order with an unmapped code is refused with the code named, and
+CliniTrack's resend under the same message id is applied once it is mapped.
+
+## CliniTrack → PharmTrack
+
+`POST /api/v1/integrations/clinitrack/messages`, `Authorization: Bearer <CLINITRACK_MESSAGES_TOKEN>`,
+`application/fhir+json` or `application/json`. Replies as CliniTrack's own companions do:
+`200 {status: "processed", summary}`, `200 {status: "duplicate"}` for a message id
+already applied, `401` for a wrong token, `422 {message}` for a message refused
+(kept in `InboundMessage` with the reason; `GET …/messages?status=REJECTED` lists them).
+
+| Message | What PharmTrack does |
+|---|---|
+| `order.placed` | One prescription per CliniTrack order (`externalId` = order id), one line per `MedicationRequest` (`externalRef` = order item id), queued for dispensing in the store for its category. Dose, frequency (OD, BD, TDS, QID, Q8H, 1x3…), route and duration are read from `dosageInstruction` and `dispenseRequest`; where CliniTrack sent no structure, the drug master fills in and the line's instructions say so. Safety checks run and the alerts are recorded, but nothing is refused: CliniTrack's pad never saw PharmTrack's checks, so the pharmacist resolves each alert at verification, which blocks dispensing until they do. |
+| `order.cancelled` | The listed lines are cancelled. If none is left, the whole prescription is cancelled. Lines already dispensed stay as they are and are listed in the reply. A cancel for an order PharmTrack never took is accepted and does nothing. |
+
+## PharmTrack → CliniTrack
+
+`POST {CLINITRACK_BASE_URL}/integration/inbound/pharmtrack`, `Authorization: Bearer <CLINITRACK_TOKEN>`,
+from the outbox with retries. Each message is a `MedicationDispense` naming
+`MedicationRequest/<order item id>` in `authorizingPrescription`; its message id
+is the outbox key plus the order item id, so a retry is a duplicate to CliniTrack.
+
+| PharmTrack event | CliniTrack message |
+|---|---|
+| `dispense.completed` (first fill) | `medication.dispensed` per line: the quantity, the earliest-expiring batch in `contained[Medication].batch` (others in `note`), `whenHandedOver`, the dispenser as `performer`, the drug coded by HPT and ATC |
+| `dispense.returned` | `medication.returned` with the units returned and the reason |
+| `dispense.cancelled` (first fill) | `medication.not-dispensed` with the reason, for each line not dispensed at all |
+| `prescription.accepted`, `drug.upserted`, `price.updated`, `allergy.recorded`, `adr.reported`, `report.submitted` | not sent: CliniTrack has no message for them (marked delivered) |
+
+## What CliniTrack does not take yet
+
+These fail as dead letters on PharmTrack's Integrations screen, with billing
+marked failed, so they are seen rather than lost:
+
+1. **Refills.** CliniTrack takes one dispense per order line, and a refill has no
+   order line of its own. Until CliniTrack accepts a `medication.dispensed` for a
+   line it already has as dispensed (or PharmTrack's refill creates a new
+   order), refills are billed in CliniTrack by hand.
+2. **Top-ups after a partial dispense.** CliniTrack credits the rest of the
+   charge at a partial dispense and refuses a second one. The fix on CliniTrack's
+   side is the same as for refills.
+3. **Part units.** CliniTrack counts whole units only; PharmTrack refuses to send
+   a fraction rather than round it.
+
+And not covered by either side yet: allergy and patient contact sync (PharmTrack's
+`allergy.recorded`, CliniTrack's patient data), price lists, the monthly pharmacy
+return for SHA/DHA, and the real-time safety check on CliniTrack's prescription
+pad (`POST /safety/check` in PharmTrack's contract), which would let the
+prescriber see and override PharmTrack's alerts before signing.

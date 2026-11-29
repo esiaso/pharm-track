@@ -453,7 +453,7 @@ run('PharmTrack end-to-end', () => {
   it('only ever sends events that match the published contracts in docs/api/events', async () => {
     await app.get(OutboxService).dispatchDue();
     const types = new Set(clinitrack.events.map((e) => e.type));
-    expect([...types].sort()).toEqual(['allergy.recorded', 'dispense.completed', 'dispense.returned', 'drug.upserted', 'prescription.accepted']);
+    expect([...types].sort()).toEqual(['allergy.recorded', 'dispense.cancelled', 'dispense.completed', 'dispense.returned', 'drug.upserted', 'prescription.accepted']);
     for (const e of clinitrack.events) expect(contractErrors(e.type, e.payload)).toEqual([]);
     const supplyEvents = await prisma.outboxEvent.findMany({ where: { destination: 'SUPPLYTRACK' } });
     for (const e of supplyEvents) expect(contractErrors(`supplytrack.${e.type}`, e.payload)).toEqual([]);

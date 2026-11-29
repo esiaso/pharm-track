@@ -1478,6 +1478,107 @@
         ]
       }
     },
+    "/api/v1/integrations/clinitrack/messages": {
+      "post": {
+        "operationId": "ClinitrackController_receive",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A CliniTrack message envelope (order.placed, order.cancelled). 200 processed or duplicate, 422 refused with the reason.",
+        "tags": [
+          "integrations"
+        ]
+      },
+      "get": {
+        "operationId": "ClinitrackController_list",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Messages received from CliniTrack, refused ones first",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/clinitrack/drug-codes": {
+      "get": {
+        "operationId": "ClinitrackController_drugCodes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "CliniTrack item codes mapped to PharmTrack drugs (HPT codes)",
+        "tags": [
+          "integrations"
+        ]
+      },
+      "put": {
+        "operationId": "ClinitrackController_saveDrugCodes",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DrugCodesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Add or change CliniTrack item code → HPT code mappings",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
     "/api/v1/refills": {
       "get": {
         "operationId": "RefillsController_list",
@@ -1503,7 +1604,36 @@
             "required": false,
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "CANCELLED",
+                "UPCOMING",
+                "DUE",
+                "OVERDUE",
+                "COMPLETED",
+                "EXPIRED"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Page size, 1 to 500. Default 500.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 500,
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "description": "Rows to skip, for paging.",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
             }
           }
         ],
@@ -1519,6 +1649,30 @@
             }
           }
         },
+        "tags": [
+          "refills"
+        ]
+      }
+    },
+    "/api/v1/refills/summary": {
+      "get": {
+        "operationId": "RefillsController_summary",
+        "parameters": [
+          {
+            "name": "facilityId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "How many refills a facility has in each status, for queue totals and paging.",
         "tags": [
           "refills"
         ]
@@ -1720,6 +1874,27 @@
       }
     },
     "/api/v1/facilities/{facilityId}/profile": {
+      "get": {
+        "operationId": "RefillsController_facilityProfile",
+        "parameters": [
+          {
+            "name": "facilityId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "refills"
+        ]
+      },
       "put": {
         "operationId": "RefillsController_facility",
         "parameters": [
@@ -1752,6 +1927,76 @@
         ]
       }
     },
+    "/api/v1/facilities/{facilityId}/sms-templates": {
+      "get": {
+        "operationId": "RefillsController_facilityTemplates",
+        "parameters": [
+          {
+            "name": "facilityId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "The SMS wording in force at a facility, per message and language.",
+        "tags": [
+          "refills"
+        ]
+      }
+    },
+    "/api/v1/facilities/{facilityId}/sms-templates/{purpose}/{language}": {
+      "delete": {
+        "operationId": "RefillsController_resetTemplate",
+        "parameters": [
+          {
+            "name": "facilityId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "purpose",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "REFILL_REMINDER",
+                "REFILL_DUE",
+                "REFILL_OVERDUE",
+                "READY_FOR_COLLECTION"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Goes back to the suite-wide or built-in wording for one message and language.",
+        "tags": [
+          "refills"
+        ]
+      }
+    },
     "/api/v1/sms-templates": {
       "put": {
         "operationId": "RefillsController_template",
@@ -1771,6 +2016,21 @@
             "description": ""
           }
         },
+        "tags": [
+          "refills"
+        ]
+      }
+    },
+    "/api/v1/notifications/sms/africastalking/delivery-reports": {
+      "post": {
+        "operationId": "RefillsController_africasTalkingReport",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Delivery reports from Africa's Talking. Set the callback URL in its\ndashboard to …/api/v1/notifications/sms/africastalking/delivery-reports?token=<SMS_WEBHOOK_SECRET>.\nThe body is form-encoded and has more fields than we read, so it is not validated as a DTO.",
         "tags": [
           "refills"
         ]
@@ -2583,6 +2843,184 @@
         ]
       }
     },
+    "/api/v1/reports/adherence": {
+      "get": {
+        "operationId": "ReportsController_adherence",
+        "parameters": [
+          {
+            "name": "facilityId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "ISO date-time; defaults to 30 days before `to`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "ISO date-time; defaults to now.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "description": "csv returns the main table as a CSV file.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "csv"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Refill adherence per patient item (PDC, late refills). Defaults to the last 90 days. Names patients, so access is logged.",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/reports/controlled-drugs": {
+      "get": {
+        "operationId": "ReportsController_controlledDrugs",
+        "parameters": [
+          {
+            "name": "facilityId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "ISO date-time; defaults to 30 days before `to`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "ISO date-time; defaults to now.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "description": "csv returns the main table as a CSV file.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "csv"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "storeId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "drugId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Controlled-drug register with dual sign-off. Names patients, so access is logged.",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
     "/api/v1/reports/adrs/ppb-queue": {
       "get": {
         "operationId": "ReportsController_adrQueue",
@@ -3032,6 +3470,43 @@
         },
         "tags": [
           "privacy"
+        ]
+      }
+    },
+    "/api/v1/search": {
+      "get": {
+        "operationId": "SearchController_search",
+        "parameters": [
+          {
+            "name": "facilityId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The search box: an exact patient or prescription number, or part of a medicine's name.",
+        "tags": [
+          "search"
         ]
       }
     }
@@ -3909,7 +4384,13 @@
             "type": "string"
           },
           "reason": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 500
+          },
+          "authorisedBy": {
+            "type": "string",
+            "description": "For a hard stop: the consultant who authorised the override (only where the facility allows it).",
+            "maxLength": 80
           }
         },
         "required": [
@@ -3998,6 +4479,10 @@
           "reason"
         ]
       },
+      "DrugCodesDto": {
+        "type": "object",
+        "properties": {}
+      },
       "RequestRefillDto": {
         "type": "object",
         "properties": {
@@ -4043,10 +4528,17 @@
         "type": "object",
         "properties": {
           "name": {
-            "type": "string"
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
           },
           "phone": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 30
+          },
+          "allowHardStopOverride": {
+            "type": "boolean",
+            "description": "Lets a consultant authorise overriding a hard-stop safety alert."
           }
         },
         "required": [
@@ -4077,7 +4569,8 @@
           },
           "body": {
             "type": "string",
-            "minLength": 10
+            "minLength": 10,
+            "maxLength": 480
           },
           "active": {
             "type": "boolean"

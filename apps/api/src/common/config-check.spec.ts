@@ -22,6 +22,18 @@ describe('startup settings check', () => {
     expect(checkConfig(PROD_OK)).toEqual({ errors: [], warnings: [] });
   });
 
+  it('checks the settings for the siblings\' own protocols', () => {
+    expect(checkConfig({ ...PROD_OK, SUPPLYTRACK_PROTOCOL: 'hmis-api' }).errors).toEqual([expect.stringMatching(/SUPPLYTRACK_API_KEY/)]);
+    expect(checkConfig({ ...PROD_OK, SUPPLYTRACK_PROTOCOL: 'hmis-api', SUPPLYTRACK_API_KEY: 'silp_x' })).toEqual({ errors: [], warnings: [] });
+    expect(checkConfig({ ...PROD_OK, SUPPLYTRACK_PROTOCOL: 'soap' }).errors[0]).toMatch(/pharmtrack-v1 or hmis-api/);
+    const ct = checkConfig({ ...PROD_OK, CLINITRACK_PROTOCOL: 'synergyone' }).errors.join('\n');
+    expect(ct).toMatch(/CLINITRACK_MESSAGES_TOKEN/);
+    expect(ct).toMatch(/CLINITRACK_STORES/);
+    expect(
+      checkConfig({ ...PROD_OK, CLINITRACK_PROTOCOL: 'synergyone', CLINITRACK_MESSAGES_TOKEN: 'a-long-enough-token-1', CLINITRACK_STORES: '{"*":"STORE-OPD"}' }).errors,
+    ).toEqual([]);
+  });
+
   it('stops production on unsafe or missing settings', () => {
     const r = checkConfig({ ...PROD_OK, AUTH_MODE: 'dev-headers', CLINITRACK_BASE_URL: 'http://localhost:4000/api/v1', SMS_API_KEY: '', RETENTION_ACCESS_LOG_DAYS: '10' });
     expect(r.errors).toEqual([
