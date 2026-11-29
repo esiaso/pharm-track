@@ -8,8 +8,10 @@ import { SupplyTrackClient } from './supplytrack.client';
  * SupplyTrack as it is built today (sil_procurement, "HMIS pull / push API"),
  * chosen with SUPPLYTRACK_PROTOCOL=hmis-api:
  *
+ *   GET  /integration/hmis/stock            usable batches of the item in the store (FEFO)
  *   POST /integration/hmis/pricelist/item   is the item known (HPT code as item code, GTIN or HMIS DRUG mapping)
- *   POST /integration/hmis/stocklevel       take dispensed stock out, FEFO, idempotent on `reference`
+ *   POST /integration/hmis/stocklevel       take dispensed stock out of the batches PharmTrack chose, idempotent on `reference`
+ *   POST /integration/hmis/returns          put returned stock back on its batch, idempotent on `reference`
  *
  * Every call carries the API key (scope `hmis`) in `x-api-key`. PharmTrack's
  * store id is sent as SupplyTrack's `storeCode` (a store code or an HMIS
@@ -17,10 +19,11 @@ import { SupplyTrackClient } from './supplytrack.client';
  * DRUG mapping): map them in SupplyTrack under HMIS integration → Mappings.
  *
  * SupplyTrack has no reservations, so `reserve` checks the item and returns a
- * self-contained token; `commit` (from the outbox) posts the dispense to
- * `/stocklevel`; `release` has nothing to undo. SupplyTrack does not yet
- * publish batches, take returns or take stock-out reports over its API; see
- * docs/api/supplytrack-hmis-api.md for what each of those needs.
+ * self-contained token (store, item, batches, witness); `commit` (from the
+ * outbox) posts the dispense to `/stocklevel` with each batch named;
+ * `release` has nothing to undo. A controlled-drug witness is sent as
+ * `witnessName` (PharmTrack's user id). Stock-out reports are not taken over
+ * the API: SupplyTrack works stock-outs out itself and pushes stock.out events.
  */
 @Injectable()
 export class HmisApiSupplyTrackClient extends SupplyTrackClient {
@@ -70,23 +73,45 @@ export class HmisApiSupplyTrackClient extends SupplyTrackClient {
       q: quantity,
       r: stockReference(req.idempotencyKey),
       d: new Date().toISOString().slice(0, 10),
+      // The batches chosen (none with the untracked placeholder: SupplyTrack picks FEFO).
+      a: req.allocations.filter((a) => a.batchNumber !== UNTRACKED_BATCH).map((a) => ({ b: a.batchNumber, q: a.quantity })),
+      ...(req.witnessedBy ? { w: req.witnessedBy } : {}),
     };
     return { reservationId: encodeReservation(token), expiresAt: new Date(Date.now() + 30 * 60_000).toISOString() };
   }
 
   async commit(reservationId: string) {
     const t = decodeReservation(reservationId);
+    const lines = t.a?.length ? t.a.map((a) => ({ item: t.h, quantity: a.q, batchNumber: a.b })) : [{ item: t.h, quantity: t.q }];
     await callJson(this.base, 'POST', '/integration/hmis/stocklevel', {
       headers: this.headers,
-      body: { reference: t.r, storeCode: t.s, dispensedOn: t.d, lines: [{ item: t.h, quantity: t.q }] },
+      body: { reference: t.r, storeCode: t.s, dispensedOn: t.d, ...(t.w ? { witnessName: t.w } : {}), lines },
     });
   }
 
   /** Nothing was held in SupplyTrack, so there is nothing to release. */
   async release() {}
 
-  async returnStock(): Promise<void> {
-    throw new IntegrationError('SupplyTrack takes no returns over its API yet: put the returned stock back in SupplyTrack by hand (a stock adjustment).', undefined, false);
+  /** Puts the stock back on the batch it was dispensed from (SupplyTrack checks it was dispensed there through this API). */
+  async returnStock(req: Parameters<SupplyTrackClient['returnStock']>[0]): Promise<void> {
+    if (req.batchNumber === UNTRACKED_BATCH) {
+      throw new IntegrationError(
+        `This dispense was made with SUPPLYTRACK_BATCHES=untracked, so its batch is not known here: put the stock back in SupplyTrack by hand (a stock adjustment).`,
+        undefined,
+        false,
+      );
+    }
+    await callJson(this.base, 'POST', '/integration/hmis/returns', {
+      headers: this.headers,
+      body: {
+        reference: stockReference(req.idempotencyKey),
+        storeCode: req.storeId,
+        item: req.hptCode,
+        batchNumber: req.batchNumber,
+        quantity: req.quantity,
+        reason: req.reason.slice(0, 500),
+      },
+    });
   }
 
   async submitStockOutReport(): Promise<{ reference?: string }> {
@@ -103,6 +128,8 @@ interface ReservationToken {
   /** quantity */ q: number;
   /** SupplyTrack reference (idempotency) */ r: string;
   /** business date of the dispense */ d: string;
+  /** batches chosen: number and quantity (absent in tokens made before batches were sent) */ a?: { b: string; q: number }[];
+  /** controlled drugs: witness */ w?: string;
 }
 
 const PREFIX = 'stk1.';

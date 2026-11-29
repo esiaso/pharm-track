@@ -34,11 +34,43 @@ describe('HmisApiSupplyTrackClient (SupplyTrack HMIS API)', () => {
     await client.commit(r.reservationId);
     expect(calls[1].url).toBe('http://supplytrack.test/api/v1/integration/hmis/stocklevel');
     const body = JSON.parse(String(calls[1].init.body));
-    expect(body).toMatchObject({ reference: stockReference('key-1:0'), storeCode: 'OPD-PH', lines: [{ item: 'GE10002', quantity: 60 }] });
+    // Each batch PharmTrack chose is named, so the label's batch is the one taken out of stock.
+    expect(body).toMatchObject({ reference: stockReference('key-1:0'), storeCode: 'OPD-PH', lines: [{ item: 'GE10002', quantity: 50, batchNumber: 'B' }, { item: 'GE10002', quantity: 10, batchNumber: 'C' }] });
+    expect(body.witnessName).toBeUndefined();
     expect(body.reference.length).toBeLessThanOrEqual(60);
     expect(decodeReservation(r.reservationId).q).toBe(60);
     await client.release();
     expect(calls).toHaveLength(2);
+  });
+
+  it('sends the controlled-drug witness, and lets SupplyTrack pick FEFO for the untracked placeholder', async () => {
+    reply = (url) => new Response(JSON.stringify(url.endsWith('/pricelist/item') ? { items: [{ ref: 'GE10002', status: 'OK' }] } : {}), { status: 200 });
+    const client = new HmisApiSupplyTrackClient();
+    const r = await client.reserve({ ...req, witnessedBy: 'user-witness-1' });
+    await client.commit(r.reservationId);
+    expect(JSON.parse(String(calls[1].init.body))).toMatchObject({ witnessName: 'user-witness-1' });
+
+    const u = await client.reserve({ ...req, allocations: [{ batchNumber: 'SUPPLYTRACK-FEFO', expiryDate: new Date('2099-12-31'), quantity: 5 }] });
+    await client.commit(u.reservationId);
+    expect(JSON.parse(String(calls[3].init.body)).lines).toEqual([{ item: 'GE10002', quantity: 5 }]);
+  });
+
+  it('commits tokens made before batches were sent as one FEFO line', async () => {
+    const old = 'stk1.' + Buffer.from(JSON.stringify({ s: 'OPD-PH', h: 'GE10002', q: 7, r: 'pharmtrack-x', d: '2026-11-01' })).toString('base64url');
+    await new HmisApiSupplyTrackClient().commit(old);
+    expect(JSON.parse(String(calls[0].init.body)).lines).toEqual([{ item: 'GE10002', quantity: 7 }]);
+  });
+
+  it('posts returns to /returns on the batch, with a stable reference', async () => {
+    const c = new HmisApiSupplyTrackClient();
+    await c.returnStock({ storeId: 'OPD-PH', hptCode: 'GE10002', batchNumber: 'B', quantity: 4, reason: 'Patient discharged', reference: 'dispense-line:l-1', idempotencyKey: 'stock.return:r-1' });
+    expect(calls[0].url).toBe('http://supplytrack.test/api/v1/integration/hmis/returns');
+    expect(JSON.parse(String(calls[0].init.body))).toEqual({ reference: stockReference('stock.return:r-1'), storeCode: 'OPD-PH', item: 'GE10002', batchNumber: 'B', quantity: 4, reason: 'Patient discharged' });
+    // A refusal (e.g. more than was dispensed) is not retried.
+    reply = () => new Response('{"code":"RETURN_EXCEEDS_DISPENSED"}', { status: 400 });
+    await expect(c.returnStock({ storeId: 'OPD-PH', hptCode: 'GE10002', batchNumber: 'B', quantity: 99, reason: 'x', reference: 'r', idempotencyKey: 'k' })).rejects.toMatchObject({ retryable: false });
+    // A dispense made without batches cannot be returned by batch.
+    await expect(c.returnStock({ storeId: 'OPD-PH', hptCode: 'GE10002', batchNumber: 'SUPPLYTRACK-FEFO', quantity: 1, reason: 'x', reference: 'r', idempotencyKey: 'k2' })).rejects.toMatchObject({ retryable: false, message: expect.stringMatching(/untracked/) });
   });
 
   it('refuses an item SupplyTrack does not know, without retrying', async () => {
@@ -60,9 +92,8 @@ describe('HmisApiSupplyTrackClient (SupplyTrack HMIS API)', () => {
     expect(u[0].batchNumber).toBe('SUPPLYTRACK-FEFO');
   });
 
-  it('fails returns and stock-out reports as not retryable', async () => {
+  it('fails stock-out reports as not retryable', async () => {
     const c = new HmisApiSupplyTrackClient();
-    await expect(c.returnStock()).rejects.toMatchObject({ retryable: false });
     await expect(c.submitStockOutReport()).rejects.toMatchObject({ retryable: false });
     expect(() => decodeReservation('res-1')).toThrow(/HMIS API/);
   });

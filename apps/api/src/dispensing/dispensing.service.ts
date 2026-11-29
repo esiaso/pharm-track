@@ -169,6 +169,7 @@ export class DispensingService {
           allocations: fefo.allocations,
           reference: `dispense-order:${order.id}`,
           idempotencyKey: `${idempotencyKey}:${idx}`,
+          witnessedBy: drug.controlledSchedule !== 'NONE' ? req.witnessedBy : undefined,
         });
         const price = await this.formulary.currentPrice(this.prisma, drug.id, dto.priceListCode ?? 'DEFAULT');
         planned.push({
