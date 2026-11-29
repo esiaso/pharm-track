@@ -50,9 +50,11 @@ The pharmacy web app (`apps/web`) has:
 
 ### Signing in
 
-Without SSO settings the web app runs in dev mode: the user, role, facility and
-store are picked from the chip at the top right and sent as `x-user-id` /
-`x-user-roles` headers (API `AUTH_MODE=dev-headers`).
+Everyone starts at the sign-in page (`/login`). Without SSO settings the web app
+runs in dev mode: the page asks for the user, role, facility and store (which can
+be changed later from the chip at the top right), and they are sent as
+`x-user-id` / `x-user-roles` headers (API `AUTH_MODE=dev-headers`). With SSO
+settings the page shows a "Sign in with SynergyOne" button instead.
 
 To sign in through SynergyOne SSO (or the local stand-in on :4400):
 
