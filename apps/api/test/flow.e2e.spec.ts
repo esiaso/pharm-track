@@ -442,6 +442,15 @@ run('PharmTrack end-to-end', () => {
     await api().post('/api/v1/integrations/supplytrack/events').set(SYSTEM).send({ type: 'stock.out', payload: { storeId: 'STORE-1', hptCode: 'GE10012' } }).expect(200);
     await api().post('/api/v1/integrations/supplytrack/events').set(SYSTEM).send({ type: 'stock.out', payload: { hptCode: 'X' } }).expect(400);
     await api().post('/api/v1/integrations/supplytrack/events').set(PHARMACIST).send({ type: 'stock.out', payload: {} }).expect(403);
+    // SupplyTrack's own fixed token (SUPPLYTRACK_EVENTS_TOKEN) works without SSO; a wrong one falls back to sign-in and is refused.
+    process.env.SUPPLYTRACK_EVENTS_TOKEN = 'st-events-token-0123456789';
+    try {
+      await api().post('/api/v1/integrations/supplytrack/events').set('authorization', 'Bearer st-events-token-0123456789').send({ type: 'stock.restored', payload: { storeId: 'STORE-1', hptCode: 'GE10012' } }).expect(200);
+      await api().post('/api/v1/integrations/supplytrack/events').set('authorization', 'Bearer wrong-token-0123456789').send({ type: 'stock.out', payload: { storeId: 'STORE-1', hptCode: 'GE10012' } }).expect(401);
+      await api().post('/api/v1/integrations/supplytrack/events').set(SYSTEM).send({ type: 'stock.out', payload: { storeId: 'STORE-1', hptCode: 'GE10012' } }).expect(200);
+    } finally {
+      delete process.env.SUPPLYTRACK_EVENTS_TOKEN;
+    }
     const alerts = await api().get('/api/v1/integrations/stock-alerts?storeId=STORE-1').set(PHARMACIST).expect(200);
     expect(alerts.body).toEqual([expect.objectContaining({ hptCode: 'GE10012', status: 'OUT' })]);
   });
