@@ -438,6 +438,50 @@ run('PharmTrack end-to-end', () => {
     expect(open.body).toHaveLength(0);
   });
 
+  it('lets a batch be dispensed again once SupplyTrack withdraws its recall', async () => {
+    const send = (type: string, payload: Record<string, unknown>) =>
+      api().post('/api/v1/integrations/supplytrack/events').set(SYSTEM).send({ type, payload }).expect(200);
+    await send('batch.recalled', { hptCode: 'GE10012', batchNumber: 'SOON', reason: 'Raised in error' });
+    const dispenseOne = async (patientId: string) => {
+      const rx = await api().post('/api/v1/prescriptions').set(SYSTEM)
+        .send(prescription({ patientId, items: [{ ref: 'L1', hptCode: 'GE10012', atcCode: 'C08CA01', dose: 5, doseUnit: 'mg', frequency: 'OD', frequencyPerDay: 1, route: 'ORAL', durationDays: 3, quantity: 3 }] }))
+        .expect(201);
+      const id = rx.body.dispenseOrders[0].id;
+      await api().post(`/api/v1/dispensing/orders/${id}/verify`).set(PHARMACIST).send({}).expect(200);
+      const done = await api().post(`/api/v1/dispensing/orders/${id}/dispense`).set(PHARMACIST)
+        .send({ lines: [{ prescriptionItemId: rx.body.items[0].id, quantity: 3 }] })
+        .expect(200);
+      return done.body.lines.map((l: any) => l.batchNumber);
+    };
+    expect(await dispenseOne('PAT-W1')).toEqual(['LATE']);
+
+    const w = await send('batch.recall_withdrawn', { hptCode: 'GE10012', batchNumber: 'SOON', reason: 'Recall raised in error' });
+    expect(w.body.withdrawn).toBe(true);
+    expect(await dispenseOne('PAT-W2')).toEqual(['SOON']);
+    const open = await api().get('/api/v1/integrations/recalls?open=true').set(PHARMACIST).expect(200);
+    expect(open.body.map((r: any) => r.hptCode)).not.toContain('GE10012');
+
+    // A withdrawal for a batch PharmTrack never heard of is ignored; a fresh recall blocks the batch again.
+    expect((await send('batch.recall_withdrawn', { hptCode: 'GE10012', batchNumber: 'NEVER' })).body.withdrawn).toBe(false);
+    await send('batch.recalled', { hptCode: 'GE10012', batchNumber: 'SOON', reason: 'Confirmed this time' });
+    expect(await dispenseOne('PAT-W3')).toEqual(['LATE']);
+  });
+
+  it('keeps a part-filled order open when everything handed over so far is returned', async () => {
+    const rx = await api().post('/api/v1/prescriptions').set(SYSTEM)
+      .send(prescription({ patientId: 'PAT-R1', items: [{ ref: 'L1', hptCode: 'GE10012', atcCode: 'C08CA01', dose: 5, doseUnit: 'mg', frequency: 'OD', frequencyPerDay: 1, route: 'ORAL', durationDays: 6, quantity: 6 }] }))
+      .expect(201);
+    const id = rx.body.dispenseOrders[0].id;
+    const itemId = rx.body.items[0].id;
+    await api().post(`/api/v1/dispensing/orders/${id}/verify`).set(PHARMACIST).send({}).expect(200);
+    const part = await api().post(`/api/v1/dispensing/orders/${id}/dispense`).set(PHARMACIST).send({ lines: [{ prescriptionItemId: itemId, quantity: 2 }] }).expect(200);
+    expect(part.body.status).toBe('PARTIALLY_DISPENSED');
+    const back = await api().post(`/api/v1/dispensing/lines/${part.body.lines[0].id}/returns`).set(PHARMACIST).send({ quantity: 2, reason: 'Wrong strength handed over' }).expect(201);
+    expect(back.body.status).toBe('PARTIALLY_DISPENSED');
+    const rest = await api().post(`/api/v1/dispensing/orders/${id}/dispense`).set(PHARMACIST).send({ lines: [{ prescriptionItemId: itemId, quantity: 6 }] }).expect(200);
+    expect(rest.body.status).toBe('DISPENSED');
+  });
+
   it('records stock-out alerts from SupplyTrack and rejects malformed events', async () => {
     await api().post('/api/v1/integrations/supplytrack/events').set(SYSTEM).send({ type: 'stock.out', payload: { storeId: 'STORE-1', hptCode: 'GE10012' } }).expect(200);
     await api().post('/api/v1/integrations/supplytrack/events').set(SYSTEM).send({ type: 'stock.out', payload: { hptCode: 'X' } }).expect(400);

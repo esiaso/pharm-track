@@ -12,6 +12,7 @@
     "type": {
       "enum": [
         "batch.recalled",
+        "batch.recall_withdrawn",
         "stock.low",
         "stock.out",
         "stock.restored"
@@ -65,6 +66,43 @@
               "reason"
             ],
             "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "batch.recall_withdrawn"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "properties": {
+              "hptCode": {
+                "type": "string",
+                "minLength": 3,
+                "description": "PPB HPT code"
+              },
+              "batchNumber": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string"
+              },
+              "reference": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "hptCode",
+              "batchNumber"
+            ]
           }
         }
       }

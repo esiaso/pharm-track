@@ -125,7 +125,7 @@ export class ClinitrackMessagesService {
       route: (l.route ?? drug.route).toUpperCase(),
       durationDays: l.durationDays ?? Math.max(1, Math.ceil(l.quantity / perDay)),
       quantity: l.quantity,
-      refills: 0,
+      refills: l.refills,
       instructions:
         [l.instructions, guessed.length ? `CliniTrack sent no structured ${guessed.join(', ')}: check the directions.` : null].filter(Boolean).join(' ').slice(0, 1000) ||
         undefined,

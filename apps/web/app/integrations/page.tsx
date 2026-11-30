@@ -15,7 +15,7 @@ type Summary = {
   itemsOutOfStock: number;
 };
 type OutboxEvent = { id: string; type: string; destination: string; status: string; attempts: number; lastError: string | null; createdAt: string; nextAttemptAt: string; deliveredAt: string | null; idempotencyKey: string };
-type Recall = { id: string; hptCode: string; batchNumber: string; reason: string; recallClass: string | null; receivedAt: string; acknowledgedAt: string | null; acknowledgedBy: string | null };
+type Recall = { id: string; hptCode: string; batchNumber: string; reason: string; recallClass: string | null; receivedAt: string; acknowledgedAt: string | null; acknowledgedBy: string | null; withdrawnAt: string | null };
 type StockAlert = { id: string; storeId: string; hptCode: string; status: string; quantity: string | null; updatedAt: string };
 
 const count = (s: Summary | null, dest: string, status: string) => s?.outbox.find((o) => o.destination === dest && o.status === status)?.count ?? 0;
@@ -91,7 +91,7 @@ export default function IntegrationsPage() {
                 <td>{r.reason}</td>
                 <td>{r.recallClass ? recallClass(r.recallClass) : '–'}</td>
                 <td>{dateTime(r.receivedAt)}</td>
-                <td>{r.acknowledgedAt ? <span className="small muted">Handled by {r.acknowledgedBy}</span> : <Badge value="OPEN_RECALL" />}</td>
+                <td>{r.withdrawnAt ? <span className="small muted">Withdrawn by SupplyTrack</span> : r.acknowledgedAt ? <span className="small muted">Handled by {r.acknowledgedBy}</span> : <Badge value="OPEN_RECALL" />}</td>
               </tr>
             ))}
           </tbody>

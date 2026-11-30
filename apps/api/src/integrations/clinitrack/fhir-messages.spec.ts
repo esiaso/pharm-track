@@ -27,6 +27,17 @@ describe('CliniTrack FHIR messages', () => {
     expect(o.lines[1]).toMatchObject({ category: 'discharge', dose: undefined, frequency: undefined, durationDays: undefined });
   });
 
+  it('reads the refills the prescriber allowed, none when not sent, at most 12', () => {
+    const { env } = orderPlaced({
+      items: [
+        { code: 'DRG-1', name: 'Metformin 500mg', quantity: 60, repeats: 2 },
+        { code: 'DRG-2', name: 'Paracetamol 1g', quantity: 10 },
+        { code: 'DRG-3', name: 'Amlodipine 5mg', quantity: 30, repeats: 40 },
+      ],
+    });
+    expect(readPlacedOrder(readEnvelope(env)).lines.map((l) => l.refills)).toEqual([2, 0, 12]);
+  });
+
   it('refuses what PharmTrack cannot take, with the reason', () => {
     const { env } = orderPlaced({ items: [{ code: 'X', name: 'X', quantity: 1 }] });
     expect(() => readEnvelope({ type: 'order.placed' })).toThrow(MessageRefused);
