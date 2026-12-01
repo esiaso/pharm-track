@@ -868,6 +868,9 @@ model BatchRecall {
   receivedAt     DateTime  @default(now())
   acknowledgedBy String?
   acknowledgedAt DateTime?
+  /// Set when SupplyTrack withdraws the recall: the batch may be dispensed again.
+  withdrawnAt    DateTime?
+  withdrawReason String?
 
   @@unique([hptCode, batchNumber])
 }

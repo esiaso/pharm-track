@@ -9,7 +9,7 @@ import { dateTime, label, recallClass } from '../../../../lib/format';
 
 type Recall = {
   id: string; hptCode: string; batchNumber: string; reason: string; recallClass: string | null; receivedAt: string;
-  acknowledgedAt: string | null; acknowledgedBy: string | null;
+  acknowledgedAt: string | null; acknowledgedBy: string | null; withdrawnAt: string | null; withdrawReason: string | null;
   drug: { genericName: string; strength: string; dosageForm: string } | null;
   affected: { patientId: string; prescriptionExternalId: string; facilityId: string; dispenseOrderId: string; quantity: number; dispensedAt: string }[];
 };
@@ -34,10 +34,15 @@ export default function RecallPage() {
             ['Class', r.recallClass ? recallClass(r.recallClass) : '–'],
             ['Reason', r.reason],
             ['Received', dateTime(r.receivedAt)],
+            ...(r.withdrawnAt ? [['Withdrawn', `${dateTime(r.withdrawnAt)}${r.withdrawReason ? `: ${r.withdrawReason}` : ''}`] as [string, string]] : []),
             ['Handled', r.acknowledgedAt ? `${r.acknowledgedBy}, ${dateTime(r.acknowledgedAt)}` : 'Not yet'],
           ]}
         />
-        <p className="small muted" style={{ marginTop: 12 }}>PharmTrack will not dispense this batch again, even if SupplyTrack still lists it.</p>
+        <p className="small muted" style={{ marginTop: 12 }}>
+          {r.withdrawnAt
+            ? 'SupplyTrack withdrew this recall, so PharmTrack dispenses this batch again.'
+            : 'PharmTrack will not dispense this batch again, even if SupplyTrack still lists it.'}
+        </p>
       </div>
       <h2>Patients who received this batch ({r.affected.length})</h2>
       <div className="table-wrap">

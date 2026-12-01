@@ -18,6 +18,8 @@ export interface FixtureItem {
   durationDays?: number;
   instructions?: string;
   takeHome?: boolean;
+  /** dispenseRequest.numberOfRepeatsAllowed */
+  repeats?: number;
 }
 
 export function orderPlaced(opts: { items: FixtureItem[]; facilityCode?: string; encounterType?: string; priority?: string; patientId?: string; orderId?: string; messageId?: string }) {
@@ -67,7 +69,7 @@ export function orderPlaced(opts: { items: FixtureItem[]; facilityCode?: string;
               authoredOn: orderedAt,
               requester: { display: 'Dr. Wanjiru Kamau' },
               dosageInstruction: [{ text, ...(it.route ? { route: { text: it.route } } : {}), ...(it.dose ? { doseAndRate: [{ doseQuantity: { unit: it.dose } }] } : {}) }],
-              dispenseRequest: { quantity: { value: it.quantity }, ...(it.durationDays ? { expectedSupplyDuration: { value: it.durationDays, unit: 'd', system: 'http://unitsofmeasure.org', code: 'd' } } : {}) },
+              dispenseRequest: { quantity: { value: it.quantity }, ...(it.durationDays ? { expectedSupplyDuration: { value: it.durationDays, unit: 'd', system: 'http://unitsofmeasure.org', code: 'd' } } : {}), ...(it.repeats !== undefined ? { numberOfRepeatsAllowed: it.repeats } : {}) },
             },
           };
         }),

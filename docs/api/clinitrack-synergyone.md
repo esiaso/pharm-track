@@ -68,6 +68,11 @@ is the outbox key plus the order item id, so a retry is a duplicate to CliniTrac
 
 ## Refills and top-ups
 
+A prescription's refills come from each MedicationRequest's
+`dispenseRequest.numberOfRepeatsAllowed` (0 when absent, at most 12). Until
+CliniTrack sends it, its orders arrive with no refills, and refills can only be
+added in PharmTrack.
+
 Every dispense of a CliniTrack line is sent, each under its own message id.
 CliniTrack treats a `medication.dispensed` for a line it already has as
 dispensed as a top-up (more of the first supply, up to the quantity

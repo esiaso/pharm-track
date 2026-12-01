@@ -41,6 +41,8 @@ export interface OrderLine {
   frequency?: { code: string; perDay: number };
   route?: string;
   durationDays?: number;
+  /** Repeats the prescriber allowed (dispenseRequest.numberOfRepeatsAllowed); 0 when not sent. */
+  refills: number;
   /** Dosage text and notes, kept as the instructions. */
   instructions?: string;
 }
@@ -158,6 +160,7 @@ export function readPlacedOrder(env: SynergyEnvelope): PlacedOrder {
     const doseQ = dosage.doseAndRate?.[0]?.doseQuantity ?? {};
     const dose = typeof doseQ.value === 'number' && doseQ.value > 0 && str(doseQ.unit) ? { value: doseQ.value, unit: str(doseQ.unit) } : parseDose(str(doseQ.unit)) ?? parseDose(text.split(',')[0] ?? '');
     const days = Number(r.dispenseRequest?.expectedSupplyDuration?.value);
+    const repeats = Number(r.dispenseRequest?.numberOfRepeatsAllowed);
     const notes = (Array.isArray(r.note) ? r.note : []).map((n: Res) => str(n.text)).filter(Boolean);
     const cat = str(r.category?.[0]?.coding?.[0]?.code) as OrderLine['category'];
     return {
@@ -170,6 +173,7 @@ export function readPlacedOrder(env: SynergyEnvelope): PlacedOrder {
       frequency: parseFrequency(text),
       route: str(dosage.route?.text) || str(dosage.route?.coding?.[0]?.code) || undefined,
       durationDays: Number.isInteger(days) && days > 0 ? days : undefined,
+      refills: Number.isInteger(repeats) && repeats > 0 ? Math.min(repeats, 12) : 0,
       instructions: [text, ...notes].filter(Boolean).join('. ') || undefined,
     };
   });

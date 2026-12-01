@@ -338,7 +338,8 @@ export class DispensingService {
       const allReturned = line.dispenseOrder.lines.every((l) =>
         l.id === line.id ? num(l.quantityReturned)! + dto.quantity >= num(l.quantity)! : num(l.quantityReturned)! >= num(l.quantity)!,
       );
-      if (allReturned) {
+      // A part-filled order still owes the rest of the fill: returning what was handed over must not close it.
+      if (allReturned && line.dispenseOrder.status === 'DISPENSED') {
         this.transition(line.dispenseOrder.status, 'RETURNED');
         await tx.dispenseOrder.update({ where: { id: line.dispenseOrderId }, data: { status: 'RETURNED' } });
       }

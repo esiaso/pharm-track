@@ -146,7 +146,8 @@ export class SynergyClinitrackClient extends ClinitrackClient {
     return callJson<{ status?: string }>(this.base, 'POST', '/integration/inbound/pharmtrack', {
       idempotencyKey: messageId,
       token: this.token,
-      headers: { 'content-type': 'application/fhir+json' },
+      // CliniTrack's body parser reads application/json only; FHIR JSON sent as fhir+json arrives empty (422).
+      headers: { 'content-type': 'application/json' },
       body: env,
     });
   }
