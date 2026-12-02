@@ -130,6 +130,7 @@ export class OutboxService {
   private async afterDeadLetter(type: string, payload: Prisma.JsonValue) {
     if (type !== 'dispense.completed') return;
     const lineIds = ((payload as any)?.lines ?? []).map((l: any) => l.dispenseLineId as string);
-    await this.prisma.dispenseLine.updateMany({ where: { id: { in: lineIds } }, data: { billingStatus: 'FAILED' } });
+    // Lines CliniTrack already accepted from this message stay billed.
+    await this.prisma.dispenseLine.updateMany({ where: { id: { in: lineIds }, billingStatus: { not: 'SENT' } }, data: { billingStatus: 'FAILED' } });
   }
 }

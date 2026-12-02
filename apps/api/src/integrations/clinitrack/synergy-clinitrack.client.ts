@@ -70,29 +70,51 @@ export class SynergyClinitrackClient extends ClinitrackClient {
     }
     // A refill names the same CliniTrack line as the first fill; CliniTrack tells a
     // first fill from a top-up by whether it already has the line as dispensed.
+    // Every line is sent even when one is refused, so one bad line does not hold back
+    // the bill for the rest. Accepted lines are marked billed at once; a retry resends
+    // them under the same message id, which CliniTrack answers as a duplicate.
+    const failures: { ref: string; error: unknown }[] = [];
     for (const g of byItem.values()) {
       if (!g.ref) continue; // not a CliniTrack order line
-      const quantity = g.lines.reduce((s, l) => s + Number(l.quantity), 0);
-      const sorted = [...g.lines].sort((a, b) => a.expiryDate.localeCompare(b.expiryDate));
-      const first = sorted[0];
-      const others = sorted.slice(1).map((l) => `${l.batchNumber} (${l.quantity}, exp ${l.expiryDate})`);
-      await this.send(
-        'medication.dispensed',
-        `${key}:${g.ref}`,
-        dispensedResource({
-          ref: g.ref,
-          quantity: this.whole(quantity, g.ref),
-          whenHandedOver: p.dispensedAt,
-          batchNumber: first.batchNumber,
-          expiryDate: first.expiryDate,
-          performer: p.dispensedBy,
-          medication: { hptCode: first.hptCode, atcCode: first.atcCode, name: [first.genericName, first.strength].filter(Boolean).join(' ') || undefined },
-          note: others.length ? `Also from batch ${others.join(', ')}` : undefined,
-          refill,
-        }),
-        p,
-      );
+      try {
+        await this.sendDispensed(g as { ref: string; lines: Line[] }, p, key, refill);
+        await this.prisma.dispenseLine.updateMany({
+          where: { id: { in: g.lines.map((l) => l.dispenseLineId) }, billingStatus: { in: ['PENDING', 'FAILED'] } },
+          data: { billingStatus: 'SENT' },
+        });
+      } catch (e) {
+        failures.push({ ref: g.ref, error: e });
+      }
     }
+    if (failures.length) {
+      const retryable = failures.some((f) => !(f.error instanceof IntegrationError) || f.error.retryable);
+      const status = failures.map((f) => (f.error instanceof IntegrationError ? f.error.status : undefined)).find((s) => s !== undefined);
+      const msg = failures.map((f) => `line ${f.ref}: ${(f.error as Error).message}`).join('; ');
+      throw new IntegrationError(`CliniTrack refused ${failures.length} of ${[...byItem.values()].filter((g) => g.ref).length} line(s): ${msg}`, status, retryable);
+    }
+  }
+
+  private async sendDispensed(g: { ref: string; lines: Line[] }, p: Record<string, any>, key: string, refill: boolean) {
+    const quantity = g.lines.reduce((s, l) => s + Number(l.quantity), 0);
+    const sorted = [...g.lines].sort((a, b) => a.expiryDate.localeCompare(b.expiryDate));
+    const first = sorted[0];
+    const others = sorted.slice(1).map((l) => `${l.batchNumber} (${l.quantity}, exp ${l.expiryDate})`);
+    await this.send(
+      'medication.dispensed',
+      `${key}:${g.ref}`,
+      dispensedResource({
+        ref: g.ref,
+        quantity: this.whole(quantity, g.ref),
+        whenHandedOver: p.dispensedAt,
+        batchNumber: first.batchNumber,
+        expiryDate: first.expiryDate,
+        performer: p.dispensedBy,
+        medication: { hptCode: first.hptCode, atcCode: first.atcCode, name: [first.genericName, first.strength].filter(Boolean).join(' ') || undefined },
+        note: others.length ? `Also from batch ${others.join(', ')}` : undefined,
+        refill,
+      }),
+      p,
+    );
   }
 
   private async returned(p: Record<string, any>, key: string) {

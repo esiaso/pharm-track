@@ -81,6 +81,11 @@ time), and bills each as its own charge on the visit the order came from. The
 first fill's charge, and its credit for what a part fill left out, stay as they
 were. A refill cancelled before it is dispensed sends nothing.
 
+A dispense covering several CliniTrack lines sends every line even when
+CliniTrack refuses one. The accepted lines are marked billed; the message fails
+naming only the refused lines, and a retry resends the others under the same
+message id, which CliniTrack answers as a duplicate.
+
 CliniTrack refuses a top-up or refill when that visit's bill is already
 finalised; it shows here as a dead letter, and is applied once the account is
 reopened in CliniTrack and the message is retried.
