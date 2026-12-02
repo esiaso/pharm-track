@@ -23,6 +23,7 @@ describe('SynergyClinitrackClient', () => {
           { id: 'l2', prescriptionItemId: 'pi-1', prescriptionItem: { externalRef: 'ct-item-1' } },
         ],
         count: async () => earlier,
+        updateMany: async () => ({ count: 0 }),
       },
     }) as any;
   const payload = { fillType: 'INITIAL', prescriptionExternalId: 'ct-order-1', patientId: 'p', encounterId: 'e', dispensedAt: '2026-11-29T08:00:00Z', dispensedBy: 'u-1', lines: [line('l2', 10, 'LATE', '2028-01-31'), line('l1', 50, 'SOON', '2027-02-28')] };
@@ -34,6 +35,35 @@ describe('SynergyClinitrackClient', () => {
     expect(sent[0].resource.quantity.value).toBe(60);
     expect(sent[0].resource.contained[0].batch).toEqual({ lotNumber: 'SOON', expirationDate: '2027-02-28' });
     expect(sent[0].resource.note[0].text).toMatch(/LATE \(10/);
+  });
+
+  it('bills every line it can when CliniTrack refuses one, then fails with the refused line only', async () => {
+    global.fetch = (async (_url: string, init: RequestInit) => {
+      const body = JSON.parse(String(init.body));
+      sent.push(body);
+      return body.messageId.endsWith(':ct-item-1')
+        ? new Response('{"message":"only 14 still to be dispensed"}', { status: 422 })
+        : new Response('{"status":"processed"}', { status: 200 });
+    }) as typeof fetch;
+    const billed: string[][] = [];
+    const db = {
+      dispenseLine: {
+        findMany: async () => [
+          { id: 'l1', prescriptionItemId: 'pi-1', prescriptionItem: { externalRef: 'ct-item-1' } },
+          { id: 'l3', prescriptionItemId: 'pi-2', prescriptionItem: { externalRef: 'ct-item-2' } },
+        ],
+        updateMany: async (q: any) => {
+          billed.push(q.where.id.in);
+          return { count: 1 };
+        },
+      },
+    } as any;
+    const two = { ...payload, lines: [line('l1', 15, 'SOON', '2027-02-28'), { ...line('l3', 10, 'P1', '2027-05-31'), hptCode: 'GE10177' }] };
+    const err = await new SynergyClinitrackClient(db).deliverEvent('dispense.completed', two, 'dispense.completed:ev-9').catch((e) => e);
+    expect(sent.map((m) => m.messageId)).toEqual(['dispense.completed:ev-9:ct-item-1', 'dispense.completed:ev-9:ct-item-2']);
+    expect(billed).toEqual([['l3']]);
+    expect(err).toMatchObject({ retryable: false, status: 422 });
+    expect(err.message).toMatch(/refused 1 of 2 line\(s\): line ct-item-1/);
   });
 
   it('sends a top-up as another dispense of the line, and a refill marked RF', async () => {
