@@ -50,8 +50,8 @@ With `PHARMTRACK_BASE_URL` (this API, e.g. `https://pharmtrack/api/v1`) and
 
 * `batch.recalled` for each batch number of a recall raised in SupplyTrack.
 * `batch.recall_withdrawn` for each batch number when that recall is withdrawn,
-  so PharmTrack lets the batch be dispensed again. SupplyTrack does not send this
-  yet: until it does, a withdrawn recall keeps its batch blocked in PharmTrack.
+  so PharmTrack lets the batch be dispensed again. A recall closed with the stock
+  kept for disposal sends nothing, so its batches stay blocked.
 * `stock.low` / `stock.out` / `stock.restored` when SupplyTrack's reorder engine
   raises or clears an alert for an item with a reorder level or AMC, in a pharmacy
   store or a store with an HMIS LOCATION mapping. `storeId` is that LOCATION code
