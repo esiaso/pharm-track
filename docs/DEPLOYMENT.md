@@ -70,7 +70,7 @@ error stops it, and the log lists every problem at once.
 | Setting | Required | Notes |
 |---|---|---|
 | `DATABASE_URL` | yes | Use TLS (`?sslmode=require`) when the database is on another host. |
-| `AUTH_MODE=oidc`, `SSO_ISSUER`, `SSO_AUDIENCE` | yes | `dev-headers` is refused in production. |
+| `AUTH_MODE=oidc`, `SSO_ISSUER`, `SSO_AUDIENCE` | yes | `dev-headers` is refused in production. Roles come from PharmTrack's staff list; set `PHARMTRACK_FIRST_ADMIN` to a SynergyOne ID username for the first administrator. See [SSO.md](SSO.md). |
 | `CLINITRACK_BASE_URL`, `CLINITRACK_TOKEN` | yes | `https` expected; localhost is refused. |
 | `SUPPLYTRACK_BASE_URL`, `SUPPLYTRACK_TOKEN` | yes | As above. |
 | `CLINITRACK_PROTOCOL` | no | `pharmtrack-v1` (default) or `synergyone` for CliniTrack's own FHIR message protocol; that needs `CLINITRACK_MESSAGES_TOKEN` and `CLINITRACK_STORES`, and optionally `CLINITRACK_FACILITIES`. See [clinitrack-synergyone.md](api/clinitrack-synergyone.md). |

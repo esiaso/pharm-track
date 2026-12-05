@@ -12,4 +12,6 @@ export interface Actor {
   id: string;
   roles: Role[];
   facilityId?: string;
+  /** Signed in through SynergyOne ID and matched to PharmTrack's staff list. */
+  staff?: { id: string; name: string; facilityIds: string[] };
 }

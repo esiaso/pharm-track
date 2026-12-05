@@ -1031,3 +1031,29 @@ model ExternalDrugCode {
   @@id([system, code])
   @@index([hptCode])
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Staff (who may use PharmTrack, with what roles, where)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// A person who signs in through SynergyOne ID. The token says who they are;
+/// this record gives their PharmTrack roles and facilities. Matched on the
+/// SynergyOne subject once linked, else the employee number, else the username.
+model StaffMember {
+  id             String    @id @default(uuid())
+  name           String
+  /// SynergyOne ID username (preferred_username), lower case.
+  username       String?   @unique
+  /// PeopleTrack employee number (the employee_number claim), upper case.
+  employeeNumber String?   @unique
+  /// SynergyOne ID subject, recorded at the first sign-in.
+  ssoSubject     String?   @unique
+  /// PharmTrack roles: PHARMACIST, PHARMACY_TECHNICIAN, PRESCRIBER, STORE_KEEPER, ADMINISTRATOR, SYSTEM.
+  roles          String[]
+  /// Facilities the person may work at; empty = any.
+  facilityIds    String[]
+  active         Boolean   @default(true)
+  lastSignInAt   DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}

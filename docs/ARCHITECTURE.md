@@ -169,11 +169,15 @@ see [CLINICAL-CONTENT.md](CLINICAL-CONTENT.md).
 - **Auth**: `RolesGuard` with roles PRESCRIBER, PHARMACIST, PHARMACY_TECHNICIAN,
   STORE_KEEPER, ADMINISTRATOR and SYSTEM (service accounts). With
   `AUTH_MODE=oidc` the API verifies SynergyOne SSO bearer tokens (signature from
-  the issuer's JWKS, issuer, audience, expiry). Roles come from the
-  `SSO_ROLES_CLAIM` claim (a dotted path such as `realm_access.roles` works),
-  optionally renamed with `SSO_ROLE_MAP`; the facility comes from
-  `SSO_FACILITY_CLAIM`, or the `x-facility-id` header when the token has none.
-  The web app signs in with authorization code + PKCE. Local development can
+  the issuer's JWKS, issuer, audience, expiry). By default
+  (`SSO_ROLES_FROM=pharmtrack`) roles and allowed facilities come from
+  PharmTrack's `StaffMember` list, matched on the SynergyOne subject once
+  linked, else the `employee_number` claim, else the username; SynergyOne ID's
+  realm carries no app roles, as in SupplyTrack and CliniTrack. A valid token
+  with no active staff record gets 403 `NOT_LINKED`. The `x-facility-id` header
+  picks one of the person's facilities. `SSO_ROLES_FROM=token` reads roles from
+  `SSO_ROLES_CLAIM` / `SSO_ROLE_MAP` instead. `GET /me` returns the signed-in
+  person's roles and facilities. The web app signs in with authorization code + PKCE. Local development can
   still use `AUTH_MODE=dev-headers` (`x-user-id` / `x-user-roles`), which the API
   refuses in production.
 - **Audit**: every change writes `AuditLog` (actor, role, before/after).
