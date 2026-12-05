@@ -255,7 +255,7 @@ function DispensePanel({
           quantity: String(n(i.quantity) - dispensedFor(i.id)),
           substituteHptCode: '',
           substitutionNote: '',
-          labelText: `${i.drug.genericName} ${i.drug.strength}. ${n(i.dose)} ${i.doseUnit} ${i.frequency} for ${i.durationDays} days.${i.instructions ? ` ${i.instructions}` : ''}`,
+          labelText: `${i.drug.genericName} ${i.drug.strength}. ${n(i.dose)} ${i.doseUnit} ${i.route.toLowerCase()} ${i.frequency} for ${i.durationDays} days.${i.instructions ? ` ${i.instructions}` : ''}`,
           counsellingNotes: '',
           witnessedBy: '',
         },

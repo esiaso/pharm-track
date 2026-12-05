@@ -31,6 +31,7 @@ export default function RefillDetail() {
           items={[
             ['Status', <Badge key="s" value={s.status} />],
             ['Dose', `${n(item.dose)} ${item.doseUnit} ${item.frequency}`],
+            ['Route', item.route.toLowerCase()],
             ['Quantity per fill', `${n(item.quantity)} ${item.drug.unitOfIssue.toLowerCase()}`],
             ['Refills used', `${s.refillsUsed} of ${s.refillsAuthorised}`],
             ['Last dispensed', date(s.lastDispensedAt)],

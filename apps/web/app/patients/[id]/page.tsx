@@ -78,7 +78,7 @@ export default function PatientPage() {
                 <tr key={it.id}>
                   <td>{date(rx.signedAt)}</td>
                   <td>{it.drug.genericName} {it.drug.strength}<div className="mono small muted">{it.atcCode} · {it.hptCode}</div></td>
-                  <td>{n(it.dose)} {it.doseUnit} {it.frequency} × {it.durationDays} d</td>
+                  <td>{n(it.dose)} {it.doseUnit} {it.route.toLowerCase()} {it.frequency} × {it.durationDays} d</td>
                   <td className="right">{it.dispenseLines.reduce((s, l) => s + n(l.quantity), 0)}</td>
                   <td>{it.refillSchedule ? <Link href={`/refills/${it.refillSchedule.id}`}><Badge value={it.refillSchedule.status} /> {it.refillSchedule.refillsUsed}/{it.refillSchedule.refillsAuthorised}</Link> : '–'}</td>
                   <td className="mono small">{rx.externalId} <Badge value={rx.status} /></td>
