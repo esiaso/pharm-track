@@ -55,15 +55,22 @@ Everyone starts at the sign-in page (`/login`). Without SSO settings the web app
 runs in dev mode: the page asks for the user, role, facility and store (which can
 be changed later from the chip at the top right), and they are sent as
 `x-user-id` / `x-user-roles` headers (API `AUTH_MODE=dev-headers`). With SSO
-settings the page shows a "Sign in with SynergyOne" button instead.
+settings the page shows a "Sign in with SynergyOne ID" button instead.
 
-To sign in through SynergyOne SSO (or the local stand-in on :4400):
+With SynergyOne ID (the suite's Keycloak), the token says who signed in and
+PharmTrack's own staff list (**Administration → Staff**) gives their roles and
+facilities, matched on the PeopleTrack employee number, then the username. Set
+up the Keycloak client and the first administrator as in [docs/SSO.md](docs/SSO.md).
+
+To sign in through the local stand-in on :4400 instead, which puts the role in
+the token:
 
 ```bash
 # API (apps/api/.env)
 AUTH_MODE=oidc
 SSO_ISSUER=http://localhost:4400
 SSO_AUDIENCE=pharmtrack
+SSO_ROLES_FROM=token
 
 # Web (apps/web/.env.local, read at build time)
 NEXT_PUBLIC_SSO_AUTHORITY=http://localhost:4400
@@ -73,7 +80,7 @@ NEXT_PUBLIC_SSO_CLIENT_ID=pharmtrack-web
 The local stand-in shows a form to pick a user, role and facility. For a
 service account token (role `SYSTEM`):
 `curl -d grant_type=client_credentials -d client_id=supplytrack localhost:4400/token`.
-See `apps/api/.env.example` and `apps/web/.env.example` for the claim and role mapping settings.
+See `apps/api/.env.example` for the claim and role mapping settings.
 
 ## Tests
 

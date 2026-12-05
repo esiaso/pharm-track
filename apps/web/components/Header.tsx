@@ -43,6 +43,7 @@ const NAV: NavGroup[] = [
   {
     title: 'Administration',
     items: [
+      { href: '/staff', label: 'Staff', icon: IconUsers, roles: ['ADMINISTRATOR'] },
       { href: '/privacy', label: 'Data protection', icon: IconShield, roles: ['ADMINISTRATOR'] },
       { href: '/settings', label: 'Settings', icon: IconSettings, roles: ['ADMINISTRATOR', 'PHARMACIST'] },
     ],
@@ -290,7 +291,7 @@ function UserMenu() {
     <div className="user" ref={box}>
       <button className="user-btn" onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="dialog">
         <span className="avatar">{initials}</span>
-        <span className="user-text hide-mobile"><strong>{session.userId}</strong><span>{roleLabel(session.role)}</span></span>
+        <span className="user-text hide-mobile"><strong>{session.name ?? session.userId}</strong><span>{roleLabel(session.role)}</span></span>
         <IconChevronDown className="hide-mobile" />
       </button>
       {open && (
@@ -311,10 +312,10 @@ function UserMenu() {
         >
           <div className="session-head">
             <span className="avatar lg">{initials}</span>
-            <div><strong>{session.userId}</strong><p className="muted small">{roleLabel(session.role)} · {session.storeId}</p></div>
+            <div><strong>{session.name ?? session.userId}</strong><p className="muted small">{roleLabel(session.role)} · {session.storeId}</p></div>
           </div>
           {session.sso ? (
-            <p className="small">Signed in through SynergyOne as <strong>{session.userId}</strong> ({session.roles.map(roleLabel).join(', ') || 'no PharmTrack role'}).</p>
+            <p className="small">Signed in through SynergyOne ID as <strong>{session.userId}</strong> ({session.roles.map(roleLabel).join(', ') || 'no PharmTrack role'}). Roles are set by a PharmTrack administrator under Staff.</p>
           ) : (
             <>
               <p className="muted small">Development sign-in. Change who you work as here, or sign out to start again.</p>
@@ -327,7 +328,16 @@ function UserMenu() {
               </label>
             </>
           )}
-          <label>Facility<input name="facilityId" defaultValue={session.facilityId} required /></label>
+          {session.facilityIds.length > 0 ? (
+            <label>
+              Facility
+              <select name="facilityId" defaultValue={session.facilityId}>
+                {session.facilityIds.map((f) => <option key={f} value={f}>{f}</option>)}
+              </select>
+            </label>
+          ) : (
+            <label>Facility<input name="facilityId" defaultValue={session.facilityId} required /></label>
+          )}
           <label>Pharmacy store<input name="storeId" defaultValue={session.storeId} required /></label>
           <div className="row">
             <button className="primary">Save</button>
@@ -343,7 +353,7 @@ function UserMenu() {
 export function SessionGate({ children }: { children: ReactNode }) {
   const path = usePathname();
   const router = useRouter();
-  const { status } = useSession();
+  const { status, problem, signOut } = useSession();
   const bare = path === '/login' || !!path?.startsWith('/auth/');
   useEffect(() => {
     if (status !== 'signed-out' || bare) return;
@@ -351,6 +361,15 @@ export function SessionGate({ children }: { children: ReactNode }) {
     router.replace(here === '/' ? '/login' : `/login?returnTo=${encodeURIComponent(here)}`);
   }, [status, bare, router]);
   if (bare) return <>{children}</>;
+  if (status === 'refused') {
+    return (
+      <div className="card stack" role="alert">
+        <h2>You can't use PharmTrack yet</h2>
+        <p>{problem}</p>
+        <div className="row"><button onClick={signOut}>Sign out</button></div>
+      </div>
+    );
+  }
   if (status !== 'ready') return <p className="muted">Loading…</p>;
   return <>{children}</>;
 }

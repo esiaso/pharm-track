@@ -18,6 +18,9 @@ x-api: &api
   environment: &api-env
     DATABASE_URL: postgresql://pharmtrack:${POSTGRES_PASSWORD:-pharmtrack}@db:5432/pharmtrack
     NODE_ENV: ${NODE_ENV:-production}
+  # SynergyOne ID (Keycloak) on the host during local runs: SSO_INTERNAL_URL=http://host.docker.internal:8180/...
+  extra_hosts:
+    - host.docker.internal:host-gateway
   depends_on:
     db:
       condition: service_healthy

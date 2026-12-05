@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { timingSafeEqual } from 'node:crypto';
-import { SsoVerifier, ssoConfigFromEnv } from './sso';
+import { SsoIdentity, SsoVerifier, ssoConfigFromEnv } from './sso';
 
 export { Role } from './roles';
 export type { Actor } from './roles';
@@ -54,6 +54,38 @@ export function setSsoVerifier(v: SsoVerifier | undefined) {
   verifier = v;
 }
 
+/** A PharmTrack staff member that a SynergyOne ID sign-in matched. */
+export interface StaffMatch {
+  id: string;
+  name: string;
+  roles: Role[];
+  /** Facilities the person may work at; empty = any. */
+  facilityIds: string[];
+}
+
+/** PharmTrack's staff list: gives roles and facilities to a SynergyOne ID identity. */
+export interface StaffDirectory {
+  match(identity: SsoIdentity): Promise<StaffMatch | null>;
+}
+
+let directory: StaffDirectory | undefined;
+
+/** Registered by the staff module at start-up (and by tests). */
+export function setStaffDirectory(d: StaffDirectory | undefined) {
+  directory = d;
+}
+
+/** 403 for a valid SynergyOne ID sign-in that PharmTrack's staff list does not know (or has switched off). */
+export class NotLinkedException extends ForbiddenException {
+  constructor() {
+    super({
+      statusCode: 403,
+      error: 'NOT_LINKED',
+      message: 'Your SynergyOne ID account is not linked to a PharmTrack staff member. Ask a PharmTrack administrator to add you under Staff.',
+    });
+  }
+}
+
 /**
  * Resolves the caller.
  *
@@ -68,11 +100,29 @@ export async function resolveActor(headers: Record<string, string | string[] | u
     const auth = headers['authorization'];
     if (typeof auth !== 'string' || !auth.startsWith('Bearer ')) return null;
     verifier ??= new SsoVerifier(ssoConfigFromEnv());
-    const actor = await verifier.verify(auth.slice(7).trim());
-    // A user may work across facilities; the token's facility wins, else the header picks one.
-    const facility = headers['x-facility-id'];
-    if (actor && !actor.facilityId && typeof facility === 'string') actor.facilityId = facility;
-    return actor;
+    const claims = await verifier.verifyClaims(auth.slice(7).trim());
+    if (!claims) return null;
+    const header = typeof headers['x-facility-id'] === 'string' && headers['x-facility-id'] ? (headers['x-facility-id'] as string) : undefined;
+    if (verifier.config.rolesFrom === 'token') {
+      const actor = verifier.toActor(claims);
+      // A user may work across facilities; the token's facility wins, else the header picks one.
+      if (actor && !actor.facilityId && header) actor.facilityId = header;
+      return actor;
+    }
+    const identity = verifier.identity(claims);
+    const staff = directory ? await directory.match(identity) : null;
+    if (!staff) throw new NotLinkedException();
+    // The header picks the facility being worked at, else the token's, else the person's first.
+    const facilityId = header ?? identity.facilityId ?? staff.facilityIds[0];
+    if (facilityId && staff.facilityIds.length && !staff.facilityIds.includes(facilityId)) {
+      throw new ForbiddenException(`You are not set up to work at facility ${facilityId}. Allowed: ${staff.facilityIds.join(', ')}.`);
+    }
+    return {
+      id: identity.username ?? identity.subject,
+      roles: staff.roles,
+      facilityId,
+      staff: { id: staff.id, name: staff.name, facilityIds: staff.facilityIds },
+    };
   }
   if (mode !== 'dev-headers') return null;
   const id = headers['x-user-id'];

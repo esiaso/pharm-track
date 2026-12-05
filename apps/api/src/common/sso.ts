@@ -12,9 +12,15 @@ import { Actor, Role } from './roles';
  *   SSO_ROLES_CLAIM=realm_access.roles            (dotted path; default "roles")
  *   SSO_ROLE_MAP={"pharm-pharmacist":"PHARMACIST"} (optional; external → PharmTrack role names)
  *   SSO_FACILITY_CLAIM=facility_id                (optional)
+ *   SSO_ROLES_FROM=pharmtrack                     (default; or "token")
+ *   SSO_EMPLOYEE_NO_CLAIM=employee_number         (default)
+ *   SSO_INTERNAL_URL=…                            (optional; how the API reaches the issuer, e.g. from Docker)
  *
- * Service accounts (CliniTrack, SupplyTrack) use client-credentials tokens that
- * carry the SYSTEM role.
+ * SSO_ROLES_FROM=pharmtrack (the default, and how SynergyOne ID is set up: its
+ * realm carries no app roles): the token says who the person is, and their
+ * roles and facilities come from PharmTrack's staff list, matched on the
+ * employee number (then the username). SSO_ROLES_FROM=token: roles come from
+ * SSO_ROLES_CLAIM / SSO_ROLE_MAP in the token itself.
  */
 export interface SsoConfig {
   issuer: string;
@@ -23,10 +29,28 @@ export interface SsoConfig {
   rolesClaim: string;
   roleMap: Record<string, string>;
   facilityClaim: string;
+  /** Where roles come from: PharmTrack's staff list (default) or the token. */
+  rolesFrom?: 'pharmtrack' | 'token';
+  employeeNoClaim?: string;
+  /** Base URL the API uses to reach the issuer when it differs from the one in tokens (API in Docker, issuer on localhost). */
+  internalUrl?: string;
+}
+
+/** Who the token says signed in, before PharmTrack's staff list gives roles. */
+export interface SsoIdentity {
+  subject: string;
+  username?: string;
+  employeeNumber?: string;
+  name?: string;
+  email?: string;
+  /** Facility named in the token, if the issuer sends one. */
+  facilityId?: string;
 }
 
 export function ssoConfigFromEnv(env = process.env): SsoConfig {
   if (!env.SSO_ISSUER) throw new Error('AUTH_MODE=oidc needs SSO_ISSUER.');
+  const rolesFrom = env.SSO_ROLES_FROM || 'pharmtrack';
+  if (rolesFrom !== 'pharmtrack' && rolesFrom !== 'token') throw new Error(`SSO_ROLES_FROM must be pharmtrack or token, not "${rolesFrom}".`);
   return {
     issuer: env.SSO_ISSUER,
     audience: env.SSO_AUDIENCE || undefined,
@@ -34,26 +58,50 @@ export function ssoConfigFromEnv(env = process.env): SsoConfig {
     rolesClaim: env.SSO_ROLES_CLAIM || 'roles',
     roleMap: env.SSO_ROLE_MAP ? (JSON.parse(env.SSO_ROLE_MAP) as Record<string, string>) : {},
     facilityClaim: env.SSO_FACILITY_CLAIM || 'facility_id',
+    rolesFrom,
+    employeeNoClaim: env.SSO_EMPLOYEE_NO_CLAIM || 'employee_number',
+    internalUrl: env.SSO_INTERNAL_URL || undefined,
   };
 }
 
 export class SsoVerifier {
   private jwks?: ReturnType<typeof createRemoteJWKSet>;
 
-  constructor(private readonly config: SsoConfig) {}
+  constructor(readonly config: SsoConfig) {}
 
-  /** Verifies the token's signature, issuer, audience and expiry; returns the actor or null. */
+  /** Verifies the token's signature, issuer, audience and expiry; returns the actor (roles from the token) or null. */
   async verify(token: string): Promise<Actor | null> {
+    const payload = await this.verifyClaims(token);
+    return payload ? this.toActor(payload) : null;
+  }
+
+  /** Verifies the token and returns its claims, or null. */
+  async verifyClaims(token: string): Promise<JWTPayload | null> {
     try {
+      const issuers = [this.config.issuer, this.config.internalUrl].filter((i): i is string => !!i);
       const { payload } = await jwtVerify(token, await this.keys(), {
-        issuer: this.config.issuer,
+        issuer: issuers,
         audience: this.config.audience,
         clockTolerance: 30,
       });
-      return this.toActor(payload);
+      return payload.sub ? payload : null;
     } catch {
       return null;
     }
+  }
+
+  /** The person the token names: subject, username, employee number, name, e-mail and facility. */
+  identity(payload: JWTPayload): SsoIdentity {
+    const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : typeof v === 'number' ? String(v) : undefined);
+    const p = payload as Record<string, unknown>;
+    return {
+      subject: payload.sub!,
+      username: str(p.preferred_username),
+      employeeNumber: str(readPath(payload, this.config.employeeNoClaim || 'employee_number')),
+      name: str(p.name),
+      email: str(p.email),
+      facilityId: str(readPath(payload, this.config.facilityClaim)),
+    };
   }
 
   toActor(payload: JWTPayload): Actor | null {
@@ -71,9 +119,13 @@ export class SsoVerifier {
     if (!this.jwks) {
       let url = this.config.jwksUrl;
       if (!url) {
-        const res = await fetch(`${this.config.issuer.replace(/\/$/, '')}/.well-known/openid-configuration`);
+        const issuer = this.config.issuer.replace(/\/$/, '');
+        const internal = this.config.internalUrl?.replace(/\/$/, '');
+        const res = await fetch(`${internal ?? issuer}/.well-known/openid-configuration`);
         if (!res.ok) throw new Error(`OIDC discovery failed: ${res.status}`);
         url = ((await res.json()) as { jwks_uri: string }).jwks_uri;
+        // Discovery names the keys at the browser's address; from inside Docker use the internal one.
+        if (internal && url.startsWith(issuer)) url = internal + url.slice(issuer.length);
       }
       this.jwks = createRemoteJWKSet(new URL(url));
     }

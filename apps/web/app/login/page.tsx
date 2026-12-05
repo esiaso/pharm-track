@@ -66,9 +66,9 @@ export default function LoginPage() {
           {sso === true && (
             <div className="stack">
               <button className="primary block" disabled={busy} onClick={() => { setBusy(true); signIn(returnTo); }}>
-                {busy ? 'Opening SynergyOne…' : 'Sign in with SynergyOne'}
+                {busy ? 'Opening SynergyOne ID…' : 'Sign in with SynergyOne ID'}
               </button>
-              <p className="muted small">You will come back here after signing in. Your roles and facility come from your SynergyOne account.</p>
+              <p className="muted small">You will come back here after signing in. Use your SynergyOne ID account. Your PharmTrack roles and facilities are set by an administrator.</p>
             </div>
           )}
 
