@@ -481,7 +481,7 @@ export class DispensingService {
 function defaultLabel(item: PrescriptionItem, drug: Drug): string {
   return [
     `${drug.genericName} ${drug.strength} ${drug.dosageForm.toLowerCase()}`,
-    `${num(item.dose)} ${item.doseUnit} ${item.frequency} for ${item.durationDays} days`,
+    `${num(item.dose)} ${item.doseUnit} ${item.route.toLowerCase()} ${item.frequency} for ${item.durationDays} days`,
     item.instructions ?? '',
   ]
     .filter(Boolean)
