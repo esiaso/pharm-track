@@ -255,7 +255,7 @@ function DispensePanel({
           quantity: String(n(i.quantity) - dispensedFor(i.id)),
           substituteHptCode: '',
           substitutionNote: '',
-          labelText: `${i.drug.genericName} ${i.drug.strength}. ${n(i.dose)} ${i.doseUnit} ${i.frequency} for ${i.durationDays} days.${i.instructions ? ` ${i.instructions}` : ''}`,
+          labelText: `${i.drug.genericName} ${i.drug.strength}. ${n(i.dose)} ${i.doseUnit} ${i.route.toLowerCase()} ${i.frequency} for ${i.durationDays} days.${i.instructions ? ` ${i.instructions}` : ''}`,
           counsellingNotes: '',
           witnessedBy: '',
         },
@@ -374,16 +374,18 @@ function DispensedLines({ order, onChanged }: { order: DispenseOrder; onChanged:
   const [returning, setReturning] = useState<string | null>(null);
   const [qty, setQty] = useState('');
   const [reason, setReason] = useState('');
+  const [witness, setWitness] = useState('');
   const [error, setError] = useState<string | null>(null);
   const hpt = (id: string) => order.prescription.items.find((i) => i.id === id);
 
-  async function doReturn(lineId: string) {
+  async function doReturn(lineId: string, controlled: boolean) {
     setError(null);
     try {
-      await api(`/dispensing/lines/${lineId}/returns`, { body: { quantity: Number(qty), reason } });
+      await api(`/dispensing/lines/${lineId}/returns`, { body: { quantity: Number(qty), reason, ...(controlled ? { witnessedBy: witness.trim() } : {}) } });
       setReturning(null);
       setQty('');
       setReason('');
+      setWitness('');
       onChanged('Return recorded. Stock goes back to SupplyTrack and the bill is reversed in CliniTrack.');
     } catch (e) {
       setError((e as Error).message);
@@ -403,6 +405,7 @@ function DispensedLines({ order, onChanged }: { order: DispenseOrder; onChanged:
             {order.lines.map((l) => {
               const item = hpt(l.prescriptionItemId);
               const returnable = n(l.quantity) - n(l.quantityReturned);
+              const controlled = !!l.controlledEntry;
               return (
                 <tr key={l.id}>
                   <td>
@@ -429,8 +432,9 @@ function DispensedLines({ order, onChanged }: { order: DispenseOrder; onChanged:
                       <div className="stack" style={{ minWidth: 180 }}>
                         <input type="number" min={1} max={returnable} placeholder={`Qty (max ${returnable})`} value={qty} onChange={(e) => setQty(e.target.value)} />
                         <input placeholder="Reason" value={reason} onChange={(e) => setReason(e.target.value)} />
+                        {controlled && <input placeholder="Witness (controlled drug)" value={witness} onChange={(e) => setWitness(e.target.value)} />}
                         <div className="row">
-                          <button className="primary" onClick={() => doReturn(l.id)} disabled={!qty || reason.trim().length < 3}>Save</button>
+                          <button className="primary" onClick={() => doReturn(l.id, controlled)} disabled={!qty || reason.trim().length < 3 || (controlled && !witness.trim())}>Save</button>
                           <button onClick={() => setReturning(null)}>Cancel</button>
                         </div>
                       </div>

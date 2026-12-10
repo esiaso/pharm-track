@@ -1,6 +1,9 @@
 # PharmTrack → SupplyTrack contract (v1)
 
 Status: **proposed by PharmTrack**, to be confirmed with the SupplyTrack team.
+SupplyTrack as built offers only its HMIS stock API; PharmTrack can use that
+(`SUPPLYTRACK_PROTOCOL=hmis-api`), see [supplytrack-hmis-api.md](supplytrack-hmis-api.md),
+which also lists what SupplyTrack needs to add for the rest of this contract.
 Items are identified by **PPB HPT code**. Base: `{SUPPLYTRACK}/api/v1`.
 Every write carries `Idempotency-Key`; SupplyTrack must return the original
 result for a repeated key.
@@ -48,7 +51,8 @@ more than once.
 ```json
 POST /stock/returns
 { "storeId": "STORE-OPD", "hptCode": "…", "batchNumber": "B123", "quantity": 7,
-  "reason": "Course stopped by doctor", "reference": "dispense-line:<uuid>" }
+  "reason": "Course stopped by doctor", "reference": "dispense-line:<uuid>",
+  "witnessedBy": "u-pharm-2" }        (controlled drugs only: who witnessed the return)
 ```
 
 ### 6. Stock-out report
@@ -74,12 +78,14 @@ with role `SYSTEM`, header `Idempotency-Key` (a repeat replays the first result)
 
 ```json
 { "type": "batch.recalled", "payload": { "hptCode": "…", "batchNumber": "…", "reason": "…", "recallClass": "CLASS_II", "reference": "…" } }
+{ "type": "batch.recall_withdrawn", "payload": { "hptCode": "…", "batchNumber": "…", "reason": "…", "reference": "…" } }
 { "type": "stock.out", "payload": { "storeId": "STORE-1", "hptCode": "…", "quantity": 0 } }
 ```
 
 | Event | Effect in PharmTrack |
 |---|---|
 | `batch.recalled` | The batch is never allocated again. Response lists `affectedPatients` (patient, prescription, quantity, date) traced from dispense lines. Shown on the Integrations screen until a pharmacist marks it handled. |
+| `batch.recall_withdrawn` | The recall is withdrawn (raised in error, or cleared): the batch can be allocated again and drops off the open-recall list. A later `batch.recalled` for the same batch blocks it again. An unknown batch is ignored. |
 | `stock.low` / `stock.out` / `stock.restored` | Updates the stock alert for that store and item, shown on the Integrations screen. `stock.out` opens a stock-out episode; `stock.low` or `stock.restored` closes it (time from `occurredAt`, else receipt). |
 
 Malformed payloads get `400`. JSON Schemas for what PharmTrack sends

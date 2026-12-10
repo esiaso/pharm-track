@@ -88,3 +88,43 @@ test('the search box finds a prescription by its number and a medicine by name',
   await expect(results).toContainText('Patients and prescriptions need the full number');
   expect(errors).toEqual([]);
 });
+
+test('signing in: the login page takes a development user back to the page they asked for', async ({ page }) => {
+  const errors = consoleErrors(page);
+  await page.goto('/refills');
+  await expect(page).toHaveURL(/\/login\?returnTo=%2Frefills$/);
+  await expect(page.getByRole('navigation')).toHaveCount(0);
+  await page.getByLabel('User id').fill('tech-9');
+  await page.getByLabel('Role').selectOption('PHARMACY_TECHNICIAN');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page).toHaveURL(/\/refills$/);
+  await expect(page.getByRole('heading', { level: 1 }).first()).toHaveText(/Refills/);
+  await expect(page.locator('.user-btn')).toContainText('tech-9');
+
+  await page.locator('.user-btn').click();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page).toHaveURL(/\/login/);
+  expect(errors).toEqual([]);
+});
+
+test('sidebar sections fold away and stay folded', async ({ page }) => {
+  await signIn(page, 'ADMINISTRATOR');
+  await page.goto('/');
+  const nav = page.getByRole('navigation');
+  const admin = nav.getByRole('button', { name: 'Administration' });
+  await expect(admin).toHaveAttribute('aria-expanded', 'false');
+  await expect(nav.getByRole('link', { name: 'Settings' })).toBeHidden();
+  await admin.click();
+  await expect(nav.getByRole('link', { name: 'Settings' })).toBeVisible();
+
+  const pharmacy = nav.getByRole('button', { name: 'Pharmacy' });
+  await pharmacy.click();
+  await expect(nav.getByRole('link', { name: 'Refills' })).toBeHidden();
+  await page.reload();
+  await expect(nav.getByRole('button', { name: 'Pharmacy' })).toHaveAttribute('aria-expanded', 'false');
+  await expect(nav.getByRole('link', { name: 'Settings' })).toBeVisible();
+
+  // Opening a page in a folded section unfolds it.
+  await page.goto('/reports');
+  await expect(nav.getByRole('link', { name: 'Reports' })).toBeVisible();
+});

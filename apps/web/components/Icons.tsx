@@ -39,15 +39,4 @@ export const IconUserX = (p: P) => <Svg {...p}><circle cx="9" cy="8" r="3.5" /><
 export const IconQueue = (p: P) => <Svg {...p}><path d="M8 6h12M8 12h12M8 18h12" /><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01" /></Svg>;
 export const IconArrowRight = (p: P) => <Svg {...p}><path d="M5 12h14M13 6l6 6-6 6" /></Svg>;
 
-/** PharmTrack mark: a capsule on an indigo tile. */
-export function Logo({ size = 32 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-      <rect width="32" height="32" rx="9" fill="var(--primary)" />
-      <g transform="rotate(-45 16 16)">
-        <rect x="7" y="12" width="18" height="8" rx="4" fill="#fff" />
-        <path d="M16 12h5a4 4 0 0 1 0 8h-5z" fill="#c7c4fb" />
-      </g>
-    </svg>
-  );
-}
+export { PharmTrackMark as Logo } from './Brand';

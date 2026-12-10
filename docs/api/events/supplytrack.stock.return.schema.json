@@ -27,6 +27,11 @@
     "reference": {
       "type": "string",
       "minLength": 1
+    },
+    "witnessedBy": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Controlled drugs: who witnessed the return (not the person recording it)."
     }
   },
   "required": [

@@ -141,6 +141,7 @@ model Drug {
   adverseReactions    AdverseDrugReaction[]
   allergies           Allergy[]
   controlledEntries   ControlledDrugRegisterEntry[]
+  externalCodes       ExternalDrugCode[]
 
   @@index([atcCode])
   @@index([genericName])
@@ -524,10 +525,18 @@ model PrescriptionItem {
   quantity          Decimal
   refillsAuthorised Int             @default(0)
   instructions      String?
+  /// The sending system's id for this line, e.g. CliniTrack's order item id
+  /// (its MedicationRequest id). Replies to CliniTrack name it.
+  externalRef       String?
+  /// Set when CliniTrack cancels this line alone; the rest of the prescription stays open.
+  cancelledAt       DateTime?
+  cancelReason      String?
   quantityDispensed Decimal         @default(0)
   safetyAlerts      SafetyAlert[]
   dispenseLines     DispenseLine[]
   refillSchedule    RefillSchedule?
+
+  @@index([externalRef])
 }
 
 /// Every alert raised for an item, at prescribing or at pharmacist verification,
@@ -863,6 +872,9 @@ model BatchRecall {
   receivedAt     DateTime  @default(now())
   acknowledgedBy String?
   acknowledgedAt DateTime?
+  /// Set when SupplyTrack withdraws the recall: the batch may be dispensed again.
+  withdrawnAt    DateTime?
+  withdrawReason String?
 
   @@unique([hptCode, batchNumber])
 }
@@ -1035,4 +1047,66 @@ model MareziQueueServing {
 
   @@id([facilityId, counterId])
   @@index([facilityId, tokenId])
+}
+
+/// Every message received from another SynergyOne system on its own protocol
+/// (CliniTrack's FHIR message envelopes). The message id makes a resend a no-op;
+/// a refused message is kept with the reason, and a corrected resend under the
+/// same id is applied.
+model InboundMessage {
+  id          String   @id @default(uuid())
+  source      String // e.g. CLINITRACK
+  messageId   String
+  type        String
+  status      String // PROCESSED | REJECTED
+  reason      String?
+  payload     Json
+  response    Json?
+  attempts    Int      @default(1)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([source, messageId])
+  @@index([source, status, createdAt])
+}
+
+/// How another system's drug codes map to PharmTrack drugs, e.g. CliniTrack's
+/// service item code to the PPB HPT code. A code that is itself an HPT code
+/// needs no row.
+model ExternalDrugCode {
+  system    String // e.g. CLINITRACK
+  code      String
+  hptCode   String
+  drug      Drug     @relation(fields: [hptCode], references: [hptCode])
+  updatedBy String
+  updatedAt DateTime @updatedAt
+
+  @@id([system, code])
+  @@index([hptCode])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Staff (who may use PharmTrack, with what roles, where)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// A person who signs in through SynergyOne ID. The token says who they are;
+/// this record gives their PharmTrack roles and facilities. Matched on the
+/// SynergyOne subject once linked, else the employee number, else the username.
+model StaffMember {
+  id             String    @id @default(uuid())
+  name           String
+  /// SynergyOne ID username (preferred_username), lower case.
+  username       String?   @unique
+  /// PeopleTrack employee number (the employee_number claim), upper case.
+  employeeNumber String?   @unique
+  /// SynergyOne ID subject, recorded at the first sign-in.
+  ssoSubject     String?   @unique
+  /// PharmTrack roles: PHARMACIST, PHARMACY_TECHNICIAN, PRESCRIBER, STORE_KEEPER, ADMINISTRATOR, SYSTEM.
+  roles          String[]
+  /// Facilities the person may work at; empty = any.
+  facilityIds    String[]
+  active         Boolean   @default(true)
+  lastSignInAt   DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 }

@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { timingSafeEqual } from 'node:crypto';
-import { SsoVerifier, ssoConfigFromEnv } from './sso';
+import { SsoIdentity, SsoVerifier, ssoConfigFromEnv } from './sso';
 
 export { Role } from './roles';
 export type { Actor } from './roles';
@@ -26,6 +26,19 @@ const WEBHOOK_KEY = 'webhook';
  */
 export const Webhook = (service: string) => SetMetadata(WEBHOOK_KEY, service);
 
+const SERVICE_TOKEN_KEY = 'service-token';
+/**
+ * For a sibling system that calls with its own fixed bearer token instead of
+ * an SSO token (CliniTrack's companion messages carry `<COMPANION>_TOKEN`).
+ * The caller must send `Authorization: Bearer <value of envVar>` (16+
+ * characters); it then acts as a SYSTEM user named after the service. With
+ * the setting unset, every call is refused. With `orSignedIn`, a call without
+ * that token is authenticated as usual instead (SSO / roles), so the endpoint
+ * takes either.
+ */
+export const ServiceToken = (service: string, envVar: string, opts: { orSignedIn?: boolean } = {}) =>
+  SetMetadata(SERVICE_TOKEN_KEY, { service, envVar, orSignedIn: !!opts.orSignedIn });
+
 /** True when the token matches the secret (16+ characters), compared in constant time. */
 export function webhookTokenOk(token: unknown, secret: string | undefined): boolean {
   if (!secret || secret.length < 16 || typeof token !== 'string') return false;
@@ -39,6 +52,38 @@ let verifier: SsoVerifier | undefined;
 /** For tests: replace the SSO verifier. */
 export function setSsoVerifier(v: SsoVerifier | undefined) {
   verifier = v;
+}
+
+/** A PharmTrack staff member that a SynergyOne ID sign-in matched. */
+export interface StaffMatch {
+  id: string;
+  name: string;
+  roles: Role[];
+  /** Facilities the person may work at; empty = any. */
+  facilityIds: string[];
+}
+
+/** PharmTrack's staff list: gives roles and facilities to a SynergyOne ID identity. */
+export interface StaffDirectory {
+  match(identity: SsoIdentity): Promise<StaffMatch | null>;
+}
+
+let directory: StaffDirectory | undefined;
+
+/** Registered by the staff module at start-up (and by tests). */
+export function setStaffDirectory(d: StaffDirectory | undefined) {
+  directory = d;
+}
+
+/** 403 for a valid SynergyOne ID sign-in that PharmTrack's staff list does not know (or has switched off). */
+export class NotLinkedException extends ForbiddenException {
+  constructor() {
+    super({
+      statusCode: 403,
+      error: 'NOT_LINKED',
+      message: 'Your SynergyOne ID account is not linked to a PharmTrack staff member. Ask a PharmTrack administrator to add you under Staff.',
+    });
+  }
 }
 
 /**
@@ -55,11 +100,29 @@ export async function resolveActor(headers: Record<string, string | string[] | u
     const auth = headers['authorization'];
     if (typeof auth !== 'string' || !auth.startsWith('Bearer ')) return null;
     verifier ??= new SsoVerifier(ssoConfigFromEnv());
-    const actor = await verifier.verify(auth.slice(7).trim());
-    // A user may work across facilities; the token's facility wins, else the header picks one.
-    const facility = headers['x-facility-id'];
-    if (actor && !actor.facilityId && typeof facility === 'string') actor.facilityId = facility;
-    return actor;
+    const claims = await verifier.verifyClaims(auth.slice(7).trim());
+    if (!claims) return null;
+    const header = typeof headers['x-facility-id'] === 'string' && headers['x-facility-id'] ? (headers['x-facility-id'] as string) : undefined;
+    if (verifier.config.rolesFrom === 'token') {
+      const actor = verifier.toActor(claims);
+      // A user may work across facilities; the token's facility wins, else the header picks one.
+      if (actor && !actor.facilityId && header) actor.facilityId = header;
+      return actor;
+    }
+    const identity = verifier.identity(claims);
+    const staff = directory ? await directory.match(identity) : null;
+    if (!staff) throw new NotLinkedException();
+    // The header picks the facility being worked at, else the token's, else the person's first.
+    const facilityId = header ?? identity.facilityId ?? staff.facilityIds[0];
+    if (facilityId && staff.facilityIds.length && !staff.facilityIds.includes(facilityId)) {
+      throw new ForbiddenException(`You are not set up to work at facility ${facilityId}. Allowed: ${staff.facilityIds.join(', ')}.`);
+    }
+    return {
+      id: identity.username ?? identity.subject,
+      roles: staff.roles,
+      facilityId,
+      staff: { id: staff.id, name: staff.name, facilityIds: staff.facilityIds },
+    };
   }
   if (mode !== 'dev-headers') return null;
   const id = headers['x-user-id'];
@@ -84,6 +147,15 @@ export class RolesGuard implements CanActivate {
       if (!webhookTokenOk(req.query?.token, process.env.SMS_WEBHOOK_SECRET)) throw new UnauthorizedException('Missing or invalid webhook token.');
       req.actor = { id: webhook, roles: [Role.SYSTEM] } satisfies Actor;
       return true;
+    }
+    const service = this.reflector.get<{ service: string; envVar: string; orSignedIn?: boolean } | undefined>(SERVICE_TOKEN_KEY, ctx.getHandler());
+    if (service) {
+      const bearer = /^Bearer (.+)$/i.exec(String(req.headers?.authorization ?? ''))?.[1]?.trim();
+      if (webhookTokenOk(bearer, process.env[service.envVar])) {
+        req.actor = { id: service.service, roles: [Role.SYSTEM] } satisfies Actor;
+        return true;
+      }
+      if (!service.orSignedIn) throw new UnauthorizedException(`Missing or invalid ${service.service} token.`);
     }
     const actor = await resolveActor(req.headers);
     if (!actor) throw new UnauthorizedException('Missing or invalid credentials.');

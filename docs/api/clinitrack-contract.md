@@ -1,6 +1,9 @@
 # PharmTrack ↔ CliniTrack contract (v1)
 
 Status: **proposed by PharmTrack**, to be confirmed with the CliniTrack team.
+CliniTrack as built speaks its own SynergyOne companion protocol instead; PharmTrack
+also speaks that one (`CLINITRACK_PROTOCOL=synergyone`), see
+[clinitrack-synergyone.md](clinitrack-synergyone.md).
 All drugs are identified by **PPB HPT code**, with the **WHO ATC code** alongside.
 Service calls use a SynergyOne service account with role `SYSTEM` (an SSO
 bearer token, e.g. from the client credentials grant). Any write may carry
@@ -96,6 +99,7 @@ are retried with backoff; other `4xx` are not.
 | `price.updated` | New price on a list | hptCode, atcCode, priceListCode, unitPrice, currency, effectiveFrom |
 | `prescription.accepted` | Prescription queued | prescriptionId, externalId, status |
 | **`dispense.completed`** | **Each dispense (initial or refill)** | see below |
+| `dispense.cancelled` | A fill cancelled before (all of) it was dispensed | dispenseOrderId, prescriptionExternalId, fillType, reason, items (externalRef, hptCode, atcCode, quantityOutstanding) |
 | `dispense.returned` | Patient return | dispenseLineId, billingRef, hptCode, atcCode, quantity, unitPrice, reason |
 | `allergy.recorded` | Allergy recorded/changed in PharmTrack | allergyId, patientId, agentType, agentText, hptCode, atcCode, severity, verificationStatus, status |
 | `adr.reported` | ADR captured | adrId, patientId, encounterId, hptCode, atcCode, seriousness, onsetDate |

@@ -1,6 +1,7 @@
 import { ssoConfigFromEnv } from './sso';
 import { labelSizeFromEnv, printersFromEnv } from '../domain/labels';
 import { retentionFromEnv } from '../domain/retention';
+import { clinitrackSettingErrors } from '../integrations/clinitrack/settings';
 
 export type ConfigReport = { errors: string[]; warnings: string[] };
 
@@ -29,11 +30,20 @@ export function checkConfig(env: Record<string, string | undefined> = process.en
 
   for (const [name, url, token] of [
     ['CLINITRACK', env.CLINITRACK_BASE_URL, env.CLINITRACK_TOKEN],
-    ['SUPPLYTRACK', env.SUPPLYTRACK_BASE_URL, env.SUPPLYTRACK_TOKEN],
+    ['SUPPLYTRACK', env.SUPPLYTRACK_BASE_URL, env.SUPPLYTRACK_PROTOCOL === 'hmis-api' ? env.SUPPLYTRACK_API_KEY : env.SUPPLYTRACK_TOKEN],
   ] as const) {
     if (prod && isLocal(url)) errors.push(`${name}_BASE_URL must point at the ${name === 'CLINITRACK' ? 'CliniTrack' : 'SupplyTrack'} service in production.`);
     if (prod && url && !url.startsWith('https://')) warnings.push(`${name}_BASE_URL is not https; patient data would travel unencrypted unless the network is private.`);
-    if (prod && !token) warnings.push(`${name}_TOKEN is not set; calls to ${name === 'CLINITRACK' ? 'CliniTrack' : 'SupplyTrack'} carry no credentials.`);
+    if (prod && !token) warnings.push(`${name === 'SUPPLYTRACK' && env.SUPPLYTRACK_PROTOCOL === 'hmis-api' ? 'SUPPLYTRACK_API_KEY' : `${name}_TOKEN`} is not set; calls to ${name === 'CLINITRACK' ? 'CliniTrack' : 'SupplyTrack'} carry no credentials.`);
+  }
+
+  errors.push(...clinitrackSettingErrors(env as NodeJS.ProcessEnv));
+  if (env.SUPPLYTRACK_PROTOCOL && !['pharmtrack-v1', 'hmis-api'].includes(env.SUPPLYTRACK_PROTOCOL)) {
+    errors.push(`SUPPLYTRACK_PROTOCOL must be pharmtrack-v1 or hmis-api, not "${env.SUPPLYTRACK_PROTOCOL}".`);
+  }
+  if (env.SUPPLYTRACK_PROTOCOL === 'hmis-api') {
+    if (!env.SUPPLYTRACK_API_KEY) errors.push('SUPPLYTRACK_PROTOCOL=hmis-api needs SUPPLYTRACK_API_KEY (an API key with the hmis scope, from SupplyTrack → API clients).');
+    if (env.SUPPLYTRACK_BATCHES === 'untracked') warnings.push('SUPPLYTRACK_BATCHES=untracked: labels and recall tracing show no real batch; SupplyTrack picks the batch.');
   }
 
   const sms = env.SMS_PROVIDER ?? 'log';

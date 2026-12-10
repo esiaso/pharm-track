@@ -23,8 +23,13 @@ export class PrescriptionsService {
    * Receives a signed prescription from CliniTrack. Idempotent on externalId:
    * re-delivery returns the existing record. Safety checks are re-run here as a
    * backstop; a HARD_STOP, or a WARNING without an override reason, is refused.
+   *
+   * With `safety: 'record'` (orders from CliniTrack's FHIR messages, whose pad
+   * never sees PharmTrack's checks) nothing is refused: the alerts are recorded
+   * without overrides, and the pharmacist resolves them at verification, where
+   * the same checks run again and block dispensing until each is dealt with.
    */
-  async receiveSigned(dto: SignedPrescriptionDto, actor: Actor) {
+  async receiveSigned(dto: SignedPrescriptionDto, actor: Actor, opts: { safety?: 'enforce' | 'record' } = {}) {
     const existing = await this.prisma.prescription.findUnique({ where: { externalId: dto.externalId }, include: this.include });
     if (existing) return { prescription: existing, duplicate: true };
 
@@ -38,7 +43,7 @@ export class PrescriptionsService {
     const alerts = await this.safety.evaluate(dto.patientId, dto.context, lines, dto.facilityId);
     // At prescribing the prescriber records the override; the consultant may be the prescriber.
     const evaluation = await this.safety.evaluateOverrides(alerts, dto.overrides ?? [], dto.facilityId);
-    if (!evaluation.canProceed) throw new SafetyBlockedException(evaluation);
+    if (!evaluation.canProceed && opts.safety !== 'record') throw new SafetyBlockedException(evaluation);
     const overrideByKey = new Map(evaluation.overridden.map((o) => [o.key, o.reason]));
     const authorisedByKey = new Map(evaluation.overridden.filter((o) => o.authorisedBy).map((o) => [o.key, o.authorisedBy!]));
 
@@ -76,6 +81,7 @@ export class PrescriptionsService {
               quantity: sent.quantity,
               refillsAuthorised: sent.refills ?? 0,
               instructions: sent.instructions,
+              externalRef: sent.ref,
             },
           });
           const itemAlerts = alerts.filter((a) => a.itemRef === l.ref);
@@ -162,6 +168,35 @@ export class PrescriptionsService {
       await this.audit.log(tx, actor, 'prescription.cancel', 'Prescription', rx.id, undefined, { reason: dto.reason });
       return { id: rx.id, status: 'CANCELLED', cancelledOrders: open.map((o) => o.id) };
     });
+  }
+
+  /**
+   * Cancels some lines of a prescription (CliniTrack cancelled them alone).
+   * Lines already dispensed are left as they are and listed. When no open line
+   * is left, the whole prescription is cancelled.
+   */
+  async cancelItems(idOrExternal: string, refs: string[], reason: string, actor: Actor) {
+    const rx = await this.get(idOrExternal);
+    const wanted = rx.items.filter((i) => i.externalRef && refs.includes(i.externalRef));
+    const unknown = refs.filter((r) => !rx.items.some((i) => i.externalRef === r));
+    const alreadyDispensed = wanted.filter((i) => Number(i.quantityDispensed) > 0).map((i) => i.externalRef!);
+    const toCancel = wanted.filter((i) => !i.cancelledAt && Number(i.quantityDispensed) === 0);
+    if (rx.status !== 'SIGNED') return { id: rx.id, status: rx.status, cancelled: [], alreadyDispensed, unknown };
+    const stillOpen = rx.items.filter((i) => !i.cancelledAt && !toCancel.some((c) => c.id === i.id));
+    if (stillOpen.length === 0) {
+      const whole = await this.cancel(rx.id, { reason }, actor);
+      await this.prisma.prescriptionItem.updateMany({ where: { id: { in: toCancel.map((i) => i.id) } }, data: { cancelledAt: new Date(), cancelReason: reason } });
+      return { ...whole, cancelled: toCancel.map((i) => i.externalRef!), alreadyDispensed, unknown };
+    }
+    await this.prisma.$transaction(async (tx) => {
+      await tx.prescriptionItem.updateMany({ where: { id: { in: toCancel.map((i) => i.id) } }, data: { cancelledAt: new Date(), cancelReason: reason } });
+      await tx.refillSchedule.updateMany({
+        where: { prescriptionItemId: { in: toCancel.map((i) => i.id) }, status: { in: ['UPCOMING', 'DUE', 'OVERDUE'] } },
+        data: { status: 'CANCELLED' },
+      });
+      await this.audit.log(tx, actor, 'prescription.cancel-items', 'Prescription', rx.id, undefined, { reason, items: toCancel.map((i) => i.externalRef) });
+    });
+    return { id: rx.id, status: rx.status, cancelled: toCancel.map((i) => i.externalRef!), alreadyDispensed, unknown };
   }
 
   private readonly include = {

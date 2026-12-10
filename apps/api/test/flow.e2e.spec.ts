@@ -357,6 +357,14 @@ run('PharmTrack end-to-end', () => {
     const logs = await prisma.patientAccessLog.findMany({ where: { patientId: 'PAT-4', action: 'reports.controlled-drugs' } });
     expect(logs.length).toBeGreaterThanOrEqual(2);
     await api().get('/api/v1/reports/controlled-drugs').set(H('PHARMACY_TECHNICIAN', 'u-tech')).expect(403);
+
+    // A return of a controlled drug needs a different witness too, and SupplyTrack gets it.
+    const lineId = ok.body.lines[0].id;
+    await api().post(`/api/v1/dispensing/lines/${lineId}/returns`).set(PHARMACIST).send({ quantity: 2, reason: 'Patient discharged' }).expect(400);
+    await api().post(`/api/v1/dispensing/lines/${lineId}/returns`).set(PHARMACIST).send({ quantity: 2, reason: 'Patient discharged', witnessedBy: 'u-pharm-1' }).expect(400);
+    await api().post(`/api/v1/dispensing/lines/${lineId}/returns`).set(PHARMACIST).send({ quantity: 2, reason: 'Patient discharged', witnessedBy: 'u-pharm-2' }).expect(201);
+    const queued = await prisma.outboxEvent.findFirstOrThrow({ where: { type: 'stock.return', payload: { path: ['reference'], equals: `dispense-line:${lineId}` } } });
+    expect(queued.payload).toMatchObject({ hptCode: 'GE12856', quantity: 2, witnessedBy: 'u-pharm-2' });
   });
 
   it('substitutes only within the substitution group, with a note', async () => {
@@ -381,7 +389,7 @@ run('PharmTrack end-to-end', () => {
     await api().post(`/api/v1/dispensing/lines/${line.id}/returns`).set(PHARMACIST).send({ quantity: 30, reason: 'Too many' }).expect(400);
     await api().post(`/api/v1/dispensing/lines/${line.id}/returns`).set(PHARMACIST).send({ quantity: 7, reason: 'Course stopped by doctor' }).expect(201);
     await app.get(OutboxService).dispatchDue();
-    expect(supply.returns).toHaveLength(1);
+    expect(supply.returns.filter((r: any) => r.hptCode === 'GE10160')).toHaveLength(1);
     expect(clinitrack.events.some((e) => e.type === 'dispense.returned' && e.payload.quantity === 7)).toBe(true);
   });
 
@@ -430,10 +438,63 @@ run('PharmTrack end-to-end', () => {
     expect(open.body).toHaveLength(0);
   });
 
+  it('lets a batch be dispensed again once SupplyTrack withdraws its recall', async () => {
+    const send = (type: string, payload: Record<string, unknown>) =>
+      api().post('/api/v1/integrations/supplytrack/events').set(SYSTEM).send({ type, payload }).expect(200);
+    await send('batch.recalled', { hptCode: 'GE10012', batchNumber: 'SOON', reason: 'Raised in error' });
+    const dispenseOne = async (patientId: string) => {
+      const rx = await api().post('/api/v1/prescriptions').set(SYSTEM)
+        .send(prescription({ patientId, items: [{ ref: 'L1', hptCode: 'GE10012', atcCode: 'C08CA01', dose: 5, doseUnit: 'mg', frequency: 'OD', frequencyPerDay: 1, route: 'ORAL', durationDays: 3, quantity: 3 }] }))
+        .expect(201);
+      const id = rx.body.dispenseOrders[0].id;
+      await api().post(`/api/v1/dispensing/orders/${id}/verify`).set(PHARMACIST).send({}).expect(200);
+      const done = await api().post(`/api/v1/dispensing/orders/${id}/dispense`).set(PHARMACIST)
+        .send({ lines: [{ prescriptionItemId: rx.body.items[0].id, quantity: 3 }] })
+        .expect(200);
+      return done.body.lines.map((l: any) => l.batchNumber);
+    };
+    expect(await dispenseOne('PAT-W1')).toEqual(['LATE']);
+
+    const w = await send('batch.recall_withdrawn', { hptCode: 'GE10012', batchNumber: 'SOON', reason: 'Recall raised in error' });
+    expect(w.body.withdrawn).toBe(true);
+    expect(await dispenseOne('PAT-W2')).toEqual(['SOON']);
+    const open = await api().get('/api/v1/integrations/recalls?open=true').set(PHARMACIST).expect(200);
+    expect(open.body.map((r: any) => r.hptCode)).not.toContain('GE10012');
+
+    // A withdrawal for a batch PharmTrack never heard of is ignored; a fresh recall blocks the batch again.
+    expect((await send('batch.recall_withdrawn', { hptCode: 'GE10012', batchNumber: 'NEVER' })).body.withdrawn).toBe(false);
+    await send('batch.recalled', { hptCode: 'GE10012', batchNumber: 'SOON', reason: 'Confirmed this time' });
+    expect(await dispenseOne('PAT-W3')).toEqual(['LATE']);
+  });
+
+  it('keeps a part-filled order open when everything handed over so far is returned', async () => {
+    const rx = await api().post('/api/v1/prescriptions').set(SYSTEM)
+      .send(prescription({ patientId: 'PAT-R1', items: [{ ref: 'L1', hptCode: 'GE10012', atcCode: 'C08CA01', dose: 5, doseUnit: 'mg', frequency: 'OD', frequencyPerDay: 1, route: 'ORAL', durationDays: 6, quantity: 6 }] }))
+      .expect(201);
+    const id = rx.body.dispenseOrders[0].id;
+    const itemId = rx.body.items[0].id;
+    await api().post(`/api/v1/dispensing/orders/${id}/verify`).set(PHARMACIST).send({}).expect(200);
+    const part = await api().post(`/api/v1/dispensing/orders/${id}/dispense`).set(PHARMACIST).send({ lines: [{ prescriptionItemId: itemId, quantity: 2 }] }).expect(200);
+    expect(part.body.status).toBe('PARTIALLY_DISPENSED');
+    const back = await api().post(`/api/v1/dispensing/lines/${part.body.lines[0].id}/returns`).set(PHARMACIST).send({ quantity: 2, reason: 'Wrong strength handed over' }).expect(201);
+    expect(back.body.status).toBe('PARTIALLY_DISPENSED');
+    const rest = await api().post(`/api/v1/dispensing/orders/${id}/dispense`).set(PHARMACIST).send({ lines: [{ prescriptionItemId: itemId, quantity: 6 }] }).expect(200);
+    expect(rest.body.status).toBe('DISPENSED');
+  });
+
   it('records stock-out alerts from SupplyTrack and rejects malformed events', async () => {
     await api().post('/api/v1/integrations/supplytrack/events').set(SYSTEM).send({ type: 'stock.out', payload: { storeId: 'STORE-1', hptCode: 'GE10012' } }).expect(200);
     await api().post('/api/v1/integrations/supplytrack/events').set(SYSTEM).send({ type: 'stock.out', payload: { hptCode: 'X' } }).expect(400);
     await api().post('/api/v1/integrations/supplytrack/events').set(PHARMACIST).send({ type: 'stock.out', payload: {} }).expect(403);
+    // SupplyTrack's own fixed token (SUPPLYTRACK_EVENTS_TOKEN) works without SSO; a wrong one falls back to sign-in and is refused.
+    process.env.SUPPLYTRACK_EVENTS_TOKEN = 'st-events-token-0123456789';
+    try {
+      await api().post('/api/v1/integrations/supplytrack/events').set('authorization', 'Bearer st-events-token-0123456789').send({ type: 'stock.restored', payload: { storeId: 'STORE-1', hptCode: 'GE10012' } }).expect(200);
+      await api().post('/api/v1/integrations/supplytrack/events').set('authorization', 'Bearer wrong-token-0123456789').send({ type: 'stock.out', payload: { storeId: 'STORE-1', hptCode: 'GE10012' } }).expect(401);
+      await api().post('/api/v1/integrations/supplytrack/events').set(SYSTEM).send({ type: 'stock.out', payload: { storeId: 'STORE-1', hptCode: 'GE10012' } }).expect(200);
+    } finally {
+      delete process.env.SUPPLYTRACK_EVENTS_TOKEN;
+    }
     const alerts = await api().get('/api/v1/integrations/stock-alerts?storeId=STORE-1').set(PHARMACIST).expect(200);
     expect(alerts.body).toEqual([expect.objectContaining({ hptCode: 'GE10012', status: 'OUT' })]);
   });
@@ -453,7 +514,7 @@ run('PharmTrack end-to-end', () => {
   it('only ever sends events that match the published contracts in docs/api/events', async () => {
     await app.get(OutboxService).dispatchDue();
     const types = new Set(clinitrack.events.map((e) => e.type));
-    expect([...types].sort()).toEqual(['allergy.recorded', 'dispense.completed', 'dispense.returned', 'drug.upserted', 'prescription.accepted']);
+    expect([...types].sort()).toEqual(['allergy.recorded', 'dispense.cancelled', 'dispense.completed', 'dispense.returned', 'drug.upserted', 'prescription.accepted']);
     for (const e of clinitrack.events) expect(contractErrors(e.type, e.payload)).toEqual([]);
     const supplyEvents = await prisma.outboxEvent.findMany({ where: { destination: 'SUPPLYTRACK' } });
     for (const e of supplyEvents) expect(contractErrors(`supplytrack.${e.type}`, e.payload)).toEqual([]);

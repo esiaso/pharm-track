@@ -8,6 +8,7 @@ import { IdempotencyInterceptor } from './common/idempotency.interceptor';
 import { DispensingModule } from './dispensing/dispensing.module';
 import { FormularyModule } from './formulary/formulary.module';
 import { IntegrationsModule } from './integrations/integrations.module';
+import { ClinitrackModule } from './integrations/clinitrack/clinitrack.module';
 import { PrescriptionsModule } from './prescriptions/prescriptions.module';
 import { PrismaModule, PrismaService } from './prisma/prisma.service';
 import { RecordsModule } from './records/records.module';
@@ -20,6 +21,7 @@ import { FhirModule } from './fhir/fhir.module';
 import { PrivacyModule } from './privacy/privacy.module';
 import { SearchModule } from './search/search.module';
 import { QueueModule } from './queue/queue.module';
+import { StaffModule } from './staff/staff.module';
 
 @Controller()
 class HealthController {
@@ -55,6 +57,7 @@ class HealthController {
     FormularyModule,
     RecordsModule,
     PrescriptionsModule,
+    ClinitrackModule,
     RefillsModule,
     DispensingModule,
     ReportsModule,
@@ -62,6 +65,7 @@ class HealthController {
     PrivacyModule,
     SearchModule,
     QueueModule,
+    StaffModule,
   ],
   controllers: [HealthController],
   providers: [

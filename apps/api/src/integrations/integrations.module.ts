@@ -5,12 +5,24 @@ import { IntegrationsService } from './integrations.service';
 import { OutboxService } from './outbox.service';
 import { AfricasTalkingSmsProvider, HttpSmsProvider, LogSmsProvider, SmsProvider } from './sms.provider';
 import { HttpSupplyTrackClient, SupplyTrackClient } from './supplytrack.client';
+import { HmisApiSupplyTrackClient } from './supplytrack-hmis.client';
+import { clinitrackProtocol } from './clinitrack/settings';
+import { SynergyClinitrackClient } from './clinitrack/synergy-clinitrack.client';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Global()
 @Module({
   providers: [
-    { provide: SupplyTrackClient, useClass: HttpSupplyTrackClient },
-    { provide: ClinitrackClient, useClass: HttpClinitrackClient },
+    // Which protocol each sibling speaks is a setting: PharmTrack's own contract, or the one the sibling implements.
+    {
+      provide: SupplyTrackClient,
+      useFactory: () => (process.env.SUPPLYTRACK_PROTOCOL === 'hmis-api' ? new HmisApiSupplyTrackClient() : new HttpSupplyTrackClient()),
+    },
+    {
+      provide: ClinitrackClient,
+      inject: [PrismaService],
+      useFactory: (prisma: PrismaService) => (clinitrackProtocol() === 'synergyone' ? new SynergyClinitrackClient(prisma) : new HttpClinitrackClient()),
+    },
     {
       provide: SmsProvider,
       useFactory: () =>

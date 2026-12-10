@@ -2,11 +2,15 @@
    Every asset is local: Inter is bundled (app/fonts), icons are inline SVG. */
 :root {
   --font: var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --bg: #f4f4f5; --panel: #fcfcfd; --surface: #ffffff; --soft: #f4f4f5; --soft-2: #e9e9ec;
-  --fg: #18181b; --fg-2: #3f3f46; --muted: #71717a; --faint: #a1a1aa;
-  --line: #e8e8e8; --line-strong: #d4d4d8; --panel-line: #e5e5e5;
-  --primary: #5750f1; --primary-hover: #3c35d8; --primary-fg: #ffffff; --primary-soft: #eeedfe; --link: #5750f1;
-  --ring: #5750f133; --nav-hover: rgba(0, 0, 0, 0.05);
+  --brand-font: var(--font-montserrat), var(--font);
+  /* SynergyOne suite colours (same as SupplyTrack): Suite Blue for anything you can
+     click, Corporate Navy for brand text, a cool off-white canvas. */
+  --navy: #16345b; --suite-blue: #0b65b9; --pt-accent: #059669; --pt-accent-2: #047857; --pt-accent-text: #047857; /* Pharm Emerald #047857 */
+  --bg: #eef2f7; --panel: #f7f9fc; --surface: #ffffff; --soft: #f1f5f9; --soft-2: #e2e8f0;
+  --fg: #0f1e33; --fg-2: #334155; --muted: #64748b; --faint: #94a3b8;
+  --line: #e2e8f0; --line-strong: #cbd5e1; --panel-line: #dce3ec;
+  --primary: #0b65b9; --primary-hover: #09559c; --primary-fg: #ffffff; --primary-soft: #e7f0fa; --link: #0b65b9;
+  --ring: #0b65b933; --nav-hover: rgba(22, 52, 91, 0.05);
   --ok-bg: #ecfdf3; --ok-fg: #067647; --info-bg: #eff8ff; --info-fg: #175cd3;
   --warn-bg: #fffaeb; --warn-fg: #b54708; --danger-bg: #fef3f2; --danger-fg: #b42318;
   --neutral-bg: #f4f4f5; --neutral-fg: #52525b;
@@ -15,34 +19,37 @@
   --shadow-pop: 0 12px 32px -8px rgba(16, 24, 40, 0.16), 0 4px 8px -4px rgba(16, 24, 40, 0.06);
   /* aliases kept for older class names */
   --accent: var(--primary); --accent-fg: var(--primary-fg);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #09090b; --panel: #0f0f0f; --surface: #171718; --soft: #1f1f22; --soft-2: #27272a;
-    --fg: rgba(255, 255, 255, 0.92); --fg-2: #d4d4d8; --muted: #a1a1aa; --faint: #71717a;
-    --line: #2b2c2e; --line-strong: #3f3f46; --panel-line: #1d1d1f;
-    --primary: #5750f1; --primary-hover: #6f69ff; --primary-soft: #23214d; --link: #8f8aff;
-    --ring: #5750f155; --nav-hover: rgba(255, 255, 255, 0.06);
+    --bg: #070c16; --panel: #0b1220; --surface: #111a2b; --soft: #152036; --soft-2: #1f2b40;
+    --fg: rgba(255, 255, 255, 0.92); --fg-2: #cbd5e1; --muted: #a3b1c6; --faint: #6b7a92;
+    --line: #1f2b40; --line-strong: #2c3a52; --panel-line: #162033;
+    --primary: #2a7fd4; --primary-hover: #4a90d9; --primary-soft: #12305a; --link: #7db8f2;
+    --ring: #2a7fd455; --nav-hover: rgba(255, 255, 255, 0.05); --pt-accent-text: #34d399;
     --ok-bg: #0f2e1f; --ok-fg: #75e0a7; --info-bg: #102a4c; --info-fg: #84caff;
     --warn-bg: #3a2a0c; --warn-fg: #fdb022; --danger-bg: #3e1513; --danger-fg: #fda29b;
     --neutral-bg: #27272a; --neutral-fg: #d4d4d8;
     --violet-bg: #2a1f5c; --violet-fg: #bdb4fe; --orange-bg: #3d1d0c; --orange-fg: #feb273;
     --shadow-pop: 0 12px 32px -8px rgba(0, 0, 0, 0.6);
+    --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     color-scheme: dark;
   }
 }
 :root[data-theme='dark'] {
-  --bg: #09090b; --panel: #0f0f0f; --surface: #171718; --soft: #1f1f22; --soft-2: #27272a;
-  --fg: rgba(255, 255, 255, 0.92); --fg-2: #d4d4d8; --muted: #a1a1aa; --faint: #71717a;
-  --line: #2b2c2e; --line-strong: #3f3f46; --panel-line: #1d1d1f;
-  --primary: #5750f1; --primary-hover: #6f69ff; --primary-soft: #23214d; --link: #8f8aff;
-  --ring: #5750f155; --nav-hover: rgba(255, 255, 255, 0.06);
+  --bg: #070c16; --panel: #0b1220; --surface: #111a2b; --soft: #152036; --soft-2: #1f2b40;
+  --fg: rgba(255, 255, 255, 0.92); --fg-2: #cbd5e1; --muted: #a3b1c6; --faint: #6b7a92;
+  --line: #1f2b40; --line-strong: #2c3a52; --panel-line: #162033;
+  --primary: #2a7fd4; --primary-hover: #4a90d9; --primary-soft: #12305a; --link: #7db8f2;
+  --ring: #2a7fd455; --nav-hover: rgba(255, 255, 255, 0.05); --pt-accent-text: #34d399;
   --ok-bg: #0f2e1f; --ok-fg: #75e0a7; --info-bg: #102a4c; --info-fg: #84caff;
   --warn-bg: #3a2a0c; --warn-fg: #fdb022; --danger-bg: #3e1513; --danger-fg: #fda29b;
   --neutral-bg: #27272a; --neutral-fg: #d4d4d8;
   --violet-bg: #2a1f5c; --violet-fg: #bdb4fe; --orange-bg: #3d1d0c; --orange-fg: #feb273;
   --shadow-pop: 0 12px 32px -8px rgba(0, 0, 0, 0.6);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   color-scheme: dark;
 }
 
@@ -67,11 +74,22 @@ h3 { font-size: 15px; font-weight: 600; margin: 0 0 6px; }
 }
 .shell.collapsed .sidebar { display: none; }
 .sidebar-head { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 14px; }
-.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--fg); font-size: 20px; letter-spacing: -0.02em; font-weight: 500; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--fg); font-size: 20px; letter-spacing: -0.02em; font-weight: 500; min-width: 0; }
 .brand b { font-weight: 700; }
 .brand:hover { text-decoration: none; }
-.sidebar-nav { display: grid; gap: 18px; flex: 1; align-content: start; }
-.nav-group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.sidebar-nav { display: grid; gap: 6px; flex: 1; align-content: start; }
+.nav-group ul { list-style: none; margin: 0; padding: 2px 0 8px; display: grid; gap: 2px; }
+.nav-group ul[hidden] { display: none; }
+/* Section header that folds its links away */
+.nav-toggle {
+  width: 100%; display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--muted); font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; text-align: left;
+}
+.nav-toggle > span:first-child { flex: 1; }
+.nav-toggle:hover { background: var(--nav-hover); color: var(--fg); }
+.nav-toggle svg { transition: transform 0.15s; transform: rotate(-90deg); }
+.nav-group.open .nav-toggle svg { transform: none; }
+.nav-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--link); }
 .nav-title { font-size: 12px; color: var(--muted); margin: 0 0 6px; padding: 0 10px; text-transform: uppercase; letter-spacing: 0.04em; }
 .nav-item {
   display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px;
@@ -130,6 +148,80 @@ h3 { font-size: 15px; font-weight: 600; margin: 0 0 6px; }
 .session-head p { text-transform: capitalize; }
 
 .signin { max-width: 420px; margin: 48px auto; justify-items: start; }
+.session-panel input { width: 100%; }
+
+/* ---------- Brand ---------- */
+.pt-logo { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.pt-logo.lg { gap: 12px; }
+.pt-logo-text { display: grid; gap: 2px; min-width: 0; }
+.pt-mark { flex: none; display: block; }
+.pt-wordmark { font-family: var(--brand-font); font-weight: 700; font-size: 19px; line-height: 1.1; letter-spacing: -0.01em; white-space: nowrap; color: var(--navy); }
+.pt-wordmark > span { color: var(--pt-accent-text); }
+.pt-logo.sm .pt-wordmark { font-size: 18px; }
+.pt-logo.lg .pt-wordmark { font-size: 28px; }
+.s1-wordmark { font-family: var(--brand-font); font-weight: 700; white-space: nowrap; color: var(--navy); }
+.s1-wordmark > span { color: var(--suite-blue); }
+.s1-wordmark.inverse { color: #fff; }
+.s1-wordmark.inverse > span { color: #7db8f2; }
+.endorsement { font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.pt-logo:not(.lg) .endorsement { font-size: 11px; }
+:root[data-theme='dark'] .pt-wordmark, :root[data-theme='dark'] .s1-wordmark:not(.inverse) { color: #fff; }
+:root[data-theme='dark'] .s1-wordmark:not(.inverse) > span { color: #7db8f2; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .pt-wordmark, :root:not([data-theme='light']) .s1-wordmark:not(.inverse) { color: #fff; }
+  :root:not([data-theme='light']) .s1-wordmark:not(.inverse) > span { color: #7db8f2; }
+}
+
+/* ---------- Sign-in page (same layout as SupplyTrack's) ---------- */
+.login { min-height: 100vh; display: grid; place-items: center; padding: 32px; background: var(--bg); }
+.login-shell {
+  width: min(1080px, 100%); display: grid; grid-template-columns: 1fr 1fr; overflow: hidden;
+  background: var(--surface); border: 0.5px solid var(--line); border-radius: 24px; box-shadow: var(--shadow-panel);
+}
+.login-main { display: flex; flex-direction: column; justify-content: center; gap: 32px; padding: 56px; }
+.login-title h1 { font-family: var(--brand-font); font-weight: 700; font-size: 32px; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 8px; }
+.login-title p { margin: 0; color: var(--muted); font-size: 15px; }
+.login-form .field input, .login-form .field select { width: 100%; }
+.login-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dev-note { background: var(--soft); color: var(--muted); border-radius: 8px; padding: 10px 12px; margin: 0; }
+.dev-note code { font-size: 11px; color: var(--fg-2); }
+button.block { width: 100%; padding-top: 11px; padding-bottom: 11px; }
+.developed-by { display: flex; align-items: center; gap: 12px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.corp-tile { display: inline-block; padding: 6px; border-radius: 6px; background: #fff; line-height: 0; }
+.corp-tile img { height: 34px; width: auto; display: block; }
+
+.login-aside {
+  position: relative; overflow: hidden; margin: 12px; padding: 48px; border-radius: 16px; color: #fff;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 40px;
+  background:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--pt-accent) 35%, transparent) 0%, transparent 55%),
+    linear-gradient(155deg, #0b65b9 0%, #16345b 70%, #0e2340 100%);
+}
+.login-aside::before, .login-aside::after { content: ''; position: absolute; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.18); }
+.login-aside::before { width: 420px; height: 420px; right: -160px; top: -140px; }
+.login-aside::after { width: 300px; height: 300px; left: -120px; bottom: -120px; background: rgba(255, 255, 255, 0.06); }
+.login-aside > * { position: relative; }
+.suite-head { display: flex; align-items: center; gap: 10px; }
+.suite-head .s1-wordmark { font-size: 17px; }
+.suite-head small { display: block; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255, 255, 255, 0.7); }
+.pitch-title { font-family: var(--brand-font); font-weight: 700; font-size: 32px; line-height: 1.2; max-width: 420px; margin: 0 0 12px; }
+.pitch-text { color: rgba(255, 255, 255, 0.8); max-width: 400px; margin: 0 0 32px; font-size: 15px; }
+.login-pitch ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.login-pitch li { display: flex; align-items: center; gap: 12px; color: rgba(255, 255, 255, 0.9); }
+.pitch-icon { flex: none; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: color-mix(in srgb, var(--pt-accent) 30%, transparent); color: #6ee7b7; }
+.suite-tagline { font-family: var(--brand-font); font-weight: 600; font-size: 13px; color: rgba(255, 255, 255, 0.7); margin: 0; }
+@media (max-width: 899px) {
+  .login { padding: 16px; }
+  .login-shell { grid-template-columns: 1fr; }
+  .login-aside { display: none; }
+  .login-main { padding: 32px 24px; gap: 28px; }
+  .login-title h1 { font-size: 26px; }
+  .pt-logo.lg .pt-wordmark { font-size: 24px; }
+}
+@media (max-width: 480px) {
+  .login-pair { grid-template-columns: 1fr; }
+  .pt-logo.lg .endorsement { white-space: normal; }
+}
 
 /* ---------- Building blocks ---------- */
 .card { display: block; background: var(--surface); border: 0.5px solid var(--line); border-radius: 12px; padding: 20px; color: inherit; }
@@ -177,8 +269,28 @@ tr.clickable:hover td { background: var(--soft); }
 
 input, select, textarea {
   font: inherit; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px;
-  background: var(--surface); color: var(--fg); min-width: 0; transition: border-color 0.15s, box-shadow 0.15s;
+  background-color: var(--surface); color: var(--fg); min-width: 0; transition: border-color 0.15s, box-shadow 0.15s;
 }
+/* Select boxes: same height, border and focus ring as text boxes, with the app's own
+   chevron (an inline SVG per theme, so nothing loads from outside). */
+select {
+  -webkit-appearance: none; appearance: none; cursor: pointer; line-height: 1.5;
+  padding-right: 36px; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
+  background-image: var(--select-chevron); background-repeat: no-repeat;
+  background-position: right 12px center; background-size: 16px 16px;
+}
+select:hover:not(:disabled) { border-color: var(--line-strong); }
+select:disabled, input:disabled, textarea:disabled { background-color: var(--soft); color: var(--muted); cursor: not-allowed; }
+select[multiple], select[size]:not([size='1']) { padding-right: 12px; background-image: none; white-space: normal; }
+select option { background: var(--surface); color: var(--fg); }
+.field select, .session-panel select { width: 100%; }
+.row > select { min-width: 160px; }
+input[type='file'] { padding: 6px 8px; }
+input[type='file']::file-selector-button {
+  font: inherit; font-weight: 500; margin-right: 10px; padding: 5px 12px; border-radius: 6px;
+  border: 1px solid var(--line-strong); background: var(--soft); color: var(--fg-2); cursor: pointer;
+}
+input[type='file']::file-selector-button:hover { background: var(--soft-2); color: var(--fg); }
 input::placeholder, textarea::placeholder { color: var(--faint); }
 input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--ring); }
 input[type='checkbox'], input[type='radio'] { accent-color: var(--primary); padding: 0; }

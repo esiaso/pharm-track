@@ -138,7 +138,7 @@
             }
           }
         },
-        "summary": "SupplyTrack pushes batch recalls and stock status here.",
+        "summary": "SupplyTrack pushes batch recalls and stock status here, with\n`Authorization: Bearer <SUPPLYTRACK_EVENTS_TOKEN>` (its PHARMTRACK_TOKEN),\nor as a SYSTEM user signed in through SSO.",
         "tags": [
           "integrations"
         ]
@@ -1475,6 +1475,107 @@
         },
         "tags": [
           "prescriptions"
+        ]
+      }
+    },
+    "/api/v1/integrations/clinitrack/messages": {
+      "post": {
+        "operationId": "ClinitrackController_receive",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A CliniTrack message envelope (order.placed, order.cancelled). 200 processed or duplicate, 422 refused with the reason.",
+        "tags": [
+          "integrations"
+        ]
+      },
+      "get": {
+        "operationId": "ClinitrackController_list",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Messages received from CliniTrack, refused ones first",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/clinitrack/drug-codes": {
+      "get": {
+        "operationId": "ClinitrackController_drugCodes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "CliniTrack item codes mapped to PharmTrack drugs (HPT codes)",
+        "tags": [
+          "integrations"
+        ]
+      },
+      "put": {
+        "operationId": "ClinitrackController_saveDrugCodes",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DrugCodesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Add or change CliniTrack item code → HPT code mappings",
+        "tags": [
+          "integrations"
         ]
       }
     },
@@ -3672,6 +3773,97 @@
           "queue"
         ]
       }
+    },
+    "/api/v1/me": {
+      "get": {
+        "operationId": "StaffController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Who is signed in, with their PharmTrack roles and the facilities they may work at.",
+        "tags": [
+          "staff"
+        ]
+      }
+    },
+    "/api/v1/staff": {
+      "get": {
+        "operationId": "StaffController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "staff"
+        ]
+      },
+      "post": {
+        "operationId": "StaffController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStaffDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "staff"
+        ]
+      }
+    },
+    "/api/v1/staff/{id}": {
+      "patch": {
+        "operationId": "StaffController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStaffDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "staff"
+        ]
+      }
     }
   },
   "info": {
@@ -3691,6 +3883,7 @@
             "type": "string",
             "enum": [
               "batch.recalled",
+              "batch.recall_withdrawn",
               "stock.low",
               "stock.out",
               "stock.restored"
@@ -4673,6 +4866,10 @@
           "reason"
         ]
       },
+      "DrugCodesDto": {
+        "type": "object",
+        "properties": {}
+      },
       "RequestRefillDto": {
         "type": "object",
         "properties": {
@@ -4891,6 +5088,10 @@
           "reason": {
             "type": "string",
             "minLength": 3
+          },
+          "witnessedBy": {
+            "type": "string",
+            "description": "Controlled drugs: who witnessed the return (not the person recording it)."
           }
         },
         "required": [
@@ -5111,6 +5312,107 @@
         "required": [
           "servicePointCode"
         ]
+      },
+      "CreateStaffDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "username": {
+            "type": "string",
+            "description": "SynergyOne ID username. Give this, the employee number, or both.",
+            "maxLength": 200
+          },
+          "employeeNumber": {
+            "type": "string",
+            "description": "PeopleTrack employee number (the employee_number claim).",
+            "maxLength": 100
+          },
+          "roles": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "PRESCRIBER",
+                "PHARMACIST",
+                "PHARMACY_TECHNICIAN",
+                "STORE_KEEPER",
+                "ADMINISTRATOR",
+                "SYSTEM"
+              ]
+            }
+          },
+          "facilityIds": {
+            "description": "Facilities the person may work at; empty or left out = any.",
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\S+$"
+            }
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "roles"
+        ]
+      },
+      "UpdateStaffDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "username": {
+            "type": "string",
+            "description": "Empty string clears it.",
+            "maxLength": 200
+          },
+          "employeeNumber": {
+            "type": "string",
+            "description": "Empty string clears it.",
+            "maxLength": 100
+          },
+          "roles": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "PRESCRIBER",
+                "PHARMACIST",
+                "PHARMACY_TECHNICIAN",
+                "STORE_KEEPER",
+                "ADMINISTRATOR",
+                "SYSTEM"
+              ]
+            }
+          },
+          "facilityIds": {
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\S+$"
+            }
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "unlink": {
+            "type": "boolean",
+            "description": "Forget the SynergyOne ID account matched at the first sign-in, so the next sign-in matches again."
+          }
+        }
       }
     }
   }

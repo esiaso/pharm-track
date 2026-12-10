@@ -5,7 +5,7 @@ import { Actor } from '../common/auth';
 import { AuditService } from '../common/audit.service';
 import { normaliseHpt } from '../domain/codes';
 import { PrismaService } from '../prisma/prisma.service';
-import { BatchRecalledPayload, StockStatusPayload, SupplyTrackEventDto } from './integrations.dto';
+import { BatchRecalledPayload, RecallWithdrawnPayload, StockStatusPayload, SupplyTrackEventDto } from './integrations.dto';
 
 const STOCK_STATUS = { 'stock.low': 'LOW', 'stock.out': 'OUT', 'stock.restored': 'RESTORED' } as const;
 
@@ -22,7 +22,7 @@ export class IntegrationsService {
     const [outbox, sms, recalls, stockOut] = await Promise.all([
       this.prisma.outboxEvent.groupBy({ by: ['destination', 'status'], _count: { _all: true } }),
       this.prisma.notification.groupBy({ by: ['status'], _count: { _all: true } }),
-      this.prisma.batchRecall.count({ where: { acknowledgedAt: null } }),
+      this.prisma.batchRecall.count({ where: { acknowledgedAt: null, withdrawnAt: null } }),
       this.prisma.stockAlert.count({ where: { status: 'OUT' } }),
     ]);
     const oldestPending = await this.prisma.outboxEvent.findFirst({ where: { status: 'PENDING' }, orderBy: { createdAt: 'asc' }, select: { createdAt: true } });
@@ -66,11 +66,26 @@ export class IntegrationsService {
       const recall = await this.prisma.batchRecall.upsert({
         where: { hptCode_batchNumber: { hptCode, batchNumber: p.batchNumber } },
         create: { hptCode, batchNumber: p.batchNumber, reason: p.reason, recallClass: p.recallClass, sourceRef: p.reference },
-        update: { reason: p.reason, recallClass: p.recallClass, sourceRef: p.reference },
+        // A batch recalled again after a withdrawal is blocked again and needs handling again.
+        update: { reason: p.reason, recallClass: p.recallClass, sourceRef: p.reference, withdrawnAt: null, withdrawReason: null, acknowledgedAt: null, acknowledgedBy: null },
       });
       await this.audit.log(this.prisma, actor, 'recall.received', 'BatchRecall', recall.id, undefined, recall);
       const affected = await this.affectedPatients(hptCode, p.batchNumber);
       return { recallId: recall.id, affectedPatients: affected.length };
+    }
+    if (dto.type === 'batch.recall_withdrawn') {
+      const p = this.validate(RecallWithdrawnPayload, dto.payload);
+      const hptCode = normaliseHpt(p.hptCode);
+      const recall = await this.prisma.batchRecall.findUnique({ where: { hptCode_batchNumber: { hptCode, batchNumber: p.batchNumber } } });
+      // Nothing to release: the recall never reached PharmTrack, or was already withdrawn.
+      if (!recall) return { recallId: null, withdrawn: false };
+      if (recall.withdrawnAt) return { recallId: recall.id, withdrawn: true };
+      const updated = await this.prisma.batchRecall.update({
+        where: { id: recall.id },
+        data: { withdrawnAt: dto.occurredAt && !Number.isNaN(Date.parse(dto.occurredAt)) ? new Date(dto.occurredAt) : new Date(), withdrawReason: p.reason ?? null },
+      });
+      await this.audit.log(this.prisma, actor, 'recall.withdrawn', 'BatchRecall', recall.id, recall, updated);
+      return { recallId: recall.id, withdrawn: true };
     }
     const p = this.validate(StockStatusPayload, dto.payload);
     const status = STOCK_STATUS[dto.type];
@@ -90,7 +105,7 @@ export class IntegrationsService {
 
   listRecalls(open?: boolean) {
     return this.prisma.batchRecall.findMany({
-      where: open ? { acknowledgedAt: null } : {},
+      where: open ? { acknowledgedAt: null, withdrawnAt: null } : {},
       orderBy: { receivedAt: 'desc' },
       take: 200,
     });
@@ -112,7 +127,7 @@ export class IntegrationsService {
 
   /** Recalled batches for an item, so dispensing can skip them even if SupplyTrack still offers them. */
   async recalledBatches(hptCode: string): Promise<Set<string>> {
-    const rows = await this.prisma.batchRecall.findMany({ where: { hptCode }, select: { batchNumber: true } });
+    const rows = await this.prisma.batchRecall.findMany({ where: { hptCode, withdrawnAt: null }, select: { batchNumber: true } });
     return new Set(rows.map((r) => r.batchNumber));
   }
 

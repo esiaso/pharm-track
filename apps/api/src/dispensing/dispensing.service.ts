@@ -169,6 +169,7 @@ export class DispensingService {
           allocations: fefo.allocations,
           reference: `dispense-order:${order.id}`,
           idempotencyKey: `${idempotencyKey}:${idx}`,
+          witnessedBy: drug.controlledSchedule !== 'NONE' ? req.witnessedBy : undefined,
         });
         const price = await this.formulary.currentPrice(this.prisma, drug.id, dto.priceListCode ?? 'DEFAULT');
         planned.push({
@@ -299,10 +300,16 @@ export class DispensingService {
 
   /** Patient returns medicine: restock via SupplyTrack and reverse the bill in CliniTrack. */
   async returnLine(lineId: string, dto: ReturnDto, actor: Actor) {
-    const line = await this.prisma.dispenseLine.findUnique({ where: { id: lineId }, include: { dispenseOrder: { include: { lines: true } } } });
+    const line = await this.prisma.dispenseLine.findUnique({ where: { id: lineId }, include: { dispenseOrder: { include: { lines: true } }, drug: true } });
     if (!line) throw new NotFoundException(`Dispense line ${lineId} not found.`);
     const returnable = num(line.quantity)! - num(line.quantityReturned)!;
     if (dto.quantity > returnable) throw new BadRequestException(`Only ${returnable} can be returned on this line.`);
+    // Controlled drugs come back to stock with a second person, as they went out.
+    const controlled = line.drug.controlledSchedule !== 'NONE';
+    if (controlled) {
+      if (!dto.witnessedBy?.trim()) throw new BadRequestException(`${line.drug.genericName} is a controlled drug: a witness must confirm the return.`);
+      if (dto.witnessedBy.trim() === actor.id) throw new BadRequestException('The witness must be a different person from the one recording the return.');
+    }
     const returnId = randomUUID();
     await this.prisma.$transaction(async (tx) => {
       await tx.dispenseLine.update({ where: { id: lineId }, data: { quantityReturned: { increment: dto.quantity } } });
@@ -314,6 +321,7 @@ export class DispensingService {
         quantity: dto.quantity,
         reason: dto.reason,
         reference: `dispense-line:${line.id}`,
+        ...(controlled ? { witnessedBy: dto.witnessedBy!.trim() } : {}),
       });
       await this.outbox.enqueue(tx, 'CLINITRACK', 'dispense.returned', `dispense.returned:${returnId}`, {
         returnId,
@@ -330,7 +338,8 @@ export class DispensingService {
       const allReturned = line.dispenseOrder.lines.every((l) =>
         l.id === line.id ? num(l.quantityReturned)! + dto.quantity >= num(l.quantity)! : num(l.quantityReturned)! >= num(l.quantity)!,
       );
-      if (allReturned) {
+      // A part-filled order still owes the rest of the fill: returning what was handed over must not close it.
+      if (allReturned && line.dispenseOrder.status === 'DISPENSED') {
         this.transition(line.dispenseOrder.status, 'RETURNED');
         await tx.dispenseOrder.update({ where: { id: line.dispenseOrderId }, data: { status: 'RETURNED' } });
       }
@@ -342,8 +351,35 @@ export class DispensingService {
   async cancel(id: string, reason: string, actor: Actor) {
     const order = await this.get(id);
     this.transition(order.status, 'CANCELLED');
-    await this.prisma.dispenseOrder.update({ where: { id }, data: { status: 'CANCELLED', cancelReason: reason } });
-    await this.audit.log(this.prisma, actor, 'dispense.cancel', 'DispenseOrder', id, undefined, { reason });
+    const rx = order.prescription;
+    // What is left undispensed in this fill, so the prescriber hears why.
+    const outstanding = this.itemsForOrder(order)
+      .map((i) => ({ i, left: num(i.quantity)! - this.dispensedInOrder(order.lines, i.id) }))
+      .filter((x) => x.left > 0);
+    const cancelledAt = new Date();
+    await this.prisma.$transaction(async (tx) => {
+      await tx.dispenseOrder.update({ where: { id }, data: { status: 'CANCELLED', cancelReason: reason } });
+      await this.audit.log(tx, actor, 'dispense.cancel', 'DispenseOrder', id, undefined, { reason });
+      if (outstanding.length) {
+        await this.outbox.enqueue(tx, 'CLINITRACK', 'dispense.cancelled', `dispense.cancelled:${id}`, {
+          dispenseOrderId: id,
+          prescriptionId: rx.id,
+          prescriptionExternalId: rx.externalId,
+          fillType: order.kind,
+          fillSequence: order.fillSequence,
+          reason,
+          cancelledAt: cancelledAt.toISOString(),
+          cancelledBy: actor.id,
+          items: outstanding.map(({ i, left }) => ({
+            prescriptionItemId: i.id,
+            externalRef: i.externalRef ?? null,
+            hptCode: i.hptCode,
+            atcCode: i.atcCode,
+            quantityOutstanding: left,
+          })),
+        });
+      }
+    });
     return this.get(id);
   }
 
@@ -386,7 +422,8 @@ export class DispensingService {
 
   /** INITIAL orders cover every item; REFILL orders cover only the refill's item. */
   private itemsForOrder(order: Awaited<ReturnType<DispensingService['get']>>): Item[] {
-    const all = order.prescription.items;
+    // Lines CliniTrack cancelled on their own are not filled.
+    const all = order.prescription.items.filter((i) => !i.cancelledAt);
     if (order.kind === 'REFILL') return all.filter((i) => i.id === order.refillSchedule?.prescriptionItemId);
     return all;
   }
@@ -444,7 +481,7 @@ export class DispensingService {
 function defaultLabel(item: PrescriptionItem, drug: Drug): string {
   return [
     `${drug.genericName} ${drug.strength} ${drug.dosageForm.toLowerCase()}`,
-    `${num(item.dose)} ${item.doseUnit} ${item.frequency} for ${item.durationDays} days`,
+    `${num(item.dose)} ${item.doseUnit} ${item.route.toLowerCase()} ${item.frequency} for ${item.durationDays} days`,
     item.instructions ?? '',
   ]
     .filter(Boolean)
