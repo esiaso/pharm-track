@@ -1503,7 +1503,36 @@
             "required": false,
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "CANCELLED",
+                "UPCOMING",
+                "DUE",
+                "OVERDUE",
+                "COMPLETED",
+                "EXPIRED"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Page size, 1 to 500. Default 500.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 500,
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "description": "Rows to skip, for paging.",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
             }
           }
         ],
@@ -1519,6 +1548,30 @@
             }
           }
         },
+        "tags": [
+          "refills"
+        ]
+      }
+    },
+    "/api/v1/refills/summary": {
+      "get": {
+        "operationId": "RefillsController_summary",
+        "parameters": [
+          {
+            "name": "facilityId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "How many refills a facility has in each status, for queue totals and paging.",
         "tags": [
           "refills"
         ]
@@ -1720,6 +1773,27 @@
       }
     },
     "/api/v1/facilities/{facilityId}/profile": {
+      "get": {
+        "operationId": "RefillsController_facilityProfile",
+        "parameters": [
+          {
+            "name": "facilityId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "refills"
+        ]
+      },
       "put": {
         "operationId": "RefillsController_facility",
         "parameters": [
@@ -1752,6 +1826,76 @@
         ]
       }
     },
+    "/api/v1/facilities/{facilityId}/sms-templates": {
+      "get": {
+        "operationId": "RefillsController_facilityTemplates",
+        "parameters": [
+          {
+            "name": "facilityId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "The SMS wording in force at a facility, per message and language.",
+        "tags": [
+          "refills"
+        ]
+      }
+    },
+    "/api/v1/facilities/{facilityId}/sms-templates/{purpose}/{language}": {
+      "delete": {
+        "operationId": "RefillsController_resetTemplate",
+        "parameters": [
+          {
+            "name": "facilityId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "purpose",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "REFILL_REMINDER",
+                "REFILL_DUE",
+                "REFILL_OVERDUE",
+                "READY_FOR_COLLECTION"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Goes back to the suite-wide or built-in wording for one message and language.",
+        "tags": [
+          "refills"
+        ]
+      }
+    },
     "/api/v1/sms-templates": {
       "put": {
         "operationId": "RefillsController_template",
@@ -1771,6 +1915,21 @@
             "description": ""
           }
         },
+        "tags": [
+          "refills"
+        ]
+      }
+    },
+    "/api/v1/notifications/sms/africastalking/delivery-reports": {
+      "post": {
+        "operationId": "RefillsController_africasTalkingReport",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Delivery reports from Africa's Talking. Set the callback URL in its\ndashboard to …/api/v1/notifications/sms/africastalking/delivery-reports?token=<SMS_WEBHOOK_SECRET>.\nThe body is form-encoded and has more fields than we read, so it is not validated as a DTO.",
         "tags": [
           "refills"
         ]
@@ -2583,6 +2742,184 @@
         ]
       }
     },
+    "/api/v1/reports/adherence": {
+      "get": {
+        "operationId": "ReportsController_adherence",
+        "parameters": [
+          {
+            "name": "facilityId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "ISO date-time; defaults to 30 days before `to`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "ISO date-time; defaults to now.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "description": "csv returns the main table as a CSV file.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "csv"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Refill adherence per patient item (PDC, late refills). Defaults to the last 90 days. Names patients, so access is logged.",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/reports/controlled-drugs": {
+      "get": {
+        "operationId": "ReportsController_controlledDrugs",
+        "parameters": [
+          {
+            "name": "facilityId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "ISO date-time; defaults to 30 days before `to`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "ISO date-time; defaults to now.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "description": "csv returns the main table as a CSV file.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "csv"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "storeId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "drugId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Controlled-drug register with dual sign-off. Names patients, so access is logged.",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
     "/api/v1/reports/adrs/ppb-queue": {
       "get": {
         "operationId": "ReportsController_adrQueue",
@@ -3032,6 +3369,307 @@
         },
         "tags": [
           "privacy"
+        ]
+      }
+    },
+    "/api/v1/search": {
+      "get": {
+        "operationId": "SearchController_search",
+        "parameters": [
+          {
+            "name": "facilityId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The search box: an exact patient or prescription number, or part of a medicine's name.",
+        "tags": [
+          "search"
+        ]
+      }
+    },
+    "/api/v1/facilities/{facilityId}/queue-settings": {
+      "get": {
+        "operationId": "QueueController_settings",
+        "parameters": [
+          {
+            "name": "facilityId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "queue"
+        ]
+      },
+      "put": {
+        "operationId": "QueueController_setSettings",
+        "parameters": [
+          {
+            "name": "facilityId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueueSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "queue"
+        ]
+      }
+    },
+    "/api/v1/queue": {
+      "get": {
+        "operationId": "QueueController_panel",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "queue"
+        ]
+      }
+    },
+    "/api/v1/queue/counter": {
+      "put": {
+        "operationId": "QueueController_counter",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChooseCounterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "queue"
+        ]
+      }
+    },
+    "/api/v1/queue/call-next": {
+      "post": {
+        "operationId": "QueueController_callNext",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "queue"
+        ]
+      }
+    },
+    "/api/v1/queue/tokens/{tokenId}/call": {
+      "post": {
+        "operationId": "QueueController_call",
+        "parameters": [
+          {
+            "name": "tokenId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "queue"
+        ]
+      }
+    },
+    "/api/v1/queue/call-again": {
+      "post": {
+        "operationId": "QueueController_callAgain",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "queue"
+        ]
+      }
+    },
+    "/api/v1/queue/complete": {
+      "post": {
+        "operationId": "QueueController_complete",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "queue"
+        ]
+      }
+    },
+    "/api/v1/queue/standby": {
+      "post": {
+        "operationId": "QueueController_standby",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HoldDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "queue"
+        ]
+      }
+    },
+    "/api/v1/queue/no-show": {
+      "post": {
+        "operationId": "QueueController_noShow",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HoldDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "queue"
+        ]
+      }
+    },
+    "/api/v1/queue/send-on": {
+      "post": {
+        "operationId": "QueueController_sendOn",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendOnDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "queue"
+        ]
+      }
+    },
+    "/api/v1/queue/release": {
+      "post": {
+        "operationId": "QueueController_release",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "queue"
         ]
       }
     }
@@ -3909,12 +4547,39 @@
             "type": "string"
           },
           "reason": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 500
+          },
+          "authorisedBy": {
+            "type": "string",
+            "description": "For a hard stop: the consultant who authorised the override (only where the facility allows it).",
+            "maxLength": 80
           }
         },
         "required": [
           "key",
           "reason"
+        ]
+      },
+      "QueueTokenDto": {
+        "type": "object",
+        "properties": {
+          "tokenId": {
+            "type": "number",
+            "minimum": 1
+          },
+          "tokenNumber": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 20
+          },
+          "customerId": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "tokenId"
         ]
       },
       "SignedPrescriptionDto": {
@@ -3972,6 +4637,16 @@
             "items": {
               "$ref": "#/components/schemas/OverrideDto"
             }
+          },
+          "queue": {
+            "nullable": true,
+            "description": "Sent when the facility's queues run on Marezi eQMS, so the pharmacy's queue panel can match the token.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QueueTokenDto"
+              }
+            ]
           }
         },
         "required": [
@@ -4043,10 +4718,17 @@
         "type": "object",
         "properties": {
           "name": {
-            "type": "string"
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
           },
           "phone": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 30
+          },
+          "allowHardStopOverride": {
+            "type": "boolean",
+            "description": "Lets a consultant authorise overriding a hard-stop safety alert."
           }
         },
         "required": [
@@ -4077,7 +4759,8 @@
           },
           "body": {
             "type": "string",
-            "minLength": 10
+            "minLength": 10,
+            "maxLength": 480
           },
           "active": {
             "type": "boolean"
@@ -4314,6 +4997,119 @@
         },
         "required": [
           "reason"
+        ]
+      },
+      "QueueCounterDto": {
+        "type": "object",
+        "properties": {
+          "counterId": {
+            "type": "number",
+            "minimum": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "counterId",
+          "name"
+        ]
+      },
+      "SendOnPointDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The CliniTrack service point code, e.g. CASH or CONS-1.",
+            "pattern": "^[A-Za-z0-9_-]{1,40}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ]
+      },
+      "QueueSettingsDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "clinitrackCode": {
+            "type": "string",
+            "description": "The facility's code at CliniTrack, which names it in the relay.",
+            "pattern": "^[A-Za-z0-9_-]{1,40}$"
+          },
+          "counters": {
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QueueCounterDto"
+            }
+          },
+          "sendOnPoints": {
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SendOnPointDto"
+            }
+          },
+          "pollSeconds": {
+            "type": "number",
+            "description": "How often the panel refreshes, in seconds (Marezi asks for 5 to 10; up to 30 allowed).",
+            "minimum": 5,
+            "maximum": 30
+          }
+        },
+        "required": [
+          "enabled",
+          "clinitrackCode",
+          "counters",
+          "sendOnPoints"
+        ]
+      },
+      "ChooseCounterDto": {
+        "type": "object",
+        "properties": {
+          "counterId": {
+            "type": "number",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "counterId"
+        ]
+      },
+      "HoldDto": {
+        "type": "object",
+        "properties": {
+          "remarks": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "SendOnDto": {
+        "type": "object",
+        "properties": {
+          "servicePointCode": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,40}$"
+          },
+          "remarks": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "servicePointCode"
         ]
       }
     }

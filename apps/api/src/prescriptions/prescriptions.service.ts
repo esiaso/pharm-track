@@ -55,6 +55,8 @@ export class PrescriptionsService {
             storeId: dto.storeId,
             signedAt,
             clinicalContext: JSON.parse(JSON.stringify(dto.context)) as Prisma.InputJsonValue,
+            queueTokenId: dto.queue?.tokenId ?? null,
+            queueTokenNumber: dto.queue?.tokenNumber ?? null,
           },
         });
         for (const l of lines) {

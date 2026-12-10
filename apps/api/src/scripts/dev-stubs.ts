@@ -88,6 +88,63 @@ createServer(async (req, res) => {
   send(res, 404, { message: 'Not found' });
 }).listen(5000, () => console.log('SupplyTrack stub on :5000'));
 
+// ── Stand-in for CliniTrack's Marezi eQMS relay (/integration/eqms-relay/pharmtrack/<facility>/…) ──────
+// Counters 21 and 22 are the pharmacy's. Tokens start with three patients waiting.
+type StandInToken = { tokenId: number; tokenNumber: string; fileNumber: string | null; encounterId: string | null; state: 'waiting' | 'serving' | 'standby' | 'noshow' | 'done'; since: number };
+const marezi = { tokens: [] as StandInToken[], serving: new Map<number, number>(), seq: 900 };
+const PHARMACY_COUNTERS = [21, 22];
+function addToken(tokenNumber: string, fileNumber: string | null, encounterId: string | null) {
+  const t: StandInToken = { tokenId: ++marezi.seq, tokenNumber, fileNumber, encounterId, state: 'waiting', since: Date.now() };
+  marezi.tokens.push(t);
+  return t;
+}
+for (const [n, f] of [['P101', 'SYN-0001'], ['P102', 'SYN-0002'], ['P103', null]] as const) addToken(n, f, null);
+
+async function mareziRelay(req: IncomingMessage, res: ServerResponse, url: URL, path: string) {
+  const b = req.method === 'POST' ? await body(req) : {};
+  const counterId = Number(b.counterId ?? url.searchParams.get('counterId'));
+  if (!PHARMACY_COUNTERS.includes(counterId)) return send(res, 400, { message: `Counter ${counterId} is not one of Pharmacy's Marezi counters` });
+  const called = (t: StandInToken) => {
+    for (const [c, id] of marezi.serving) if (id === t.tokenId) marezi.serving.delete(c);
+    t.state = 'serving';
+    marezi.serving.set(counterId, t.tokenId);
+    console.log(`[CliniTrack relay] ${t.tokenNumber} called to counter ${counterId}`);
+    return send(res, 200, { tokenId: t.tokenId, tokenNumber: t.tokenNumber, fileNumber: t.fileNumber, ticket: t.fileNumber ? `F${t.tokenNumber.slice(1)}` : null, encounterId: t.encounterId, orderItemIds: [], message: t.fileNumber ? null : 'This token has no file number yet' });
+  };
+  const byId = (id: number) => marezi.tokens.find((t) => t.tokenId === id);
+  if (req.method === 'GET' && path === 'queue') {
+    return send(res, 200, {
+      servicePoint: { code: 'PHARM', name: 'Pharmacy' },
+      counters: PHARMACY_COUNTERS,
+      waiting: marezi.tokens.filter((t) => t.state === 'waiting').map((t) => ({ tokenId: t.tokenId, tokenNumber: t.tokenNumber, waitMinutes: Math.floor((Date.now() - t.since) / 60_000), fileNumber: t.fileNumber, ticket: t.fileNumber ? `F${t.tokenNumber.slice(1)}` : null })),
+      held: marezi.tokens.filter((t) => t.state === 'standby' || t.state === 'noshow').map((t) => ({ tokenId: t.tokenId, tokenNumber: t.tokenNumber, state: t.state, ticket: null })),
+    });
+  }
+  if (path === 'call-next') {
+    const t = marezi.tokens.find((x) => x.state === 'waiting');
+    return t ? called(t) : send(res, 400, { message: 'Marezi: no tokens waiting' });
+  }
+  const m = path.match(/^tokens\/(\d+)\/call$/);
+  if (m) {
+    const t = byId(Number(m[1]));
+    return t && t.state !== 'done' && t.state !== 'serving' ? called(t) : send(res, 400, { message: 'Marezi: that token cannot be called' });
+  }
+  if (path === 'call-again') return marezi.serving.has(counterId) ? send(res, 200, { reannounced: true }) : send(res, 400, { message: 'Marezi: nothing to call again' });
+  const t = byId(Number(b.tokenId));
+  if (!t || marezi.serving.get(counterId) !== t.tokenId) return send(res, 400, { message: 'Marezi: that token is not being served at this counter' });
+  marezi.serving.delete(counterId);
+  if (path === 'complete') t.state = 'done';
+  else if (path === 'standby') t.state = 'standby';
+  else if (path === 'no-show') t.state = 'noshow';
+  else if (path === 'transfer') {
+    t.state = 'done';
+    console.log(`[CliniTrack relay] ${t.tokenNumber} sent on to ${b.servicePointCode}`);
+    return send(res, 200, { sentTo: { code: b.servicePointCode, name: b.servicePointCode === 'CASH' ? 'Cashier' : b.servicePointCode, ticket: 'C001' }, marezi: 'transferred' });
+  } else return send(res, 404, { message: 'Not found' });
+  console.log(`[CliniTrack relay] ${t.tokenNumber} ${path}`);
+  return send(res, 200, path === 'complete' ? { completed: t.tokenId } : { held: t.tokenId, state: t.state });
+}
+
 let billSeq = 0;
 createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://x');
@@ -99,6 +156,18 @@ createServer(async (req, res) => {
     console.log(`[CliniTrack] ${ev.type}`, ev.type === 'dispense.completed' ? `${ev.payload.lines.length} line(s) → ${out.reference}` : '');
     if (key) seen.set(key, out);
     return send(res, 200, out);
+  }
+  const relay = url.pathname.match(/^\/api\/v1\/integration\/eqms-relay\/pharmtrack\/([^/]+)\/(.+)$/);
+  if (relay) return mareziRelay(req, res, url, relay[2]!);
+  // Test hook: put a token in the stand-in Marezi's pharmacy queue (as if the patient took one at the kiosk).
+  if (req.method === 'POST' && url.pathname === '/api/v1/stand-in/eqms/tokens') {
+    const b = await body(req);
+    return send(res, 201, addToken(b.tokenNumber, b.fileNumber ?? null, b.encounterId ?? null));
+  }
+  if (req.method === 'POST' && url.pathname === '/api/v1/stand-in/eqms/reset') {
+    marezi.tokens.length = 0;
+    marezi.serving.clear();
+    return send(res, 200, {});
   }
   send(res, 404, { message: 'Not found' });
 }).listen(4000, () => console.log('CliniTrack stub on :4000'));

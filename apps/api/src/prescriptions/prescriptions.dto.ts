@@ -10,6 +10,7 @@ import {
   IsPositive,
   IsString,
   Max,
+  MaxLength,
   Min,
   MinLength,
   ValidateNested,
@@ -34,6 +35,13 @@ export class PrescriptionItemDto {
   @IsOptional() @IsString() instructions?: string;
 }
 
+/** The Marezi eQMS token the patient holds on the visit, as CliniTrack's `queue` on order.placed. */
+export class QueueTokenDto {
+  @IsInt() @Min(1) tokenId: number;
+  @IsOptional() @IsString() @MaxLength(20) tokenNumber?: string | null;
+  @IsOptional() @IsInt() customerId?: number | null;
+}
+
 /** A prescription signed on CliniTrack's prescription pad. */
 export class SignedPrescriptionDto {
   @IsString() externalId: string;
@@ -51,6 +59,8 @@ export class SignedPrescriptionDto {
   @IsArray() @ArrayMinSize(1) @ValidateNested({ each: true }) @Type(() => PrescriptionItemDto) items: PrescriptionItemDto[];
   /** Prescriber overrides for WARNING alerts, keyed by alert key. */
   @IsOptional() @IsArray() @ValidateNested({ each: true }) @Type(() => OverrideDto) overrides?: OverrideDto[];
+  /** Sent when the facility's queues run on Marezi eQMS, so the pharmacy's queue panel can match the token. */
+  @IsOptional() @ValidateNested() @Type(() => QueueTokenDto) queue?: QueueTokenDto | null;
 }
 
 export class CancelDto {

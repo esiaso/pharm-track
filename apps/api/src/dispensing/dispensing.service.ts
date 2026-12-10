@@ -42,7 +42,7 @@ export class DispensingService {
     return this.prisma.dispenseOrder.findMany({
       where: { storeId, status: { in: statuses ?? ['PENDING', 'IN_VERIFICATION', 'VERIFIED', 'PARTIALLY_DISPENSED'] } },
       orderBy: [{ priority: 'asc' }, { createdAt: 'asc' }],
-      include: { prescription: { select: { patientId: true, externalId: true, prescriberId: true } } },
+      include: { prescription: { select: { patientId: true, externalId: true, prescriberId: true, queueTokenNumber: true } } },
       take: 200,
     });
   }

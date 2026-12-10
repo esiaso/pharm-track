@@ -38,6 +38,7 @@ for production settings.
 The pharmacy web app (`apps/web`) has:
 
 - **Dispensing**: the queue per store, and an order screen to verify (safety checks with override reasons), dispense (quantities, generic substitutes, controlled-drug witness, labels, counselling), print labels (in the browser, or ZPL to a Zebra printer on the network or as a file), send the collection SMS, record returns and cancel.
+- **Marezi queue** (on the dispensing screen, when the facility's queues run on Marezi eQMS): staff pick the counter they are at, then call the next token, call one out of turn, call again, complete, park (standby or no-show), recall and send a patient on with the same token. The served token opens the patient's open fills. PharmTrack never calls Marezi itself: every call goes through CliniTrack's eQMS relay with PharmTrack's CliniTrack token. An administrator switches the panel on and names the counters under **Settings**. See [the CliniTrack contract](docs/api/clinitrack-contract.md#e-marezi-eqms-queue-through-clinitrack).
 - **Refills**: due, overdue and upcoming refills for the facility, start a refill, see fills and SMS sent.
 - **Patients**: allergies (record, confirm), medication history, adverse drug reactions with PPB report download.
 - **Formulary**: search by name, ATC or HPT code, edit with a reason (versioned), facility status, prices, version history.

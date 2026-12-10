@@ -487,12 +487,16 @@ model Prescription {
   receivedAt      DateTime           @default(now())
   /// Patient context sent with the prescription and used for safety checks.
   clinicalContext Json?
+  /// The Marezi eQMS token the patient held when the prescription was sent (CliniTrack's `queue`), if any.
+  queueTokenId     Int?
+  queueTokenNumber String?
   items           PrescriptionItem[]
   dispenseOrders  DispenseOrder[]
 
   @@index([patientId])
   @@index([facilityId, status])
   @@index([signedAt])
+  @@index([queueTokenId])
 }
 
 enum PrescriptionStatus {
@@ -982,4 +986,53 @@ model RetentionRun {
   trigger   String // CRON | MANUAL
   actorId   String?
   results   Json
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Marezi eQMS queue panel (through CliniTrack's relay)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Per facility: whether the dispensing screen shows the Marezi panel, the facility's code at CliniTrack,
+/// the pharmacy's Marezi counters and the places a patient can be sent on to.
+model MareziQueueSettings {
+  facilityId     String   @id
+  enabled        Boolean  @default(false)
+  /// The facility's code at CliniTrack (the relay names the facility by it).
+  clinitrackCode String
+  /// [{ counterId, name }]: the Marezi counters mapped to the pharmacy at CliniTrack.
+  counters       Json     @default("[]")
+  /// [{ code, name }]: CliniTrack service points a patient can be sent on to.
+  sendOnPoints   Json     @default("[]")
+  pollSeconds    Int      @default(8)
+  updatedBy      String
+  updatedAt      DateTime @updatedAt
+}
+
+/// The counter a member of staff works at, per facility.
+model MareziQueueSeat {
+  facilityId String
+  userId     String
+  counterId  Int
+  updatedAt  DateTime @updatedAt
+
+  @@id([facilityId, userId])
+}
+
+/// The token being served at a counter. Marezi's relay does not say, so PharmTrack keeps it.
+model MareziQueueServing {
+  facilityId   String
+  counterId    Int
+  tokenId      Int
+  tokenNumber  String?
+  fileNumber   String?
+  /// The patient's CliniTrack ticket at the pharmacy, and the visit.
+  ticket       String?
+  encounterId  String?
+  /// CliniTrack's MedicationRequest ids waiting at the bench.
+  orderItemIds String[]
+  calledBy     String
+  calledAt     DateTime @default(now())
+
+  @@id([facilityId, counterId])
+  @@index([facilityId, tokenId])
 }

@@ -69,6 +69,12 @@ POST /prescriptions
 }
 ```
 
+When the facility's queues run on Marezi eQMS, CliniTrack may add the token the
+patient holds on the visit: `"queue": { "tokenId": 912, "tokenNumber": "P102", "customerId": 77 }`
+(the same `queue` object as on CliniTrack's `order.placed`). PharmTrack keeps the
+token on the prescription so the queue panel can show who is waiting for what. It
+is optional; without it the panel still matches a called token to the visit.
+
 PharmTrack re-runs the checks. If `atcCode` does not match the formulary for the
 HPT code the request is rejected (400), so both systems agree on coding.
 
@@ -150,3 +156,41 @@ preferences as before; PharmTrack now also cancels SMS already waiting to go
 out. When a patient asks for their contact details to be erased, erase them in
 CliniTrack first: PharmTrack's copy is a mirror and is overwritten by the next
 update from CliniTrack.
+
+## E. Marezi eQMS queue through CliniTrack
+
+CliniTrack holds each facility's one Marezi connection. The pharmacy's queue panel
+(dispensing screen) calls CliniTrack's eQMS relay, never Marezi:
+`{CLINITRACK}/integration/eqms-relay/pharmtrack/{facilityCode}/…` with
+`Authorization: Bearer CLINITRACK_TOKEN` (CliniTrack's `PHARMTRACK_INBOUND_TOKEN`).
+`facilityCode` is the facility's code at CliniTrack, set under **Settings > Marezi queue**.
+
+| Panel action | Relay call |
+|---|---|
+| Show the queue | `GET queue?counterId=` |
+| Call next | `POST call-next {counterId}` |
+| Call out of turn, Recall from On hold | `POST tokens/{tokenId}/call {counterId}` |
+| Call again | `POST call-again {counterId}` |
+| Complete | `POST complete {counterId, tokenId}` |
+| Standby, No-show | `POST standby` / `POST no-show {counterId, tokenId, remarks?}` |
+| Send on | `POST transfer {counterId, tokenId, servicePointCode, remarks?}` |
+
+CliniTrack relays a call only when Marezi is on, runs the pharmacy queue, the
+pharmacy is routed to PharmTrack and the counter is one of the pharmacy's mapped
+counters. It audits each call as PharmTrack and keeps the patient's CliniTrack
+ticket in step. PharmTrack audits each call as the member of staff
+(`queue.call-next`, `queue.complete`, … on entity `MareziToken`).
+
+The relay does not say which token a counter is serving, so PharmTrack keeps it
+(`MareziQueueServing`, one per counter). A called token opens the patient's open
+fills, found by the visit (`encounterId`) the relay returns, or by the token sent
+with the prescription. If a token was already finished elsewhere (closing the visit
+at CliniTrack completes it), **Clear it from this counter** forgets it without
+calling Marezi. A refusal from CliniTrack or Marezi is shown in its own words; when
+CliniTrack can't be reached the panel says so and the dispensing queue works as usual.
+
+Not built yet, waiting on Marezi's endpoints: creating a token and setting its priority.
+
+The local CliniTrack stand-in (`npm run stubs -w apps/api`) answers the relay for
+counters 21 and 22, starts with three tokens waiting, and takes more at
+`POST :4000/api/v1/stand-in/eqms/tokens {tokenNumber, fileNumber?, encounterId?}`.
