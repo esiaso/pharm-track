@@ -119,7 +119,60 @@ export interface QueueOrder {
   priority: string;
   status: string;
   createdAt: string;
-  prescription: { patientId: string; externalId: string; prescriberId: string };
+  prescription: { patientId: string; externalId: string; prescriberId: string; queueTokenNumber?: string | null };
+}
+
+/** An open fill a Marezi token is matched to. */
+export interface QueueOrderRef {
+  orderId: string;
+  externalId: string;
+  patientId: string;
+  status: string;
+  kind: 'INITIAL' | 'REFILL';
+  fillSequence: number;
+  storeId: string;
+}
+
+export interface QueueCounter {
+  counterId: number;
+  name: string;
+}
+
+/** The Marezi eQMS panel on the dispensing screen (GET /queue). */
+export type QueuePanelData =
+  | { on: false }
+  | {
+      on: true;
+      pollSeconds: number;
+      counters: QueueCounter[];
+      sendOnPoints: Array<{ code: string; name: string }>;
+      counter: QueueCounter | null;
+      servicePoint: { code: string; name: string } | null;
+      serving: {
+        tokenId: number;
+        tokenNumber: string | null;
+        fileNumber: string | null;
+        ticket: string | null;
+        encounterId: string | null;
+        since: string;
+        calledBy: string;
+        patientId: string | null;
+        orders: QueueOrderRef[];
+      } | null;
+      waiting: Array<{ tokenId: number | null; tokenNumber: string; waitMinutes: number | null; fileNumber: string | null; ticket: string | null; orders: QueueOrderRef[] }>;
+      held: Array<{ tokenId: number; tokenNumber: string; state: string; ticket: string | null; orders: QueueOrderRef[] }>;
+      error: string | null;
+    };
+
+export interface QueueSettings {
+  facilityId: string;
+  enabled: boolean;
+  clinitrackCode: string;
+  counters: QueueCounter[];
+  sendOnPoints: Array<{ code: string; name: string }>;
+  pollSeconds: number;
+  updatedBy: string;
+  updatedAt: string;
 }
 
 export interface RefillSchedule {

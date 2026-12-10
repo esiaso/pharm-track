@@ -138,7 +138,7 @@
             }
           }
         },
-        "summary": "SupplyTrack pushes batch recalls and stock status here.",
+        "summary": "SupplyTrack pushes batch recalls and stock status here, with\n`Authorization: Bearer <SUPPLYTRACK_EVENTS_TOKEN>` (its PHARMTRACK_TOKEN),\nor as a SYSTEM user signed in through SSO.",
         "tags": [
           "integrations"
         ]
@@ -3509,6 +3509,361 @@
           "search"
         ]
       }
+    },
+    "/api/v1/facilities/{facilityId}/queue-settings": {
+      "get": {
+        "operationId": "QueueController_settings",
+        "parameters": [
+          {
+            "name": "facilityId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "queue"
+        ]
+      },
+      "put": {
+        "operationId": "QueueController_setSettings",
+        "parameters": [
+          {
+            "name": "facilityId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueueSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "queue"
+        ]
+      }
+    },
+    "/api/v1/queue": {
+      "get": {
+        "operationId": "QueueController_panel",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "queue"
+        ]
+      }
+    },
+    "/api/v1/queue/counter": {
+      "put": {
+        "operationId": "QueueController_counter",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChooseCounterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "queue"
+        ]
+      }
+    },
+    "/api/v1/queue/call-next": {
+      "post": {
+        "operationId": "QueueController_callNext",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "queue"
+        ]
+      }
+    },
+    "/api/v1/queue/tokens/{tokenId}/call": {
+      "post": {
+        "operationId": "QueueController_call",
+        "parameters": [
+          {
+            "name": "tokenId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "queue"
+        ]
+      }
+    },
+    "/api/v1/queue/call-again": {
+      "post": {
+        "operationId": "QueueController_callAgain",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "queue"
+        ]
+      }
+    },
+    "/api/v1/queue/complete": {
+      "post": {
+        "operationId": "QueueController_complete",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "queue"
+        ]
+      }
+    },
+    "/api/v1/queue/standby": {
+      "post": {
+        "operationId": "QueueController_standby",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HoldDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "queue"
+        ]
+      }
+    },
+    "/api/v1/queue/no-show": {
+      "post": {
+        "operationId": "QueueController_noShow",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HoldDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "queue"
+        ]
+      }
+    },
+    "/api/v1/queue/send-on": {
+      "post": {
+        "operationId": "QueueController_sendOn",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendOnDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "queue"
+        ]
+      }
+    },
+    "/api/v1/queue/release": {
+      "post": {
+        "operationId": "QueueController_release",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "queue"
+        ]
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "operationId": "StaffController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Who is signed in, with their PharmTrack roles and the facilities they may work at.",
+        "tags": [
+          "staff"
+        ]
+      }
+    },
+    "/api/v1/staff": {
+      "get": {
+        "operationId": "StaffController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "staff"
+        ]
+      },
+      "post": {
+        "operationId": "StaffController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStaffDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "staff"
+        ]
+      }
+    },
+    "/api/v1/staff/{id}": {
+      "patch": {
+        "operationId": "StaffController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStaffDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "staff"
+        ]
+      }
     }
   },
   "info": {
@@ -3528,6 +3883,7 @@
             "type": "string",
             "enum": [
               "batch.recalled",
+              "batch.recall_withdrawn",
               "stock.low",
               "stock.out",
               "stock.restored"
@@ -4398,6 +4754,27 @@
           "reason"
         ]
       },
+      "QueueTokenDto": {
+        "type": "object",
+        "properties": {
+          "tokenId": {
+            "type": "number",
+            "minimum": 1
+          },
+          "tokenNumber": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 20
+          },
+          "customerId": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "tokenId"
+        ]
+      },
       "SignedPrescriptionDto": {
         "type": "object",
         "properties": {
@@ -4453,6 +4830,16 @@
             "items": {
               "$ref": "#/components/schemas/OverrideDto"
             }
+          },
+          "queue": {
+            "nullable": true,
+            "description": "Sent when the facility's queues run on Marezi eQMS, so the pharmacy's queue panel can match the token.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QueueTokenDto"
+              }
+            ]
           }
         },
         "required": [
@@ -4701,6 +5088,10 @@
           "reason": {
             "type": "string",
             "minLength": 3
+          },
+          "witnessedBy": {
+            "type": "string",
+            "description": "Controlled drugs: who witnessed the return (not the person recording it)."
           }
         },
         "required": [
@@ -4808,6 +5199,220 @@
         "required": [
           "reason"
         ]
+      },
+      "QueueCounterDto": {
+        "type": "object",
+        "properties": {
+          "counterId": {
+            "type": "number",
+            "minimum": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "counterId",
+          "name"
+        ]
+      },
+      "SendOnPointDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The CliniTrack service point code, e.g. CASH or CONS-1.",
+            "pattern": "^[A-Za-z0-9_-]{1,40}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ]
+      },
+      "QueueSettingsDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "clinitrackCode": {
+            "type": "string",
+            "description": "The facility's code at CliniTrack, which names it in the relay.",
+            "pattern": "^[A-Za-z0-9_-]{1,40}$"
+          },
+          "counters": {
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QueueCounterDto"
+            }
+          },
+          "sendOnPoints": {
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SendOnPointDto"
+            }
+          },
+          "pollSeconds": {
+            "type": "number",
+            "description": "How often the panel refreshes, in seconds (Marezi asks for 5 to 10; up to 30 allowed).",
+            "minimum": 5,
+            "maximum": 30
+          }
+        },
+        "required": [
+          "enabled",
+          "clinitrackCode",
+          "counters",
+          "sendOnPoints"
+        ]
+      },
+      "ChooseCounterDto": {
+        "type": "object",
+        "properties": {
+          "counterId": {
+            "type": "number",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "counterId"
+        ]
+      },
+      "HoldDto": {
+        "type": "object",
+        "properties": {
+          "remarks": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "SendOnDto": {
+        "type": "object",
+        "properties": {
+          "servicePointCode": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,40}$"
+          },
+          "remarks": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "servicePointCode"
+        ]
+      },
+      "CreateStaffDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "username": {
+            "type": "string",
+            "description": "SynergyOne ID username. Give this, the employee number, or both.",
+            "maxLength": 200
+          },
+          "employeeNumber": {
+            "type": "string",
+            "description": "PeopleTrack employee number (the employee_number claim).",
+            "maxLength": 100
+          },
+          "roles": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "PRESCRIBER",
+                "PHARMACIST",
+                "PHARMACY_TECHNICIAN",
+                "STORE_KEEPER",
+                "ADMINISTRATOR",
+                "SYSTEM"
+              ]
+            }
+          },
+          "facilityIds": {
+            "description": "Facilities the person may work at; empty or left out = any.",
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\S+$"
+            }
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "roles"
+        ]
+      },
+      "UpdateStaffDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "username": {
+            "type": "string",
+            "description": "Empty string clears it.",
+            "maxLength": 200
+          },
+          "employeeNumber": {
+            "type": "string",
+            "description": "Empty string clears it.",
+            "maxLength": 100
+          },
+          "roles": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "PRESCRIBER",
+                "PHARMACIST",
+                "PHARMACY_TECHNICIAN",
+                "STORE_KEEPER",
+                "ADMINISTRATOR",
+                "SYSTEM"
+              ]
+            }
+          },
+          "facilityIds": {
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\S+$"
+            }
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "unlink": {
+            "type": "boolean",
+            "description": "Forget the SynergyOne ID account matched at the first sign-in, so the next sign-in matches again."
+          }
+        }
       }
     }
   }

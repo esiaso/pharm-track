@@ -5,6 +5,7 @@ import { ErrorBox, Field } from '../../components/ui';
 import { api, useApi } from '../../lib/api';
 import { dateTime } from '../../lib/format';
 import { hasRole, useSession } from '../../lib/session';
+import type { QueueSettings } from '../../lib/types';
 
 type Profile = { facilityId: string; name: string; phone: string | null; allowHardStopOverride: boolean; updatedAt: string } | null;
 type Template = {
@@ -68,6 +69,7 @@ export default function SettingsPage() {
       </div>
       <ProfileCard fid={fid} profile={profile.data} error={profile.error} admin={admin} onSaved={(p) => profile.setData(p)} />
       <SafetyPolicyCard fid={fid} profile={profile.data} admin={admin} onSaved={(p) => profile.setData(p)} />
+      <QueueCard fid={fid} admin={admin} />
       <SmsSection fid={fid} data={templates.data} error={templates.error} admin={admin} facility={facility} reload={templates.reload} />
     </section>
   );
@@ -269,5 +271,111 @@ function TemplateCard({ fid, t, admin, facility, reload }: { fid: string; t: Tem
         </div>
       )}
     </div>
+  );
+}
+
+type Row = { a: string; b: string };
+
+/** Marezi eQMS: the dispensing screen's queue panel, which calls Marezi through CliniTrack. */
+function QueueCard({ fid, admin }: { fid: string; admin: boolean }) {
+  const current = useApi<QueueSettings | null>(`/facilities/${encodeURIComponent(fid)}/queue-settings`);
+  const [enabled, setEnabled] = useState(false);
+  const [code, setCode] = useState('');
+  const [poll, setPoll] = useState(8);
+  const [counters, setCounters] = useState<Row[]>([]);
+  const [points, setPoints] = useState<Row[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => {
+    const d = current.data;
+    setEnabled(!!d?.enabled);
+    setCode(d?.clinitrackCode ?? fid);
+    setPoll(d?.pollSeconds ?? 8);
+    setCounters(d?.counters.map((c) => ({ a: String(c.counterId), b: c.name })) ?? [{ a: '', b: '' }]);
+    setPoints(d?.sendOnPoints.map((p) => ({ a: p.code, b: p.name })) ?? [{ a: 'CASH', b: 'Cashier' }]);
+  }, [current.data, fid]);
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setErr(null);
+    setMsg(null);
+    try {
+      const saved = await api<QueueSettings>(`/facilities/${encodeURIComponent(fid)}/queue-settings`, {
+        method: 'PUT',
+        body: {
+          enabled,
+          clinitrackCode: code.trim(),
+          pollSeconds: poll,
+          counters: counters.filter((r) => r.a.trim()).map((r) => ({ counterId: Number(r.a), name: r.b.trim() || `Counter ${r.a.trim()}` })),
+          sendOnPoints: points.filter((r) => r.a.trim()).map((r) => ({ code: r.a.trim(), name: r.b.trim() || r.a.trim() })),
+        },
+      });
+      current.setData(saved);
+      setMsg('Saved.');
+    } catch (e2) {
+      setErr((e2 as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const rows = (list: Row[], set: (r: Row[]) => void, labels: [string, string], placeholder: [string, string], numeric: boolean) => (
+    <div className="stack" style={{ gap: 8 }}>
+      {list.map((r, i) => (
+        <div className="row" key={i} style={{ alignItems: 'center' }}>
+          <input aria-label={labels[0]} value={r.a} placeholder={placeholder[0]} inputMode={numeric ? 'numeric' : undefined} style={{ width: 110 }} disabled={!admin}
+            onChange={(e) => set(list.map((x, j) => (j === i ? { ...x, a: numeric ? e.target.value.replace(/\D/g, '') : e.target.value } : x)))} />
+          <input aria-label={labels[1]} value={r.b} placeholder={placeholder[1]} style={{ flex: 1, minWidth: 160 }} maxLength={60} disabled={!admin}
+            onChange={(e) => set(list.map((x, j) => (j === i ? { ...x, b: e.target.value } : x)))} />
+          {admin && <button type="button" className="link small" onClick={() => set(list.filter((_, j) => j !== i))}>Remove</button>}
+        </div>
+      ))}
+      {admin && <button type="button" className="link small" style={{ justifySelf: 'start' }} onClick={() => set([...list, { a: '', b: '' }])}>Add another</button>}
+    </div>
+  );
+
+  return (
+    <form className="card stack" onSubmit={save} aria-label="Marezi queue">
+      <div className="row" style={{ alignItems: 'baseline' }}>
+        <h3>Marezi queue</h3>
+        <span className="spacer" />
+        {current.data ? <span className={`badge ${current.data.enabled ? 'ok' : 'neutral'}`}>{current.data.enabled ? 'Panel on' : 'Panel off'}</span> : <span className="badge neutral">Not set</span>}
+      </div>
+      <p className="small muted" style={{ margin: 0 }}>
+        When this facility&apos;s queues run on Marezi eQMS, the dispensing screen shows a queue panel: staff pick their counter, then call,
+        recall, complete, park and send on Marezi tokens. PharmTrack never calls Marezi itself. Every call goes through CliniTrack with
+        PharmTrack&apos;s CliniTrack token, and CliniTrack must route the pharmacy to PharmTrack and map these counters to it.
+      </p>
+      <ErrorBox error={current.error ?? err} />
+      <label className="row small" style={{ alignItems: 'center' }}>
+        <input type="checkbox" checked={enabled} disabled={!admin} onChange={(e) => setEnabled(e.target.checked)} />
+        Show the Marezi queue panel on the dispensing screen
+      </label>
+      <div className="grid2">
+        <Field label="Facility code at CliniTrack"><input value={code} onChange={(e) => setCode(e.target.value)} required maxLength={40} pattern="[A-Za-z0-9_-]+" disabled={!admin} /></Field>
+        <Field label="Refresh every (seconds)"><input type="number" min={5} max={30} value={poll} onChange={(e) => setPoll(Number(e.target.value))} disabled={!admin} /></Field>
+      </div>
+      <div className="grid2">
+        <div className="stack" style={{ gap: 6 }}>
+          <span className="small muted">Pharmacy counters (Marezi counter number and the name staff see)</span>
+          {rows(counters, setCounters, ['Marezi counter number', 'Counter name'], ['e.g. 21', 'e.g. Pharmacy window 1'], true)}
+        </div>
+        <div className="stack" style={{ gap: 6 }}>
+          <span className="small muted">Send on to (CliniTrack service point code and name)</span>
+          {rows(points, setPoints, ['Service point code', 'Service point name'], ['e.g. CASH', 'e.g. Cashier'], false)}
+        </div>
+      </div>
+      {current.data && <p className="small muted" style={{ margin: 0 }}>Updated {dateTime(current.data.updatedAt)} by {current.data.updatedBy}.</p>}
+      {admin ? (
+        <div className="row" style={{ alignItems: 'center' }}>
+          <button className="primary" disabled={busy || !code.trim()}>Save queue settings</button>
+          {msg && <span className="small muted">{msg}</span>}
+        </div>
+      ) : (
+        <p className="small muted" style={{ margin: 0 }}>Only an administrator can change these.</p>
+      )}
+    </form>
   );
 }

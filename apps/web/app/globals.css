@@ -399,3 +399,29 @@ td .mono, td.mono, td.right { white-space: nowrap; }
   .dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
   th, td { padding: 10px 12px; }
 }
+
+/* Marezi eQMS queue panel (dispensing screen) */
+.eq-panel { margin-bottom: 20px; display: grid; gap: 12px; }
+.eq-head { align-items: center; }
+.eq-head h2 { margin: 0; display: inline-flex; align-items: center; gap: 8px; font-size: 18px; }
+.eq-head h2 svg { color: var(--link); }
+.eq-head button, .eq-actions button { display: inline-flex; align-items: center; gap: 6px; }
+.eq-counter { align-items: center; gap: 8px; margin: 0; }
+.eq-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; }
+.eq-serving { border: 0.5px solid var(--line); border-radius: 10px; padding: 16px 18px; background: var(--soft); display: grid; gap: 6px; align-content: start; }
+.eq-token { font-size: 34px; font-weight: 700; color: var(--link); line-height: 1.15; }
+.eq-actions { justify-content: flex-start; align-items: center; margin-top: 8px; }
+.eq-actions button, .eq-actions select { padding: 7px 12px; }
+.eq-release { justify-self: start; margin-top: 4px; font-weight: 400; }
+.eq-grid h3 { margin: 0 0 6px; font-size: 14px; }
+.eq-list { list-style: none; margin: 0 0 14px; padding: 0; }
+.eq-list li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.eq-list li:last-child { border-bottom: 0; }
+.eq-list button { padding: 4px 12px; font-size: 13px; }
+.eq-num { font-weight: 700; font-size: 13px; }
+.eq-orders { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.eq-orders li { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.token-chip { display: inline-block; margin-left: 8px; padding: 0 7px; border-radius: 6px; background: var(--primary-soft); color: var(--link); font: 600 11px/18px ui-monospace, SFMono-Regular, Menlo, monospace; }
+@media (max-width: 900px) {
+  .eq-grid { grid-template-columns: minmax(0, 1fr); }
+}
