@@ -329,9 +329,13 @@ model RuleSet {
   approvedAt        DateTime?
   retiredBy         String?
   retiredAt         DateTime?
+  /// Precedence when sources disagree on the same rule (DSS §4.6): FACILITY_MTC over NATIONAL over LICENSED over STARTER.
+  tier              KnowledgeTier      @default(LICENSED)
   interactions      DrugInteraction[]
   contraindications Contraindication[]
   doseLimits        DoseLimitRule[]
+  allergyClasses    AllergyClassRule[]
+  duplicateGroups   DuplicateGroupRule[]
 
   @@index([kind, source, status])
 }
@@ -340,6 +344,83 @@ enum RuleKind {
   INTERACTION
   CONTRAINDICATION
   DOSE_LIMIT
+  ALLERGY_CROSS_REACTIVITY
+  DUPLICATE_GROUP
+}
+
+/// Kind of knowledge source, for precedence in a knowledge release.
+enum KnowledgeTier {
+  STARTER
+  LICENSED
+  NATIONAL
+  FACILITY_MTC
+}
+
+/// Allergy classes and their cross-reactivity (DSS §4.1). MEMBER rows list the ATC prefixes in a class; CROSS_REACTIVE rows a class that may cross-react.
+model AllergyClassRule {
+  id          String                @id @default(uuid())
+  classCode   String
+  className   String
+  relation    AllergyClassRelation
+  atcPrefix   String
+  /// CROSS_REACTIVE rows: name of the cross-reacting group, e.g. "cephalosporins".
+  crossName   String?
+  note        String?
+  /// MEMBER rows: words naming the class or a member in free text (CliniTrack matches free-text allergies with them).
+  terms       String[]
+  status      RuleStatus            @default(ACTIVE)
+  ruleSetId   String?
+  ruleSet     RuleSet?              @relation(fields: [ruleSetId], references: [id])
+  externalRef String?
+
+  @@index([classCode])
+  @@index([ruleSetId])
+}
+
+enum AllergyClassRelation {
+  MEMBER
+  CROSS_REACTIVE
+}
+
+/// Therapeutic groups where two different drugs are still duplicate therapy (beyond ATC level 4), and prefixes that never are (exempt).
+model DuplicateGroupRule {
+  id          String     @id @default(uuid())
+  groupName   String
+  atcPrefix   String
+  exempt      Boolean    @default(false)
+  status      RuleStatus @default(ACTIVE)
+  ruleSetId   String?
+  ruleSet     RuleSet?   @relation(fields: [ruleSetId], references: [id])
+  externalRef String?
+
+  @@index([ruleSetId])
+}
+
+/// An immutable, canonical export of every active medication rule (DSS §6.2). CliniTrack loads releases; the sha256 proves it loaded the same one.
+model KnowledgeRelease {
+  id          String                 @id @default(uuid())
+  /// YYYY.MM.n
+  version     String                 @unique
+  createdAt   DateTime               @default(now())
+  createdBy   String
+  /// Why it was built: activation of a rule set, or by hand.
+  reason      String
+  ruleSetIds  String[]
+  /// Row counts by kind, e.g. {"INTERACTION": 16}.
+  rowCounts   Json
+  sha256      String
+  /// The canonical JSON export, exactly as hashed.
+  content     String
+  status      KnowledgeReleaseStatus @default(PUBLISHED)
+  withdrawnBy String?
+  withdrawnAt DateTime?
+
+  @@index([status, createdAt])
+}
+
+enum KnowledgeReleaseStatus {
+  PUBLISHED
+  WITHDRAWN
 }
 
 enum RuleStatus {
@@ -555,6 +636,9 @@ model SafetyAlert {
   overrideReason       String?
   /// Consultant who authorised overriding a hard stop.
   overrideAuthorisedBy String?
+  /// Rule row that raised it, and that row's source and version (DSS §4.6).
+  ruleRef              String?
+  ruleSource           String?
   raisedAt             DateTime         @default(now())
 
   @@index([prescriptionItemId])

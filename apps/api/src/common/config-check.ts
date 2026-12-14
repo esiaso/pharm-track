@@ -2,6 +2,7 @@ import { ssoConfigFromEnv } from './sso';
 import { labelSizeFromEnv, printersFromEnv } from '../domain/labels';
 import { retentionFromEnv } from '../domain/retention';
 import { clinitrackSettingErrors } from '../integrations/clinitrack/settings';
+import { dssSettingErrors } from '../dss/settings';
 
 export type ConfigReport = { errors: string[]; warnings: string[] };
 
@@ -38,6 +39,9 @@ export function checkConfig(env: Record<string, string | undefined> = process.en
   }
 
   errors.push(...clinitrackSettingErrors(env as NodeJS.ProcessEnv));
+  errors.push(...dssSettingErrors(env));
+  if (prod && env.DSS_KNOWLEDGE_PUBLISH?.trim().toLowerCase() === 'on' && (!env.CLINITRACK_TOKEN || !env.CLINITRACK_MESSAGES_TOKEN))
+    errors.push('DSS_KNOWLEDGE_PUBLISH=on needs CLINITRACK_TOKEN and CLINITRACK_MESSAGES_TOKEN in production, so knowledge releases travel with credentials.');
   if (env.SUPPLYTRACK_PROTOCOL && !['pharmtrack-v1', 'hmis-api'].includes(env.SUPPLYTRACK_PROTOCOL)) {
     errors.push(`SUPPLYTRACK_PROTOCOL must be pharmtrack-v1 or hmis-api, not "${env.SUPPLYTRACK_PROTOCOL}".`);
   }

@@ -94,6 +94,8 @@ export class PrescriptionsService {
                 type: a.type,
                 severity: a.severity,
                 message: a.message,
+                ruleRef: a.evidence?.ruleRef ?? null,
+                ruleSource: a.evidence ? [a.evidence.source, a.evidence.version].filter(Boolean).join(' ') : null,
                 overriddenBy: overrideByKey.has(a.key) ? dto.prescriberId : null,
                 overrideReason: overrideByKey.get(a.key) ?? null,
                 overrideAuthorisedBy: authorisedByKey.get(a.key) ?? null,

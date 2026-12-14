@@ -16,7 +16,9 @@
     "test:e2e": "jest --runInBand test",
     "openapi": "nest build && node dist/scripts/export-openapi.js",
     "stubs": "ts-node src/scripts/dev-stubs.ts",
-    "content:import": "ts-node src/scripts/import-content.ts"
+    "content:import": "ts-node src/scripts/import-content.ts",
+    "seed:dss": "ts-node src/seed/dss-starter.ts",
+    "dss:same-answer": "ts-node src/scripts/dss-same-answer.ts"
   },
   "dependencies": {
     "@nestjs/common": "11.2.11",

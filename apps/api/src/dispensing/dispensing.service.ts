@@ -1,3 +1,4 @@
+import { subjectKey } from '../domain/dss-alert-key';
 import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { DispenseStatus, Drug, Prisma, PrescriptionItem } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
@@ -87,7 +88,7 @@ export class DispensingService {
     const alerts: SafetyAlert[] = await this.safety.evaluate(rx.patientId, context, lines, rx.facilityId, rx.id);
     if (order.kind === 'REFILL' && order.refillSchedule && isEarlyRefill(order.refillSchedule)) {
       alerts.push({
-        key: `EARLY_REFILL:${order.refillSchedule.id}:${order.fillSequence}`,
+        key: subjectKey('EARLY_REFILL', `${order.refillSchedule.id}/${order.fillSequence}`, lines.find((l) => l.ref === order.refillSchedule!.prescriptionItemId)?.drug.hptCode ?? 'UNKNOWN'),
         itemRef: order.refillSchedule.prescriptionItemId,
         type: 'EARLY_REFILL',
         severity: 'WARNING',
@@ -109,6 +110,8 @@ export class DispensingService {
             type: a.type,
             severity: a.severity,
             message: a.message,
+            ruleRef: a.evidence?.ruleRef ?? null,
+            ruleSource: a.evidence ? [a.evidence.source, a.evidence.version].filter(Boolean).join(' ') : null,
             overriddenBy: reasons.has(a.key) ? actor.id : null,
             overrideReason: reasons.get(a.key) ?? null,
             overrideAuthorisedBy: authorisedBy.get(a.key) ?? null,

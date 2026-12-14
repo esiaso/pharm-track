@@ -1,4 +1,6 @@
 import {
+  parseAllergyClassesCsv,
+  parseDuplicateGroupsCsv,
   parseAtcCsv,
   parseContraindicationsCsv,
   parseDoseLimitsCsv,
@@ -160,7 +162,7 @@ describe('templates', () => {
   it.each(CONTENT_KINDS)('the %s template parses without errors', (kind) => {
     const t = TEMPLATES[kind];
     const csv = toCsv(t.headers, [t.example]);
-    const parser = { atc: parseAtcCsv, hpt: parseHptCsv, interactions: parseInteractionsCsv, contraindications: parseContraindicationsCsv, 'dose-limits': parseDoseLimitsCsv, 'facility-formulary': parseFacilityFormularyCsv, drugs: parseDrugsCsv }[kind];
+    const parser = { atc: parseAtcCsv, hpt: parseHptCsv, interactions: parseInteractionsCsv, contraindications: parseContraindicationsCsv, 'dose-limits': parseDoseLimitsCsv, 'allergy-classes': parseAllergyClassesCsv, 'duplicate-groups': parseDuplicateGroupsCsv, 'facility-formulary': parseFacilityFormularyCsv, drugs: parseDrugsCsv }[kind];
     const r = parser(csv);
     expect(r.errors).toEqual([]);
     expect(r.rows).toHaveLength(1);
@@ -189,5 +191,42 @@ describe('diffRules', () => {
     const dec = { toString: () => '4000' };
     const r = { atcPrefix: 'N02BE01', doseUnit: 'mg', perKg: false, maxDailyDose: dec, severity: 'WARNING' };
     expect(diffRules('DOSE_LIMIT', [r], [{ ...r, maxDailyDose: 4000 }]).unchanged).toBe(1);
+  });
+});
+
+describe('parseAllergyClassesCsv', () => {
+  const head = 'class_code,class_name,relation,atc,cross_name,note,terms,ref\n';
+  it('reads member and cross-reactive rows', () => {
+    const { rows, errors } = parseAllergyClassesCsv(
+      head + 'penicillins,Penicillins,member,j01c,,,Penicillin|AMOXIL,R1\nPENICILLINS,Penicillins,cross reactive,J01DD,cephalosporins,About 2%.,,R2\n',
+    );
+    expect(errors).toEqual([]);
+    expect(rows[0]).toMatchObject({ classCode: 'PENICILLINS', relation: 'MEMBER', atcPrefix: 'J01C', terms: ['penicillin', 'amoxil'], externalRef: 'R1' });
+    expect(rows[1]).toMatchObject({ relation: 'CROSS_REACTIVE', atcPrefix: 'J01DD', crossName: 'cephalosporins', note: 'About 2%.', terms: [] });
+  });
+  it('reports bad rows', () => {
+    const { errors } = parseAllergyClassesCsv(
+      head + '1X,Bad,MEMBER,J01C,,,,\nAA,A,CROSS_REACTIVE,J01C,,,x,\nBB,B,MEMBER,J01C,,,,\nBB,B,MEMBER,J01C,,,,\nBB,Other,MEMBER,J01D,,,,\nCC,C,SOMETIMES,QQ,,,,\n',
+    );
+    expect(errors.map((e) => `${e.line}: ${e.message}`)).toEqual([
+      '2: Class code "1X" must be letters, digits and underscores, starting with a letter',
+      '3: Cross name is required on a CROSS_REACTIVE row',
+      '3: Terms belong on MEMBER rows',
+      '5: J01C appears more than once as MEMBER of BB',
+      '6: Class BB has two names: "B" and "Other"',
+      '7: Relation "SOMETIMES" must be one of MEMBER, CROSS_REACTIVE',
+      '7: ATC "QQ" is not a valid ATC code or class',
+    ]);
+  });
+});
+
+describe('parseDuplicateGroupsCsv', () => {
+  it('reads groups and exempt prefixes', () => {
+    const { rows, errors } = parseDuplicateGroupsCsv('group_name,atc,exempt,ref\nStatins,C10AA,no,\n,B05,yes,\nStatins,C10AA,,\n,C09,,\n');
+    expect(rows).toEqual([
+      { groupName: 'Statins', atcPrefix: 'C10AA', exempt: false, externalRef: undefined, line: 2 },
+      { groupName: 'exempt', atcPrefix: 'B05', exempt: true, externalRef: undefined, line: 3 },
+    ]);
+    expect(errors.map((e) => `${e.line}: ${e.message}`)).toEqual(['4: C10AA appears more than once in Statins', '5: Group name is required']);
   });
 });

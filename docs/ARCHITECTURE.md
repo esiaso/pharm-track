@@ -38,6 +38,7 @@ place gets its own drug with its `PH` code, in the generic's substitution group.
 | `domain/` | Pure, framework-free rules: ATC/HPT codes, safety engine, FEFO and dispense states, refill maths, SMS templates. Fully unit tested. |
 | `formulary/` | Drug master, versioning, facility formularies, substitution groups, price lists, ATC/HPT bulk import. |
 | `safety/` | Loads patient records and rules from the database and runs the safety engine. `POST /safety/check` for the prescription pad. |
+| `dss/` | Decision support: knowledge releases of the active medication rules for CliniTrack (`/dss/knowledge/releases`). See [dss/README.md](dss/README.md). |
 | `records/` | Allergies (shared with CliniTrack) and ADRs with PPB export. |
 | `prescriptions/` | Receives signed prescriptions from CliniTrack, idempotently. Medication history. |
 | `dispensing/` | Queue, verification, FEFO dispensing via SupplyTrack, billing to CliniTrack, returns, controlled-drug register. |
@@ -129,11 +130,19 @@ stored on the `SafetyAlert` (`overrideAuthorisedBy`) and audited as
 `safety.hard-stop-override`.
 
 Checks: formulary status (facility status overrides suite status, except
-DISCONTINUED), allergies by drug or ATC class (confirmed severe → hard stop),
-drug-drug interactions by ATC prefix (with current medications from recent
-dispenses), drug-disease contraindications by ICD-10/11 prefix, duplicate
-therapy (same ATC level 4), dose limits (age, weight, CrCl, hepatic), pregnancy
-and lactation, early refill. Every alert and override is stored in `SafetyAlert`.
+DISCONTINUED), allergies by drug, ATC class or allergy class (confirmed severe →
+hard stop; a cross-reactive class → warning), drug-drug interactions by ATC
+prefix (with current medications from recent dispenses; the most severe row
+for a pair), drug-disease contraindications by ICD-10/11 prefix, duplicate
+therapy (same substance, same ATC level 4, or a therapeutic group; exempt
+prefixes never), dose limits (age, weight, CrCl, hepatic), pregnancy and
+lactation, early refill. Every alert and override is stored in `SafetyAlert`,
+with the rule row that raised it and its source (`ruleRef`, `ruleSource`).
+
+Alert keys follow the format shared with CliniTrack, and where two knowledge
+sources hold the same rule the higher one wins (facility MTC, national,
+licensed, starter). MAJOR interactions warn unless
+`DSS_MAJOR_INTERACTION_BLOCKS=on`. See [dss/README.md](dss/README.md).
 
 Only rules in an **active** rule set (or entered before rule sets existed) are
 checked. Rule sets are loaded as drafts and activated by a second pharmacist;

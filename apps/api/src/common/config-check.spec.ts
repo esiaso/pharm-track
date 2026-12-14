@@ -64,6 +64,15 @@ describe('startup settings check', () => {
     ]);
   });
 
+  it('checks the decision support settings', () => {
+    expect(checkConfig({ DATABASE_URL: 'x', DSS_KNOWLEDGE_PUBLISH: 'yes', DSS_MAJOR_INTERACTION_BLOCKS: 'maybe' }).errors).toEqual([
+      'DSS_KNOWLEDGE_PUBLISH must be on or off.',
+      'DSS_MAJOR_INTERACTION_BLOCKS must be on or off.',
+    ]);
+    expect(checkConfig({ DATABASE_URL: 'x', DSS_KNOWLEDGE_PUBLISH: 'on' }).errors).toEqual([]);
+    expect(checkConfig({ ...PROD_OK, DSS_KNOWLEDGE_PUBLISH: 'on', CLINITRACK_MESSAGES_TOKEN: '' }).errors).toEqual([expect.stringMatching(/DSS_KNOWLEDGE_PUBLISH=on needs CLINITRACK_TOKEN/)]);
+  });
+
   it('lets local development run on defaults', () => {
     expect(checkConfig({ DATABASE_URL: 'postgresql://localhost/pt' }).errors).toEqual([]);
   });

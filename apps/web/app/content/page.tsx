@@ -6,17 +6,24 @@ import { Badge, Empty, ErrorBox, Field } from '../../components/ui';
 import { api, ApiError, download, useApi } from '../../lib/api';
 import { dateTime } from '../../lib/format';
 import { hasRole, useSession } from '../../lib/session';
-import { AffectedDrug, AffectedDrugs, Comparison, ComparisonLine, Errors, ImportResult, ImportSummary, KIND_LABEL } from './ImportResult';
+import { AffectedDrug, AffectedDrugs, Comparison, ComparisonLine, Errors, ImportResult, ImportSummary, KIND_LABEL, TIER_LABEL } from './ImportResult';
+import { ReleasesTab } from './Releases';
 
-type Tab = 'rules' | 'code-sets' | 'formulary';
-const TABS: [Tab, string][] = [['rules', 'Safety rules'], ['code-sets', 'Code sets'], ['formulary', 'Formulary files']];
+type Tab = 'rules' | 'releases' | 'code-sets' | 'formulary';
+const TABS: [Tab, string][] = [['rules', 'Safety rules'], ['releases', 'Knowledge releases'], ['code-sets', 'Code sets'], ['formulary', 'Formulary files']];
 
-type RuleSet = { id: string; kind: string; name: string; source: string; version: string; status: string; rowsTotal: number; importedBy: string; importedAt: string; approvedBy: string | null; approvedAt: string | null };
+type RuleSet = { id: string; kind: string; name: string; source: string; tier: string; version: string; status: string; rowsTotal: number; importedBy: string; importedAt: string; approvedBy: string | null; approvedAt: string | null };
 type RuleSetList = { ruleSets: RuleSet[]; unmanaged: Record<string, number> };
 type CodeSetImport = { id: string; codeSystem: string; release: string; mode: string; rowsTotal: number; rowsCreated: number; rowsUpdated: number; rowsRetired: number; rowsFailed: number; importedBy: string; importedAt: string };
 type RuleCheck = { dryRun: boolean; rowsTotal: number; valid: number; failed: number; errors: { line: number; message: string }[]; comparedTo: Comparison; ruleSet?: RuleSet };
 
-const KIND_TEMPLATE: Record<string, string> = { INTERACTION: 'interactions', CONTRAINDICATION: 'contraindications', DOSE_LIMIT: 'dose-limits' };
+const KIND_TEMPLATE: Record<string, string> = {
+  INTERACTION: 'interactions',
+  CONTRAINDICATION: 'contraindications',
+  DOSE_LIMIT: 'dose-limits',
+  ALLERGY_CROSS_REACTIVITY: 'allergy-classes',
+  DUPLICATE_GROUP: 'duplicate-groups',
+};
 
 /**
  * A file upload that is always checked (dry run) before it is applied.
@@ -93,6 +100,7 @@ export default function ContentPage() {
         ))}
       </div>
       {tab === 'rules' && <RulesTab />}
+      {tab === 'releases' && <ReleasesTab />}
       {tab === 'code-sets' && <CodeSetsTab />}
       {tab === 'formulary' && <FormularyTab />}
     </section>
@@ -107,8 +115,9 @@ function RulesTab() {
   const [name, setName] = useState('');
   const [source, setSource] = useState('');
   const [version, setVersion] = useState('');
+  const [tier, setTier] = useState('LICENSED');
   const [notes, setNotes] = useState('');
-  const imp = useCheckedImport<RuleCheck>('/content/rule-sets/import', { kind, name, source, version, notes: notes || undefined });
+  const imp = useCheckedImport<RuleCheck>('/content/rule-sets/import', { kind, name, source, version, tier, notes: notes || undefined });
   const ready = !!imp.file && name.trim().length >= 2 && source.trim().length >= 2 && version.trim().length >= 1;
   const saved = imp.result && !imp.result.dryRun ? imp.result.ruleSet : null;
   const failed = imp.errorBody?.errors as RuleCheck['errors'] | undefined;
@@ -135,7 +144,13 @@ function RulesTab() {
           <Field label="Name"><input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. MTC interaction list" /></Field>
           <Field label="Source"><input value={source} onChange={(e) => setSource(e.target.value)} placeholder="e.g. Facility MTC" /></Field>
           <Field label="Version"><input value={version} onChange={(e) => setVersion(e.target.value)} placeholder="e.g. 2026.1" size={10} /></Field>
+          <Field label="Kind of source">
+            <select value={tier} onChange={(e) => setTier(e.target.value)}>
+              {['FACILITY_MTC', 'NATIONAL', 'LICENSED'].map((t) => <option key={t} value={t}>{TIER_LABEL[t]}</option>)}
+            </select>
+          </Field>
         </div>
+        <p className="small muted">When two sources hold the same rule, the facility MTC rule is used, then the national one, then the licensed knowledge base.</p>
         <Field label="Notes for the reviewer (optional)"><textarea value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>
         <div className="row">
           <Field label="CSV file"><FileInput id="rules-file" onFile={imp.setFile} /></Field>
@@ -180,13 +195,14 @@ function RulesTab() {
       )}
       <div className="table-wrap">
         <table>
-          <thead><tr><th>Name</th><th>Kind</th><th>Source</th><th>Version</th><th className="right">Rules</th><th>Status</th><th>Loaded</th><th>Approved</th></tr></thead>
+          <thead><tr><th>Name</th><th>Kind</th><th>Source</th><th>Kind of source</th><th>Version</th><th className="right">Rules</th><th>Status</th><th>Loaded</th><th>Approved</th></tr></thead>
           <tbody>
             {(list.data?.ruleSets ?? []).map((s) => (
               <tr key={s.id}>
                 <td><Link href={`/content/rule-sets/${s.id}`}>{s.name}</Link></td>
                 <td>{KIND_LABEL[s.kind]}</td>
                 <td>{s.source}</td>
+                <td className="small">{TIER_LABEL[s.tier] ?? s.tier}</td>
                 <td className="mono">{s.version}</td>
                 <td className="right">{s.rowsTotal}</td>
                 <td><Badge value={s.status} /></td>

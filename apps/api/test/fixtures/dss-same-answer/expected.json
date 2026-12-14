@@ -1,0 +1,432 @@
+{
+ "about": "Agreed answers for cases.json on the starter release. Written by src/scripts/dss-same-answer.ts; review every change.",
+ "release": {
+  "version": "2026.12.1",
+  "sha256": "601be3e9477034a542ab149dac260360fa5e90a9509fdcace14d220bd85ec629",
+  "majorInteractionBlocks": true
+ },
+ "sharedTypes": [
+  "ALLERGY",
+  "INTERACTION",
+  "DUPLICATE_THERAPY"
+ ],
+ "answers": {
+  "clean-01": [],
+  "clean-02": [],
+  "clean-03": [],
+  "clean-04": [],
+  "clean-05": [],
+  "ddi-01": [
+   {
+    "key": "INTERACTION:GE10403+GE10586",
+    "type": "INTERACTION",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "ddi-02": [
+   {
+    "key": "INTERACTION:GE10586+TST-ASA",
+    "type": "INTERACTION",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "ddi-03": [
+   {
+    "key": "INTERACTION:GE10586+TST-METR",
+    "type": "INTERACTION",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "ddi-04": [
+   {
+    "key": "INTERACTION:GE10586+TST-SXT",
+    "type": "INTERACTION",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "ddi-05": [
+   {
+    "key": "INTERACTION:GE10586+TST-FLUC",
+    "type": "INTERACTION",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "ddi-06": [
+   {
+    "key": "INTERACTION:GE10586+TST-CIP",
+    "type": "INTERACTION",
+    "severity": "WARNING"
+   }
+  ],
+  "ddi-07": [
+   {
+    "key": "INTERACTION:GE10586+TST-CLAR",
+    "type": "INTERACTION",
+    "severity": "WARNING"
+   }
+  ],
+  "ddi-08": [
+   {
+    "key": "INTERACTION:TST-CLAR+TST-SIMV",
+    "type": "INTERACTION",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "ddi-09": [
+   {
+    "key": "INTERACTION:TST-ERY+TST-SIMV",
+    "type": "INTERACTION",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "ddi-10": [
+   {
+    "key": "INTERACTION:TST-ENAL+TST-SPIR",
+    "type": "INTERACTION",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "ddi-11": [
+   {
+    "key": "INTERACTION:TST-DICL+TST-ENAL",
+    "type": "INTERACTION",
+    "severity": "WARNING"
+   }
+  ],
+  "ddi-12": [
+   {
+    "key": "INTERACTION:GE12856+TST-DIAZ",
+    "type": "INTERACTION",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "ddi-13": [
+   {
+    "key": "INTERACTION:GE10403+TST-ASA",
+    "type": "INTERACTION",
+    "severity": "WARNING"
+   }
+  ],
+  "ddi-14": [
+   {
+    "key": "INTERACTION:TST-MTX+TST-SXT",
+    "type": "INTERACTION",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "ddi-15": [
+   {
+    "key": "INTERACTION:TST-AL+TST-AZI",
+    "type": "INTERACTION",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "ddi-16": [
+   {
+    "key": "INTERACTION:TST-AL+TST-LEVO",
+    "type": "INTERACTION",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "ddi-17": [
+   {
+    "key": "INTERACTION:GE10403+GE10586",
+    "type": "INTERACTION",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "ddi-cur-01": [
+   {
+    "key": "INTERACTION:GE10403+GE10586",
+    "type": "INTERACTION",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "ddi-cur-02": [
+   {
+    "key": "INTERACTION:TST-CLAR+TST-SIMV",
+    "type": "INTERACTION",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "ddi-cur-03": [
+   {
+    "key": "INTERACTION:TST-DIAZ+TST-TRAM",
+    "type": "INTERACTION",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "ddi-cur-04": [
+   {
+    "key": "INTERACTION:TST-ENAL+TST-SPIR",
+    "type": "INTERACTION",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "ddi-cur-05": [
+   {
+    "key": "INTERACTION:TST-AL+TST-AZI",
+    "type": "INTERACTION",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "ddi-none-01": [],
+  "alg-01": [
+   {
+    "key": "ALLERGY:al-1:GE10160",
+    "type": "ALLERGY",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "alg-02": [
+   {
+    "key": "ALLERGY:al-2:GE10160",
+    "type": "ALLERGY",
+    "severity": "WARNING"
+   }
+  ],
+  "alg-03": [
+   {
+    "key": "ALLERGY:al-3:GE10160",
+    "type": "ALLERGY",
+    "severity": "WARNING"
+   }
+  ],
+  "alg-04": [],
+  "alg-05": [
+   {
+    "key": "ALLERGY:al-5:TST-FLU",
+    "type": "ALLERGY",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "alg-06": [
+   {
+    "key": "ALLERGY:al-6:TST-FLU",
+    "type": "ALLERGY",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "alg-07": [
+   {
+    "key": "ALLERGY:al-7:TST-CRO",
+    "type": "ALLERGY",
+    "severity": "WARNING"
+   }
+  ],
+  "alg-08": [
+   {
+    "key": "ALLERGY:al-8:TST-MEM",
+    "type": "ALLERGY",
+    "severity": "WARNING"
+   }
+  ],
+  "alg-09": [
+   {
+    "key": "ALLERGY:al-9:GE10160",
+    "type": "ALLERGY",
+    "severity": "WARNING"
+   }
+  ],
+  "alg-10": [
+   {
+    "key": "ALLERGY:al-10:TST-SXT",
+    "type": "ALLERGY",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "alg-11": [
+   {
+    "key": "ALLERGY:al-11:TST-ASA",
+    "type": "ALLERGY",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "alg-12": [
+   {
+    "key": "ALLERGY:al-12:TST-COD",
+    "type": "ALLERGY",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "alg-13": [
+   {
+    "key": "ALLERGY:al-13:TST-PHT",
+    "type": "ALLERGY",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "alg-14": [],
+  "alg-15": [
+   {
+    "key": "ALLERGY:al-15:TST-DOXY",
+    "type": "ALLERGY",
+    "severity": "WARNING"
+   }
+  ],
+  "alg-16": [
+   {
+    "key": "ALLERGY:al-16:TST-ART",
+    "type": "ALLERGY",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "alg-17": [],
+  "dup-01": [
+   {
+    "key": "DUPLICATE_THERAPY:GE10403+TST-NAP",
+    "type": "DUPLICATE_THERAPY",
+    "severity": "WARNING"
+   }
+  ],
+  "dup-02": [
+   {
+    "key": "DUPLICATE_THERAPY:GE10403+TST-DICL",
+    "type": "DUPLICATE_THERAPY",
+    "severity": "WARNING"
+   }
+  ],
+  "dup-03": [
+   {
+    "key": "DUPLICATE_THERAPY:TST-ENAL+TST-LOS",
+    "type": "DUPLICATE_THERAPY",
+    "severity": "WARNING"
+   }
+  ],
+  "dup-04": [
+   {
+    "key": "DUPLICATE_THERAPY:TST-DIAZ+TST-MIDZ",
+    "type": "DUPLICATE_THERAPY",
+    "severity": "WARNING"
+   }
+  ],
+  "dup-05": [
+   {
+    "key": "DUPLICATE_THERAPY:TST-HC+TST-PRED",
+    "type": "DUPLICATE_THERAPY",
+    "severity": "WARNING"
+   }
+  ],
+  "dup-06": [
+   {
+    "key": "DUPLICATE_THERAPY:GE10586+TST-RIVA",
+    "type": "DUPLICATE_THERAPY",
+    "severity": "WARNING"
+   }
+  ],
+  "dup-07": [
+   {
+    "key": "DUPLICATE_THERAPY:GE12856+TST-TRAM",
+    "type": "DUPLICATE_THERAPY",
+    "severity": "WARNING"
+   }
+  ],
+  "dup-08": [],
+  "dup-09": [],
+  "dup-10": [
+   {
+    "key": "DUPLICATE_THERAPY:GE10012+GE10012",
+    "type": "DUPLICATE_THERAPY",
+    "severity": "WARNING"
+   }
+  ],
+  "dup-11": [
+   {
+    "key": "DUPLICATE_THERAPY:TST-ATOR+TST-SIMV",
+    "type": "DUPLICATE_THERAPY",
+    "severity": "WARNING"
+   }
+  ],
+  "dup-12": [
+   {
+    "key": "DUPLICATE_THERAPY:TST-CIP+TST-LEVO",
+    "type": "DUPLICATE_THERAPY",
+    "severity": "WARNING"
+   }
+  ],
+  "mix-01": [
+   {
+    "key": "CONTRAINDICATION:K25.9:GE10403",
+    "type": "CONTRAINDICATION",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "mix-02": [
+   {
+    "key": "DOSE_LIMIT:starter.dose-limit.pharmtrack-sample.N02BE01/daily:GE10177",
+    "type": "DOSE_LIMIT",
+    "severity": "WARNING"
+   },
+   {
+    "key": "DOSE_LIMIT:starter.dose-limit.pharmtrack-sample.N02BE01/single:GE10177",
+    "type": "DOSE_LIMIT",
+    "severity": "WARNING"
+   }
+  ],
+  "mix-03": [
+   {
+    "key": "PREGNANCY:GE10586",
+    "type": "PREGNANCY",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "mix-04": [
+   {
+    "key": "ALLERGY:al-m4:GE10403",
+    "type": "ALLERGY",
+    "severity": "WARNING"
+   },
+   {
+    "key": "ALLERGY:al-m4:TST-NAP",
+    "type": "ALLERGY",
+    "severity": "WARNING"
+   },
+   {
+    "key": "DUPLICATE_THERAPY:GE10403+TST-NAP",
+    "type": "DUPLICATE_THERAPY",
+    "severity": "WARNING"
+   },
+   {
+    "key": "INTERACTION:GE10403+GE10586",
+    "type": "INTERACTION",
+    "severity": "HARD_STOP"
+   },
+   {
+    "key": "INTERACTION:GE10586+TST-NAP",
+    "type": "INTERACTION",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "mix-05": [
+   {
+    "key": "DUPLICATE_THERAPY:TST-CLAR+TST-ERY",
+    "type": "DUPLICATE_THERAPY",
+    "severity": "WARNING"
+   },
+   {
+    "key": "INTERACTION:TST-CLAR+TST-SIMV",
+    "type": "INTERACTION",
+    "severity": "HARD_STOP"
+   },
+   {
+    "key": "INTERACTION:TST-ERY+TST-SIMV",
+    "type": "INTERACTION",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "mix-06": [
+   {
+    "key": "ALLERGY:al-m6:TST-CRO",
+    "type": "ALLERGY",
+    "severity": "WARNING"
+   }
+  ],
+  "mix-07": [
+   {
+    "key": "DUPLICATE_THERAPY:GE10160+GE10160",
+    "type": "DUPLICATE_THERAPY",
+    "severity": "WARNING"
+   }
+  ]
+ }
+}

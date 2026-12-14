@@ -7,14 +7,15 @@ import { Badge, Dl, Empty, ErrorBox, Field } from '../../../../components/ui';
 import { api, download, useApi } from '../../../../lib/api';
 import { dateTime } from '../../../../lib/format';
 import { hasRole, useSession } from '../../../../lib/session';
-import { KIND_LABEL } from '../../ImportResult';
+import { KIND_LABEL, TIER_LABEL } from '../../ImportResult';
 
 type Rule = Record<string, any> & { id: string };
 type Detail = {
   id: string;
-  kind: 'INTERACTION' | 'CONTRAINDICATION' | 'DOSE_LIMIT';
+  kind: 'INTERACTION' | 'CONTRAINDICATION' | 'DOSE_LIMIT' | 'ALLERGY_CROSS_REACTIVITY' | 'DUPLICATE_GROUP';
   name: string;
   source: string;
+  tier: string;
   version: string;
   status: string;
   notes: string | null;
@@ -50,6 +51,19 @@ function ruleColumns(kind: Detail['kind']): [string, (r: Rule) => React.ReactNod
       ['Severity', (r) => <Badge value={r.severity} />],
       ['Effect', (r) => r.description],
       ['What to do', (r) => r.management ?? '–'],
+    ];
+  if (kind === 'ALLERGY_CROSS_REACTIVITY')
+    return [
+      ['Class', (r) => <>{r.className} <span className="mono small">{r.classCode}</span></>],
+      ['Relation', (r) => (r.relation === 'MEMBER' ? 'In the class' : `May cross-react: ${r.crossName}`)],
+      ['Drug or class', (r) => <span className="mono">{r.atcPrefix}</span>],
+      ['Note', (r) => r.note ?? '–'],
+      ['Words', (r) => (r.terms?.length ? r.terms.join(', ') : '–')],
+    ];
+  if (kind === 'DUPLICATE_GROUP')
+    return [
+      ['Group', (r) => (r.exempt ? 'Never duplicate therapy' : r.groupName)],
+      ['Drug or class', (r) => <span className="mono">{r.atcPrefix}</span>],
     ];
   if (kind === 'CONTRAINDICATION')
     return [
@@ -121,6 +135,7 @@ export default function RuleSetPage() {
           items={[
             ['Kind', KIND_LABEL[s.kind]],
             ['Source', s.source],
+            ['Kind of source', TIER_LABEL[s.tier] ?? s.tier],
             ['Version', s.version],
             ['Rules', s.ruleCount],
             ['Loaded by', `${s.importedBy}, ${dateTime(s.importedAt)}`],

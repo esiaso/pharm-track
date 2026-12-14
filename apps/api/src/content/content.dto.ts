@@ -9,6 +9,14 @@ export enum RuleKindDto {
   INTERACTION = 'INTERACTION',
   CONTRAINDICATION = 'CONTRAINDICATION',
   DOSE_LIMIT = 'DOSE_LIMIT',
+  ALLERGY_CROSS_REACTIVITY = 'ALLERGY_CROSS_REACTIVITY',
+  DUPLICATE_GROUP = 'DUPLICATE_GROUP',
+}
+export enum KnowledgeTierDto {
+  STARTER = 'STARTER',
+  LICENSED = 'LICENSED',
+  NATIONAL = 'NATIONAL',
+  FACILITY_MTC = 'FACILITY_MTC',
 }
 
 /** 20 MB of CSV text: the full WHO ATC/DDD index is well under 1 MB. */
@@ -36,6 +44,8 @@ export class RuleSetImportDto extends CsvBody {
   /** Where the rules come from, e.g. "Facility MTC" or a knowledge base name. Activating a set retires the previous active set of the same kind and source. */
   @IsString() @MinLength(2) source: string;
   @IsString() @MinLength(1) version: string;
+  /** Kind of source, for precedence when sources disagree: FACILITY_MTC over NATIONAL over LICENSED over STARTER. Default LICENSED. */
+  @IsOptional() @IsEnum(KnowledgeTierDto) tier?: KnowledgeTierDto;
   @IsOptional() @IsString() notes?: string;
 }
 

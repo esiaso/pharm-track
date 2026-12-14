@@ -117,7 +117,21 @@ export function AffectedDrugs({ drugs, title }: { drugs: AffectedDrug[]; title: 
   );
 }
 
-export const KIND_LABEL: Record<string, string> = { INTERACTION: 'Drug interactions', CONTRAINDICATION: 'Drug–disease contraindications', DOSE_LIMIT: 'Dose limits' };
+export const KIND_LABEL: Record<string, string> = {
+  INTERACTION: 'Drug interactions',
+  CONTRAINDICATION: 'Drug–disease contraindications',
+  DOSE_LIMIT: 'Dose limits',
+  ALLERGY_CROSS_REACTIVITY: 'Allergy classes and cross-reactivity',
+  DUPLICATE_GROUP: 'Duplicate-therapy groups',
+};
+
+/** Kinds of knowledge source, for precedence when two sources hold the same rule. */
+export const TIER_LABEL: Record<string, string> = {
+  FACILITY_MTC: 'Facility MTC',
+  NATIONAL: 'National guideline or list',
+  LICENSED: 'Licensed knowledge base',
+  STARTER: 'Starter (not for clinical use)',
+};
 
 export type Comparison = { name: string; version: string; added: number; removed: number; changed: number; unchanged: number } | null;
 

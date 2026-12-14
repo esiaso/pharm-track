@@ -2,9 +2,10 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { Drug } from '@prisma/client';
 import { atcHierarchy } from '../domain/codes';
 import { evaluateOverrides, runSafetyChecks } from '../domain/safety-engine';
-import type { DrugFacts, PatientSafetyContext, ProposedItem, SafetyAlert, SafetyOverride, SafetyRules } from '../domain/types';
+import type { DrugFacts, PatientSafetyContext, ProposedItem, RuleProvenance, SafetyAlert, SafetyOverride, SafetyRules } from '../domain/types';
 import { addDays } from '../domain/dispensing';
 import { num, PrismaService } from '../prisma/prisma.service';
+import { dssSettings } from '../dss/settings';
 import { ClinicalContextDto, SafetyCheckDto } from './safety.dto';
 
 export interface CheckLine {
@@ -59,7 +60,7 @@ export class SafetyService {
     excludePrescriptionId?: string,
   ): Promise<SafetyAlert[]> {
     const [allergies, activeMedications] = await Promise.all([
-      this.prisma.allergy.findMany({ where: { patientId, status: 'ACTIVE' } }),
+      this.prisma.allergy.findMany({ where: { patientId, status: 'ACTIVE' }, include: { drug: { select: { atcCode: true } } } }),
       this.activeMedications(patientId, excludePrescriptionId),
     ]);
     const patient: PatientSafetyContext = {
@@ -71,7 +72,7 @@ export class SafetyService {
       crClMlMin: context.crClMlMin,
       hepaticImpairment: context.hepaticImpairment,
       diagnoses: context.diagnoses ?? [],
-      allergies: allergies.map((a) => ({ ...a })),
+      allergies: allergies.map(({ drug, ...a }) => ({ ...a, atcCode: drug?.atcCode ?? null })),
       activeMedications,
     };
     const facilityStatus = facilityId ? await this.facilityStatuses(facilityId, lines.map((l) => l.drug.id)) : new Map();
@@ -104,10 +105,10 @@ export class SafetyService {
       include: { prescriptionItem: true, drug: true },
     });
     const now = Date.now();
-    const seen = new Map<string, { drugId: string; atcCode: string; genericName: string }>();
+    const seen = new Map<string, { drugId: string; atcCode: string; hptCode: string; genericName: string }>();
     for (const l of lines) {
       const endsAt = addDays(l.dispensedAt, l.prescriptionItem.durationDays).getTime();
-      if (endsAt >= now) seen.set(l.drugId, { drugId: l.drugId, atcCode: l.atcCode, genericName: l.drug.genericName });
+      if (endsAt >= now) seen.set(l.drugId, { drugId: l.drugId, atcCode: l.atcCode, hptCode: l.drug.hptCode, genericName: l.drug.genericName });
     }
     return [...seen.values()];
   }
@@ -117,27 +118,50 @@ export class SafetyService {
     return new Map(entries.map((e) => [e.drugId, e.status]));
   }
 
-  /** Loads only ACTIVE rules whose ATC prefix could match one of the codes involved (draft and retired rule sets are ignored). */
+  /**
+   * Loads only ACTIVE rules whose ATC prefix could match one of the codes
+   * involved (draft and retired rule sets are ignored), each with its source,
+   * version and tier for the alert and for precedence. Allergy classes and
+   * duplicate groups are small and loaded whole.
+   */
   private async loadRules(atcCodes: string[], drugIds: string[]): Promise<SafetyRules> {
     const prefixes = [...new Set(atcCodes.flatMap((c) => atcHierarchy(c)))];
-    const [interactions, contraindications, doseLimits] = await Promise.all([
-      this.prisma.drugInteraction.findMany({ where: { status: 'ACTIVE', OR: [{ atcPrefixA: { in: prefixes } }, { atcPrefixB: { in: prefixes } }] } }),
-      this.prisma.contraindication.findMany({ where: { status: 'ACTIVE', atcPrefix: { in: prefixes } } }),
-      this.prisma.doseLimitRule.findMany({ where: { status: 'ACTIVE', OR: [{ drugId: { in: drugIds } }, { atcPrefix: { in: prefixes } }] } }),
+    const withSet = { ruleSet: { select: { source: true, version: true, tier: true } } } as const;
+    const [interactions, contraindications, doseLimits, allergyClasses, duplicateGroups] = await Promise.all([
+      this.prisma.drugInteraction.findMany({ where: { status: 'ACTIVE', OR: [{ atcPrefixA: { in: prefixes } }, { atcPrefixB: { in: prefixes } }] }, include: withSet }),
+      this.prisma.contraindication.findMany({ where: { status: 'ACTIVE', atcPrefix: { in: prefixes } }, include: withSet }),
+      this.prisma.doseLimitRule.findMany({ where: { status: 'ACTIVE', OR: [{ drugId: { in: drugIds } }, { atcPrefix: { in: prefixes } }] }, include: withSet }),
+      this.prisma.allergyClassRule.findMany({ where: { status: 'ACTIVE' }, include: withSet }),
+      this.prisma.duplicateGroupRule.findMany({ where: { status: 'ACTIVE' }, include: withSet }),
     ]);
     return {
-      interactions,
-      contraindications,
-      doseLimits: doseLimits.map((l) => ({
+      policy: { majorInteractionBlocks: dssSettings().majorInteractionBlocks },
+      interactions: interactions.map(({ ruleSet, ...r }) => ({ ...r, ...provenance(ruleSet, r.source) })),
+      contraindications: contraindications.map(({ ruleSet, ...r }) => ({ ...r, ...provenance(ruleSet) })),
+      doseLimits: doseLimits.map(({ ruleSet, ...l }) => ({
         ...l,
+        ...provenance(ruleSet),
         minWeightKg: num(l.minWeightKg),
         maxWeightKg: num(l.maxWeightKg),
         crClBelow: num(l.crClBelow),
         maxSingleDose: num(l.maxSingleDose),
         maxDailyDose: num(l.maxDailyDose),
       })),
+      allergyClasses: allergyClasses.map(({ ruleSet, ...r }) => ({ ...r, ...provenance(ruleSet) })),
+      duplicateGroups: duplicateGroups.map(({ ruleSet, ...r }) => ({ ...r, ...provenance(ruleSet) })),
     };
   }
+}
+
+/**
+ * Source, version and tier of a rule row. A row's own source (interactions
+ * carry one per row) names the reference behind it; otherwise the rule set's.
+ * Rows entered before rule sets existed count as STARTER, so any governed
+ * source takes precedence over them.
+ */
+export function provenance(ruleSet: { source: string; version: string; tier: RuleProvenance['tier'] } | null, rowSource?: string | null): RuleProvenance {
+  if (!ruleSet) return { source: rowSource ?? null, version: null, tier: 'STARTER' };
+  return { source: rowSource ?? ruleSet.source, version: ruleSet.version, tier: ruleSet.tier };
 }
 
 export function toFacts(d: Drug, facilityStatus?: Drug['formularyStatus']): DrugFacts {

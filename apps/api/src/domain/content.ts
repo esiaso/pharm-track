@@ -10,8 +10,8 @@
 import { atcLevel, isValidHptFormat, normaliseAtc, normaliseHpt } from './codes';
 import { CsvRecord, parseCsv } from './csv';
 
-export type ContentKind = 'atc' | 'hpt' | 'interactions' | 'contraindications' | 'dose-limits' | 'facility-formulary' | 'drugs';
-export const CONTENT_KINDS: ContentKind[] = ['atc', 'hpt', 'interactions', 'contraindications', 'dose-limits', 'facility-formulary', 'drugs'];
+export type ContentKind = 'atc' | 'hpt' | 'interactions' | 'contraindications' | 'dose-limits' | 'allergy-classes' | 'duplicate-groups' | 'facility-formulary' | 'drugs';
+export const CONTENT_KINDS: ContentKind[] = ['atc', 'hpt', 'interactions', 'contraindications', 'dose-limits', 'allergy-classes', 'duplicate-groups', 'facility-formulary', 'drugs'];
 
 export interface RowError {
   line: number;
@@ -354,6 +354,99 @@ export function parseContraindicationsCsv(text: string): Parsed<Contraindication
   );
 }
 
+export interface AllergyClassRow {
+  classCode: string;
+  className: string;
+  relation: 'MEMBER' | 'CROSS_REACTIVE';
+  atcPrefix: string;
+  crossName?: string;
+  note?: string;
+  terms: string[];
+  externalRef?: string;
+}
+
+const CLASS_CODE = /^[A-Z][A-Z0-9_]{1,39}$/;
+
+/**
+ * Allergy classes and cross-reactivity (DSS §4.1). One row per ATC prefix:
+ * MEMBER rows put a prefix in a class; CROSS_REACTIVE rows name a prefix that
+ * may cross-react with the class (a warning, not a stop).
+ */
+export function parseAllergyClassesCsv(text: string): Parsed<AllergyClassRow> {
+  const seen = new Set<string>();
+  const names = new Map<string, string>();
+  return read<AllergyClassRow>(
+    text,
+    {
+      classCode: col(['class_code', 'class'], true),
+      className: col(['class_name', 'name'], true),
+      relation: col(['relation', 'type'], true),
+      atc: col(['atc', 'atc_prefix', 'atc_code'], true),
+      crossName: col(['cross_name', 'cross_reacts_with']),
+      note: col(['note', 'advice']),
+      terms: col(['terms', 'words', 'synonyms']),
+      ref: col(['ref', 'reference', 'external_ref', 'id']),
+    },
+    (get) => {
+      const errs: string[] = [];
+      const classCode = upper(get('classCode'));
+      if (!CLASS_CODE.test(classCode)) errs.push(`Class code "${get('classCode')}" must be letters, digits and underscores, starting with a letter`);
+      const className = get('className').trim();
+      if (!className) errs.push('Class name is required');
+      const relation = enumValue(get('relation'), ['MEMBER', 'CROSS_REACTIVE'] as const, 'Relation', errs);
+      const atc = atcPrefix(get('atc'), 'ATC', errs);
+      const crossName = opt(get('crossName'));
+      if (relation === 'CROSS_REACTIVE' && !crossName) errs.push('Cross name is required on a CROSS_REACTIVE row');
+      const terms = get('terms').split('|').map((t) => t.trim().toLowerCase()).filter(Boolean);
+      if (relation === 'CROSS_REACTIVE' && terms.length) errs.push('Terms belong on MEMBER rows');
+      const key = `${classCode}|${relation}|${atc}`;
+      if (!errs.length && seen.has(key)) errs.push(`${atc} appears more than once as ${relation} of ${classCode}`);
+      if (!errs.length && names.has(classCode) && names.get(classCode) !== className) errs.push(`Class ${classCode} has two names: "${names.get(classCode)}" and "${className}"`);
+      if (errs.length) return errs;
+      seen.add(key);
+      names.set(classCode, className);
+      return { classCode, className, relation: relation!, atcPrefix: atc, crossName, note: opt(get('note')), terms, externalRef: opt(get('ref')) };
+    },
+  );
+}
+
+export interface DuplicateGroupRow {
+  groupName: string;
+  atcPrefix: string;
+  exempt: boolean;
+  externalRef?: string;
+}
+
+/**
+ * Duplicate-therapy groups (DSS §4.1): two different drugs under prefixes of
+ * the same group are duplicate therapy. Exempt rows (fluids, minerals,
+ * antidotes) are never duplicate therapy.
+ */
+export function parseDuplicateGroupsCsv(text: string): Parsed<DuplicateGroupRow> {
+  const seen = new Set<string>();
+  return read<DuplicateGroupRow>(
+    text,
+    {
+      group: col(['group_name', 'group', 'name'], true),
+      atc: col(['atc', 'atc_prefix', 'atc_code'], true),
+      exempt: col(['exempt']),
+      ref: col(['ref', 'reference', 'external_ref', 'id']),
+    },
+    (get) => {
+      const errs: string[] = [];
+      const exempt = bool(get('exempt'), 'Exempt', errs) ?? false;
+      const groupName = get('group').trim() || (exempt ? 'exempt' : '');
+      if (!groupName) errs.push('Group name is required');
+      const atc = atcPrefix(get('atc'), 'ATC', errs);
+      const key = `${groupName}|${atc}|${exempt}`;
+      if (!errs.length && seen.has(key)) errs.push(`${atc} appears more than once in ${groupName}`);
+      if (errs.length) return errs;
+      seen.add(key);
+      return { groupName, atcPrefix: atc, exempt, externalRef: opt(get('ref')) };
+    },
+  );
+}
+
 export interface DoseLimitRow {
   hptCode?: string;
   atcPrefix?: string;
@@ -562,6 +655,14 @@ export const TEMPLATES: Record<ContentKind, { headers: string[]; example: Record
     headers: ['hpt_code', 'atc', 'route', 'min_age_months', 'max_age_months', 'min_weight_kg', 'max_weight_kg', 'crcl_below', 'hepatic_impairment', 'dose_unit', 'per_kg', 'max_single_dose', 'max_daily_dose', 'severity', 'note', 'ref'],
     example: { hpt_code: '', atc: 'N02BE01', route: 'ORAL', min_age_months: '216', max_age_months: '', min_weight_kg: '', max_weight_kg: '', crcl_below: '', hepatic_impairment: '', dose_unit: 'mg', per_kg: 'no', max_single_dose: '1000', max_daily_dose: '4000', severity: 'WARNING', note: 'Example adult limit', ref: 'SRC-3' },
   },
+  'allergy-classes': {
+    headers: ['class_code', 'class_name', 'relation', 'atc', 'cross_name', 'note', 'terms', 'ref'],
+    example: { class_code: 'EXAMPLE_CLASS', class_name: 'Example class', relation: 'MEMBER', atc: 'J01C', cross_name: '', note: '', terms: 'example|word', ref: 'SRC-4' },
+  },
+  'duplicate-groups': {
+    headers: ['group_name', 'atc', 'exempt', 'ref'],
+    example: { group_name: 'Example group', atc: 'C09', exempt: 'no', ref: 'SRC-5' },
+  },
   'facility-formulary': {
     headers: ['hpt_code', 'status', 'approval_required_by', 'restriction_note'],
     example: { hpt_code: 'EXAMPLE-0001', status: 'RESTRICTED', approval_required_by: 'CONSULTANT_MICROBIOLOGIST', restriction_note: 'Example: culture-guided use only' },
@@ -574,7 +675,8 @@ export const TEMPLATES: Record<ContentKind, { headers: string[]; example: Record
 
 // ── Comparing rule sets (shown to the approving pharmacist) ─────────────────
 
-export type RuleKind = 'INTERACTION' | 'CONTRAINDICATION' | 'DOSE_LIMIT';
+export type RuleKind = 'INTERACTION' | 'CONTRAINDICATION' | 'DOSE_LIMIT' | 'ALLERGY_CROSS_REACTIVITY' | 'DUPLICATE_GROUP';
+export const RULE_KINDS: RuleKind[] = ['INTERACTION', 'CONTRAINDICATION', 'DOSE_LIMIT', 'ALLERGY_CROSS_REACTIVITY', 'DUPLICATE_GROUP'];
 
 type AnyRule = Record<string, unknown>;
 
@@ -589,6 +691,10 @@ export function ruleKey(kind: RuleKind, r: AnyRule): string {
       return [s(r.atcPrefix), s(r.diagnosisSystem), s(r.diagnosisPrefix)].join('|');
     case 'DOSE_LIMIT':
       return [s(r.drugId ?? r.hptCode), s(r.atcPrefix), s(r.route), s(r.minAgeMonths), s(r.maxAgeMonths), s(r.minWeightKg), s(r.maxWeightKg), s(r.crClBelow), s(r.hepaticImpairment)].join('|');
+    case 'ALLERGY_CROSS_REACTIVITY':
+      return [s(r.classCode), s(r.relation), s(r.atcPrefix)].join('|');
+    case 'DUPLICATE_GROUP':
+      return [s(r.groupName), s(r.atcPrefix), s(r.exempt)].join('|');
   }
 }
 
@@ -596,6 +702,8 @@ const COMPARED: Record<RuleKind, string[]> = {
   INTERACTION: ['severity', 'description', 'management'],
   CONTRAINDICATION: ['severity', 'rationale'],
   DOSE_LIMIT: ['doseUnit', 'perKg', 'maxSingleDose', 'maxDailyDose', 'severity', 'note'],
+  ALLERGY_CROSS_REACTIVITY: ['className', 'crossName', 'note', 'terms'],
+  DUPLICATE_GROUP: [],
 };
 
 export interface RuleDiff {
@@ -606,7 +714,16 @@ export interface RuleDiff {
 }
 
 /** Numbers from the database arrive as Decimal objects; compare them as numbers. */
-const norm = (v: unknown) => (v === null || v === undefined || v === '' ? '' : typeof v === 'object' ? String(Number(v)) : typeof v === 'number' ? String(v) : String(v).trim());
+const norm = (v: unknown) =>
+  v === null || v === undefined || v === ''
+    ? ''
+    : Array.isArray(v)
+      ? v.map(String).sort().join('|')
+      : typeof v === 'object'
+        ? String(Number(v))
+        : typeof v === 'number'
+          ? String(v)
+          : String(v).trim();
 
 export function diffRules(kind: RuleKind, before: AnyRule[], after: AnyRule[]): RuleDiff {
   const prev = new Map(before.map((r) => [ruleKey(kind, r), r]));

@@ -266,6 +266,8 @@
                 "interactions",
                 "contraindications",
                 "dose-limits",
+                "allergy-classes",
+                "duplicate-groups",
                 "facility-formulary",
                 "drugs"
               ]
@@ -432,7 +434,9 @@
               "enum": [
                 "INTERACTION",
                 "CONTRAINDICATION",
-                "DOSE_LIMIT"
+                "DOSE_LIMIT",
+                "ALLERGY_CROSS_REACTIVITY",
+                "DUPLICATE_GROUP"
               ]
             }
           },
@@ -1047,6 +1051,143 @@
         },
         "tags": [
           "formulary"
+        ]
+      }
+    },
+    "/api/v1/dss/knowledge/releases": {
+      "get": {
+        "operationId": "DssController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Knowledge releases, newest first (without their content)",
+        "tags": [
+          "dss"
+        ]
+      },
+      "post": {
+        "operationId": "DssController_publish",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishReleaseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Publish a release of the active rules (every rule set in it was already approved by a second pharmacist). 409 when nothing changed.",
+        "tags": [
+          "dss"
+        ]
+      }
+    },
+    "/api/v1/dss/knowledge/releases/preview": {
+      "get": {
+        "operationId": "DssController_preview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "What a release built now would hold: row counts, sources, rows left out by precedence, and whether anything changed",
+        "tags": [
+          "dss"
+        ]
+      }
+    },
+    "/api/v1/dss/knowledge/releases/latest": {
+      "get": {
+        "operationId": "DssController_latest",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "The latest published release, as canonical JSON. ETag is the sha256; send If-None-Match to get 304 when unchanged.",
+        "tags": [
+          "dss"
+        ]
+      }
+    },
+    "/api/v1/dss/knowledge/releases/{version}": {
+      "get": {
+        "operationId": "DssController_get",
+        "parameters": [
+          {
+            "name": "version",
+            "required": true,
+            "in": "path",
+            "description": "YYYY.MM.n",
+            "schema": {
+              "pattern": "^\\d{4}\\.\\d{2}\\.\\d+$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "One release by version (YYYY.MM.n), as canonical JSON, withdrawn ones included (for rollback). ETag is the sha256.",
+        "tags": [
+          "dss"
+        ]
+      }
+    },
+    "/api/v1/dss/knowledge/releases/{version}/withdraw": {
+      "post": {
+        "operationId": "DssController_withdraw",
+        "parameters": [
+          {
+            "name": "version",
+            "required": true,
+            "in": "path",
+            "description": "YYYY.MM.n",
+            "schema": {
+              "pattern": "^\\d{4}\\.\\d{2}\\.\\d+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WithdrawReleaseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Withdraw a release: it is no longer offered as latest",
+        "tags": [
+          "dss"
         ]
       }
     },
@@ -3946,7 +4087,9 @@
             "enum": [
               "INTERACTION",
               "CONTRAINDICATION",
-              "DOSE_LIMIT"
+              "DOSE_LIMIT",
+              "ALLERGY_CROSS_REACTIVITY",
+              "DUPLICATE_GROUP"
             ]
           },
           "name": {
@@ -3961,6 +4104,16 @@
           "version": {
             "type": "string",
             "minLength": 1
+          },
+          "tier": {
+            "type": "string",
+            "description": "Kind of source, for precedence when sources disagree: FACILITY_MTC over NATIONAL over LICENSED over STARTER. Default LICENSED.",
+            "enum": [
+              "STARTER",
+              "LICENSED",
+              "NATIONAL",
+              "FACILITY_MTC"
+            ]
           },
           "notes": {
             "type": "string"
@@ -4359,6 +4512,37 @@
         "required": [
           "release",
           "rows"
+        ]
+      },
+      "PublishReleaseDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "description": "Why this release is published, kept on the release and in the audit log.",
+            "minLength": 5,
+            "maxLength": 500
+          },
+          "force": {
+            "type": "boolean",
+            "description": "Publish even when no rule changed since the latest release (for example after withdrawing one)."
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "WithdrawReleaseDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
         ]
       },
       "DiagnosisDto": {

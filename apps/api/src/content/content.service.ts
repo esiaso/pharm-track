@@ -9,8 +9,10 @@ import {
   diffRules,
   DoseLimitRow,
   DrugRow,
+  parseAllergyClassesCsv,
   parseAtcCsv,
   parseContraindicationsCsv,
+  parseDuplicateGroupsCsv,
   parseDoseLimitsCsv,
   parseDrugsCsv,
   parseFacilityFormularyCsv,
@@ -24,6 +26,7 @@ import {
 } from '../domain/content';
 import { toCsv } from '../domain/csv';
 import { CreateDrugDto, UpdateDrugDto } from '../formulary/formulary.dto';
+import { KnowledgeService } from '../dss/knowledge.service';
 import { FormularyService } from '../formulary/formulary.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { CodeSetCsvImportDto, DrugMasterImportDto, FacilityFormularyImportDto, ListRuleSetsQuery, RetireRuleSetDto, RuleSetImportDto } from './content.dto';
@@ -43,7 +46,13 @@ export interface AffectedDrug {
   reason: string;
 }
 
-const RULE_KIND_FILE: Record<RuleKind, ContentKind> = { INTERACTION: 'interactions', CONTRAINDICATION: 'contraindications', DOSE_LIMIT: 'dose-limits' };
+const RULE_KIND_FILE: Record<RuleKind, ContentKind> = {
+  INTERACTION: 'interactions',
+  CONTRAINDICATION: 'contraindications',
+  DOSE_LIMIT: 'dose-limits',
+  ALLERGY_CROSS_REACTIVITY: 'allergy-classes',
+  DUPLICATE_GROUP: 'duplicate-groups',
+};
 
 @Injectable()
 export class ContentService {
@@ -51,6 +60,7 @@ export class ContentService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly formulary: FormularyService,
+    private readonly knowledge: KnowledgeService,
   ) {}
 
   template(kind: ContentKind): string {
@@ -260,14 +270,16 @@ export class ContentService {
   // ── Safety rule sets ──────────────────────────────────────────────────────
 
   async listRuleSets(q: ListRuleSetsQuery) {
-    const [ruleSets, i, c, d] = await Promise.all([
+    const [ruleSets, i, c, d, a, g] = await Promise.all([
       this.prisma.ruleSet.findMany({ where: { kind: q.kind, status: q.status }, orderBy: { importedAt: 'desc' }, omit: { errors: true } }),
       this.prisma.drugInteraction.count({ where: { ruleSetId: null, status: 'ACTIVE' } }),
       this.prisma.contraindication.count({ where: { ruleSetId: null, status: 'ACTIVE' } }),
       this.prisma.doseLimitRule.count({ where: { ruleSetId: null, status: 'ACTIVE' } }),
+      this.prisma.allergyClassRule.count({ where: { ruleSetId: null, status: 'ACTIVE' } }),
+      this.prisma.duplicateGroupRule.count({ where: { ruleSetId: null, status: 'ACTIVE' } }),
     ]);
     /** Rules entered before rule sets existed (seed data, manual). They stay active until retired in the database. */
-    return { ruleSets, unmanaged: { INTERACTION: i, CONTRAINDICATION: c, DOSE_LIMIT: d } };
+    return { ruleSets, unmanaged: { INTERACTION: i, CONTRAINDICATION: c, DOSE_LIMIT: d, ALLERGY_CROSS_REACTIVITY: a, DUPLICATE_GROUP: g } };
   }
 
   async importRuleSet(dto: RuleSetImportDto, actor: Actor) {
@@ -284,17 +296,24 @@ export class ContentService {
 
     const set = await this.prisma.$transaction(async (tx) => {
       const set = await tx.ruleSet.create({
-        data: { kind, name: dto.name, source: dto.source, version: dto.version, notes: dto.notes, rowsTotal: rows.length, rowsFailed: 0, importedBy: actor.id },
+        data: { kind, name: dto.name, source: dto.source, version: dto.version, tier: dto.tier ?? 'LICENSED', notes: dto.notes, rowsTotal: rows.length, rowsFailed: 0, importedBy: actor.id },
       });
-      const base = { status: 'DRAFT' as const, ruleSetId: set.id };
-      if (kind === 'INTERACTION')
-        await tx.drugInteraction.createMany({ data: (rows as unknown as InteractionRule[]).map(({ line: _l, ...r }) => ({ ...r, source: dto.source, ...base })) });
-      else if (kind === 'CONTRAINDICATION') await tx.contraindication.createMany({ data: (rows as unknown as ContraRule[]).map(({ line: _l, ...r }) => ({ ...r, ...base })) });
-      else await tx.doseLimitRule.createMany({ data: (rows as unknown as DoseRule[]).map(({ line: _l, hptCode: _h, ...r }) => ({ ...r, ...base })) });
-      await this.audit.log(tx, actor, 'ruleset.import', 'RuleSet', set.id, undefined, { kind, source: dto.source, version: dto.version, rules: rows.length });
+      await this.createRules(tx, kind, set.id, dto.source, 'DRAFT', rows);
+      await this.audit.log(tx, actor, 'ruleset.import', 'RuleSet', set.id, undefined, { kind, source: dto.source, version: dto.version, tier: set.tier, rules: rows.length });
       return set;
     }, TX);
     return { ...summary, ruleSet: set };
+  }
+
+  /** Writes the rows of a rule set (parsed CSV rows, or starter rows). */
+  async createRules(tx: Prisma.TransactionClient, kind: RuleKind, ruleSetId: string, source: string, status: 'DRAFT' | 'ACTIVE', rows: AnyRule[]) {
+    const base = { status, ruleSetId };
+    if (kind === 'INTERACTION')
+      await tx.drugInteraction.createMany({ data: (rows as unknown as InteractionRule[]).map(({ line: _l, ...r }) => ({ ...r, source: (r as { source?: string }).source ?? source, ...base })) });
+    else if (kind === 'CONTRAINDICATION') await tx.contraindication.createMany({ data: (rows as unknown as ContraRule[]).map(({ line: _l, ...r }) => ({ ...r, ...base })) });
+    else if (kind === 'DOSE_LIMIT') await tx.doseLimitRule.createMany({ data: (rows as unknown as DoseRule[]).map(({ line: _l, hptCode: _h, ...r }) => ({ ...r, ...base })) });
+    else if (kind === 'ALLERGY_CROSS_REACTIVITY') await tx.allergyClassRule.createMany({ data: (rows as unknown as AllergyRule[]).map(({ line: _l, ...r }) => ({ ...r, ...base })) });
+    else await tx.duplicateGroupRule.createMany({ data: (rows as unknown as GroupRule[]).map(({ line: _l, ...r }) => ({ ...r, ...base })) });
   }
 
   async getRuleSet(id: string) {
@@ -314,7 +333,7 @@ export class ContentService {
     if (!set) throw new NotFoundException(`Rule set ${id} not found.`);
     if (set.status !== 'DRAFT') throw new ConflictException(`Only a draft can be activated; this set is ${set.status.toLowerCase()}.`);
     if (set.importedBy === actor.id) throw new ForbiddenException('A different pharmacist must approve a rule set from the one who loaded it.');
-    return this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
       const claimed = await tx.ruleSet.updateMany({ where: { id, status: 'DRAFT' }, data: { status: 'ACTIVE', approvedBy: actor.id, approvedAt: new Date() } });
       if (claimed.count !== 1) throw new ConflictException('This rule set was changed by someone else. Reload and try again.');
       const previous = await tx.ruleSet.findMany({ where: { kind: set.kind, source: set.source, status: 'ACTIVE', id: { not: id } } });
@@ -325,18 +344,23 @@ export class ContentService {
       await this.audit.log(tx, actor, 'ruleset.activate', 'RuleSet', id, { status: 'DRAFT' }, { status: 'ACTIVE', retired: prevIds });
       return { ...(await tx.ruleSet.findUniqueOrThrow({ where: { id }, omit: { errors: true } })), retiredRuleSetIds: prevIds };
     });
+    // With DSS_KNOWLEDGE_PUBLISH=on, the change goes out to CliniTrack as a new knowledge release.
+    const release = await this.knowledge.publishAfterRuleChange(actor, `Rule set ${set.name} ${set.version} (${set.source}) activated`);
+    return { ...result, knowledgeRelease: release ? { version: release.version, sha256: release.sha256 } : null };
   }
 
   async retireRuleSet(id: string, dto: RetireRuleSetDto, actor: Actor) {
     const set = await this.prisma.ruleSet.findUnique({ where: { id } });
     if (!set) throw new NotFoundException(`Rule set ${id} not found.`);
     if (set.status === 'RETIRED') throw new ConflictException('This rule set is already retired.');
-    return this.prisma.$transaction(async (tx) => {
+    const updated = await this.prisma.$transaction(async (tx) => {
       const updated = await tx.ruleSet.update({ where: { id }, data: { status: 'RETIRED', retiredBy: actor.id, retiredAt: new Date() }, omit: { errors: true } });
       await this.setRuleStatus(tx, set.kind as RuleKind, [id], 'RETIRED');
       await this.audit.log(tx, actor, 'ruleset.retire', 'RuleSet', id, { status: set.status }, { status: 'RETIRED', reason: dto.reason });
       return updated;
     });
+    if (set.status === 'ACTIVE') await this.knowledge.publishAfterRuleChange(actor, `Rule set ${set.name} ${set.version} (${set.source}) retired`);
+    return updated;
   }
 
   async exportRuleSet(id: string): Promise<{ filename: string; csv: string }> {
@@ -349,6 +373,9 @@ export class ContentService {
       const x = r as Record<string, unknown>;
       if (kind === 'INTERACTION') return { atc_a: x.atcPrefixA, atc_b: x.atcPrefixB, severity: x.severity, description: x.description, management: x.management, ref: x.externalRef };
       if (kind === 'CONTRAINDICATION') return { atc: x.atcPrefix, diagnosis_system: x.diagnosisSystem, diagnosis_code: x.diagnosisPrefix, severity: x.severity, rationale: x.rationale, ref: x.externalRef };
+      if (kind === 'ALLERGY_CROSS_REACTIVITY')
+        return { class_code: x.classCode, class_name: x.className, relation: x.relation, atc: x.atcPrefix, cross_name: x.crossName, note: x.note, terms: ((x.terms as string[]) ?? []).join('|'), ref: x.externalRef };
+      if (kind === 'DUPLICATE_GROUP') return { group_name: x.groupName, atc: x.atcPrefix, exempt: x.exempt ? 'yes' : 'no', ref: x.externalRef };
       const yn = (b: unknown) => (b === null || b === undefined ? '' : b ? 'yes' : 'no');
       return {
         hpt_code: x.hptCode,
@@ -381,6 +408,8 @@ export class ContentService {
   private async rulesOf(kind: RuleKind, ruleSetId: string): Promise<Record<string, unknown>[]> {
     if (kind === 'INTERACTION') return this.prisma.drugInteraction.findMany({ where: { ruleSetId }, orderBy: [{ atcPrefixA: 'asc' }, { atcPrefixB: 'asc' }] });
     if (kind === 'CONTRAINDICATION') return this.prisma.contraindication.findMany({ where: { ruleSetId }, orderBy: [{ atcPrefix: 'asc' }, { diagnosisPrefix: 'asc' }] });
+    if (kind === 'ALLERGY_CROSS_REACTIVITY') return this.prisma.allergyClassRule.findMany({ where: { ruleSetId }, orderBy: [{ classCode: 'asc' }, { relation: 'asc' }, { atcPrefix: 'asc' }] });
+    if (kind === 'DUPLICATE_GROUP') return this.prisma.duplicateGroupRule.findMany({ where: { ruleSetId }, orderBy: [{ exempt: 'asc' }, { groupName: 'asc' }, { atcPrefix: 'asc' }] });
     const rows = await this.prisma.doseLimitRule.findMany({ where: { ruleSetId }, include: { drug: { select: { hptCode: true } } }, orderBy: [{ atcPrefix: 'asc' }] });
     return rows.map(({ drug, ...r }) => ({ ...r, hptCode: drug?.hptCode ?? null }));
   }
@@ -390,13 +419,21 @@ export class ContentService {
     const where = { ruleSetId: { in: ruleSetIds } };
     if (kind === 'INTERACTION') await tx.drugInteraction.updateMany({ where, data: { status } });
     else if (kind === 'CONTRAINDICATION') await tx.contraindication.updateMany({ where, data: { status } });
-    else await tx.doseLimitRule.updateMany({ where, data: { status } });
+    else if (kind === 'DOSE_LIMIT') await tx.doseLimitRule.updateMany({ where, data: { status } });
+    else if (kind === 'ALLERGY_CROSS_REACTIVITY') await tx.allergyClassRule.updateMany({ where, data: { status } });
+    else await tx.duplicateGroupRule.updateMany({ where, data: { status } });
   }
 
   /** File validation plus checks against loaded codes: every ATC code or class must exist and not be retired; dose-limit HPT codes must be drugs in the master. */
   private async parseRules(kind: RuleKind, csv: string): Promise<{ rows: AnyRule[]; errors: RowError[] }> {
-    const parsed: Parsed<object> =
-      kind === 'INTERACTION' ? parseInteractionsCsv(csv) : kind === 'CONTRAINDICATION' ? parseContraindicationsCsv(csv) : parseDoseLimitsCsv(csv);
+    const parsers: Record<RuleKind, (csv: string) => Parsed<object>> = {
+      INTERACTION: parseInteractionsCsv,
+      CONTRAINDICATION: parseContraindicationsCsv,
+      DOSE_LIMIT: parseDoseLimitsCsv,
+      ALLERGY_CROSS_REACTIVITY: parseAllergyClassesCsv,
+      DUPLICATE_GROUP: parseDuplicateGroupsCsv,
+    };
+    const parsed = parsers[kind](csv);
     const errors = [...parsed.errors];
     const prefixes = new Set<string>();
     for (const r of parsed.rows as unknown as Record<string, unknown>[]) for (const k of ['atcPrefixA', 'atcPrefixB', 'atcPrefix']) if (r[k]) prefixes.add(r[k] as string);
@@ -419,7 +456,7 @@ export class ContentService {
         drugId = drugs.get(x.hptCode as string);
         if (!drugId) problems.push(`No drug with HPT code ${x.hptCode as string} in the drug master`);
       }
-      if (problems.length) problems.forEach((message) => errors.push({ line: x.line, message }));
+      if (problems.length) problems.forEach((message) => errors.push({ line: x.line!, message }));
       else rows.push(kind === 'DOSE_LIMIT' ? ({ ...x, drugId: drugId ?? null, atcPrefix: x.atcPrefix ?? null } as AnyRule) : (x as AnyRule));
     }
     errors.sort((a, b) => a.line - b.line);
@@ -604,4 +641,6 @@ function trimDiff(d: ReturnType<typeof diffRules>) {
 type InteractionRule = ReturnType<typeof parseInteractionsCsv>['rows'][number];
 type ContraRule = ReturnType<typeof parseContraindicationsCsv>['rows'][number];
 type DoseRule = DoseLimitRow & { line: number; drugId: string | null; atcPrefix: string | null };
-type AnyRule = Record<string, unknown> & { line: number };
+type AllergyRule = ReturnType<typeof parseAllergyClassesCsv>['rows'][number];
+type GroupRule = ReturnType<typeof parseDuplicateGroupsCsv>['rows'][number];
+type AnyRule = Record<string, unknown> & { line?: number };
