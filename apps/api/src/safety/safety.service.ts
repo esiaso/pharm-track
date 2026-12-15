@@ -85,6 +85,10 @@ export class SafetyService {
       drug: toFacts(l.drug, facilityStatus.get(l.drug.id)),
     }));
     const rules = await this.loadRules([...items.map((i) => i.drug.atcCode), ...activeMedications.map((m) => m.atcCode)], items.map((i) => i.drug.id));
+    if (facilityId) {
+      const profile = await this.prisma.facilityProfile.findUnique({ where: { facilityId }, select: { allergyGrading: true } });
+      rules.policy = { ...rules.policy, allergyGrading: profile?.allergyGrading ?? 'CONFIRMED_SEVERE' };
+    }
     return runSafetyChecks(patient, items, rules);
   }
 

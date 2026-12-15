@@ -9,6 +9,7 @@ import {
   drugKey,
   drugsOfKey,
   DSS_SHARED_VERSION,
+  allergyAlertSeverity,
   interactionAlertSeverity,
   moreSevere,
   pairKey,
@@ -88,7 +89,7 @@ describe('DSS alert keys', () => {
   });
 
   it('has a version', () => {
-    expect(DSS_SHARED_VERSION).toBe('1');
+    expect(DSS_SHARED_VERSION).toBe('2');
   });
 });
 
@@ -115,5 +116,24 @@ describe('DSS severity mapping', () => {
     expect(moreSevere('HARD_STOP', 'WARNING')).toBe(true);
     expect(moreSevere('INFO', 'WARNING')).toBe(false);
     expect(moreSevere('WARNING', 'WARNING')).toBe(false);
+  });
+});
+
+describe('DSS allergy grading (per facility)', () => {
+  const a = (severity: string, verificationStatus: string) => ({ severity, verificationStatus });
+  it('CONFIRMED_SEVERE blocks only a confirmed severe or life-threatening allergy', () => {
+    expect(allergyAlertSeverity('SAME_DRUG', a('SEVERE', 'CONFIRMED'), 'CONFIRMED_SEVERE')).toBe('HARD_STOP');
+    expect(allergyAlertSeverity('SAME_CLASS', a('LIFE_THREATENING', 'CONFIRMED'), 'CONFIRMED_SEVERE')).toBe('HARD_STOP');
+    expect(allergyAlertSeverity('SAME_DRUG', a('SEVERE', 'UNCONFIRMED'), 'CONFIRMED_SEVERE')).toBe('WARNING');
+    expect(allergyAlertSeverity('SAME_DRUG', a('MILD', 'CONFIRMED'), 'CONFIRMED_SEVERE')).toBe('WARNING');
+    expect(allergyAlertSeverity('SAME_CLASS', a('moderate', 'confirmed'), 'CONFIRMED_SEVERE')).toBe('WARNING');
+  });
+  it('ANY_MATCH blocks every same-drug or same-class match', () => {
+    expect(allergyAlertSeverity('SAME_DRUG', a('MILD', 'UNCONFIRMED'), 'ANY_MATCH')).toBe('HARD_STOP');
+    expect(allergyAlertSeverity('SAME_CLASS', a('MODERATE', 'CONFIRMED'), 'ANY_MATCH')).toBe('HARD_STOP');
+  });
+  it('cross-reactivity always warns', () => {
+    expect(allergyAlertSeverity('CROSS_REACTIVE', a('SEVERE', 'CONFIRMED'), 'ANY_MATCH')).toBe('WARNING');
+    expect(allergyAlertSeverity('CROSS_REACTIVE', a('SEVERE', 'CONFIRMED'), 'CONFIRMED_SEVERE')).toBe('WARNING');
   });
 });

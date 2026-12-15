@@ -12,7 +12,7 @@
  *   loader and the "same answer" test use it).
  */
 import { createHash } from 'node:crypto';
-import { DSS_SHARED_VERSION } from './dss-alert-key';
+import { DSS_SHARED_VERSION, type AllergyGrading } from './dss-alert-key';
 import { ruleKey, type RuleKind } from './content';
 import type { AllergyClassRule, ContraindicationRule, DoseLimit, DuplicateGroupRule, InteractionRule, SafetyPolicy, SafetyRules } from './types';
 
@@ -127,7 +127,7 @@ export interface KnowledgeReleaseDocument {
   version: string;
   /** Version of the shared alert-key and severity module the release was built for. */
   sharedModuleVersion: string;
-  policy: { majorInteractionBlocks: boolean };
+  policy: ReleasePolicy;
   sources: ReleaseSource[];
   interactions: ReleaseInteraction[];
   contraindications: ReleaseContraindication[];
@@ -136,9 +136,19 @@ export interface KnowledgeReleaseDocument {
   duplicateGroups: ReleaseDuplicateGroup[];
 }
 
+/**
+ * Policy that changes how rules become alerts. allergyGrading is the default;
+ * facilities lists PharmTrack facility ids that use another grading.
+ */
+export interface ReleasePolicy {
+  majorInteractionBlocks: boolean;
+  allergyGrading: AllergyGrading;
+  facilities: Record<string, { allergyGrading: AllergyGrading }>;
+}
+
 export interface ReleaseInput {
   version: string;
-  policy: { majorInteractionBlocks: boolean };
+  policy: ReleasePolicy;
   sources: ReleaseSource[];
   interactions: ReleaseInteraction[];
   contraindications: ReleaseContraindication[];
@@ -176,7 +186,7 @@ export function buildRelease(input: ReleaseInput): BuiltRelease {
     formatVersion: RELEASE_FORMAT_VERSION,
     version: input.version,
     sharedModuleVersion: DSS_SHARED_VERSION,
-    policy: { majorInteractionBlocks: input.policy.majorInteractionBlocks },
+    policy: { majorInteractionBlocks: input.policy.majorInteractionBlocks, allergyGrading: input.policy.allergyGrading, facilities: input.policy.facilities },
     sources: [...input.sources].sort((a, b) => (a.kind + a.source + a.version + (a.ruleSetId ?? '')).localeCompare(b.kind + b.source + b.version + (b.ruleSetId ?? ''))),
     interactions: resolve('INTERACTION', input.interactions),
     contraindications: resolve('CONTRAINDICATION', input.contraindications),
@@ -217,13 +227,16 @@ export function verifyRelease(content: string, expectedSha256: string): string[]
 }
 
 /**
- * Engine rules from a release. Dose limits for a product carry its HPT code
+ * Engine rules from a release, with the policy of one facility (or the default). Dose limits for a product carry its HPT code
  * as drugId: the caller's drugs must use the HPT code as their id too (as the
  * "same answer" test does), or map it.
  */
-export function rulesFromRelease(doc: KnowledgeReleaseDocument): SafetyRules {
+export function rulesFromRelease(doc: KnowledgeReleaseDocument, facilityId?: string): SafetyRules {
   const prov = (r: Row) => ({ source: r.source, version: r.version, externalRef: r.externalRef, tier: r.tier });
-  const policy: SafetyPolicy = { majorInteractionBlocks: doc.policy.majorInteractionBlocks };
+  const policy: SafetyPolicy = {
+    majorInteractionBlocks: doc.policy.majorInteractionBlocks,
+    allergyGrading: (facilityId && doc.policy.facilities[facilityId]?.allergyGrading) || doc.policy.allergyGrading,
+  };
   return {
     policy,
     interactions: doc.interactions.map((r) => ({ id: r.id, atcPrefixA: r.atcPrefixA, atcPrefixB: r.atcPrefixB, severity: r.severity, description: r.description, management: r.management, ...prov(r) })),

@@ -68,6 +68,9 @@ export interface Answer {
   severity: AlertSeverity;
 }
 
+/** A pretend facility in the starter release that grades allergies ANY_MATCH, so the cases run under both gradings. */
+export const ANY_MATCH_FACILITY = 'SAME-ANSWER-ANY-MATCH';
+
 /** The starter knowledge as a release document (fixed ids, so the answer never depends on a database). */
 export function starterRelease(version = '2026.12.1', majorInteractionBlocks = true) {
   const prov = (kind: string, ref: string | undefined, i: number, source = STARTER_SOURCE) => ({
@@ -79,7 +82,7 @@ export function starterRelease(version = '2026.12.1', majorInteractionBlocks = t
   });
   const input: ReleaseInput = {
     version,
-    policy: { majorInteractionBlocks },
+    policy: { majorInteractionBlocks, allergyGrading: 'CONFIRMED_SEVERE', facilities: { [ANY_MATCH_FACILITY]: { allergyGrading: 'ANY_MATCH' } } },
     sources: [],
     interactions: starterInteractions().map((r, i) => ({ ...prov('interaction', r.externalRef, i, r.source), atcPrefixA: r.atcPrefixA, atcPrefixB: r.atcPrefixB, severity: r.severity, description: r.description, management: r.management ?? null })),
     contraindications: starterContraindications().map((r, i) => ({ ...prov('contraindication', r.externalRef, i), atcPrefix: r.atcPrefix, diagnosisSystem: r.diagnosisSystem, diagnosisPrefix: r.diagnosisPrefix, severity: r.severity, rationale: r.rationale })),

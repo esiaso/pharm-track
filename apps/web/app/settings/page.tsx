@@ -7,7 +7,7 @@ import { dateTime } from '../../lib/format';
 import { hasRole, useSession } from '../../lib/session';
 import type { QueueSettings } from '../../lib/types';
 
-type Profile = { facilityId: string; name: string; phone: string | null; allowHardStopOverride: boolean; updatedAt: string } | null;
+type Profile = { facilityId: string; name: string; phone: string | null; allowHardStopOverride: boolean; allergyGrading: 'CONFIRMED_SEVERE' | 'ANY_MATCH'; updatedAt: string } | null;
 type Template = {
   purpose: string;
   language: 'en' | 'sw';
@@ -127,12 +127,13 @@ function SafetyPolicyCard({ fid, profile, admin, onSaved }: { fid: string; profi
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const on = !!profile?.allowHardStopOverride;
-  async function toggle(next: boolean) {
+  const grading = profile?.allergyGrading ?? 'CONFIRMED_SEVERE';
+  async function save(change: { allowHardStopOverride?: boolean; allergyGrading?: string }) {
     if (!profile) return;
     setBusy(true);
     setErr(null);
     try {
-      onSaved(await api<Profile>(`/facilities/${encodeURIComponent(fid)}/profile`, { method: 'PUT', body: { name: profile.name, phone: profile.phone ?? undefined, allowHardStopOverride: next } }));
+      onSaved(await api<Profile>(`/facilities/${encodeURIComponent(fid)}/profile`, { method: 'PUT', body: { name: profile.name, phone: profile.phone ?? undefined, ...change } }));
     } catch (e) {
       setErr((e as Error).message);
     } finally {
@@ -153,9 +154,19 @@ function SafetyPolicyCard({ fid, profile, admin, onSaved }: { fid: string; profi
       </p>
       <ErrorBox error={err} />
       <label className="row small" style={{ alignItems: 'center' }}>
-        <input type="checkbox" checked={on} disabled={!admin || !profile || busy} onChange={(e) => void toggle(e.target.checked)} />
+        <input type="checkbox" checked={on} disabled={!admin || !profile || busy} onChange={(e) => void save({ allowHardStopOverride: e.target.checked })} />
         Let a consultant authorise overriding a hard stop at this facility
       </label>
+      <label className="stack small" style={{ gap: 4 }}>
+        <span>Allergy alerts</span>
+        <select value={grading} disabled={!admin || !profile || busy} onChange={(e) => void save({ allergyGrading: e.target.value })}>
+          <option value="CONFIRMED_SEVERE">Block only a confirmed severe allergy; warn for the rest</option>
+          <option value="ANY_MATCH">Block any allergy to the drug or its class</option>
+        </select>
+      </label>
+      <p className="small muted" style={{ margin: 0 }}>
+        A drug in a class that may cross-react always gives a warning. CliniTrack follows this choice once it loads the next knowledge release.
+      </p>
       {!profile && <p className="small muted" style={{ margin: 0 }}>Save the facility profile first.</p>}
     </div>
   );

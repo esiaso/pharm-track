@@ -136,6 +136,8 @@ export interface DuplicateGroupRule extends RuleProvenance {
 export interface SafetyPolicy {
   /** MAJOR interactions block like CONTRAINDICATED (DSS open item 5). Off: MAJOR is a warning. */
   majorInteractionBlocks?: boolean;
+  /** How severe an allergy match is (per facility). Default CONFIRMED_SEVERE. */
+  allergyGrading?: 'CONFIRMED_SEVERE' | 'ANY_MATCH';
 }
 
 export interface SafetyRules {

@@ -185,6 +185,7 @@ export class NotificationsService {
       name: dto.name.trim(),
       phone: dto.phone?.trim() || null,
       ...(dto.allowHardStopOverride === undefined ? {} : { allowHardStopOverride: dto.allowHardStopOverride }),
+      ...(dto.allergyGrading === undefined ? {} : { allergyGrading: dto.allergyGrading }),
     };
     return this.prisma.$transaction(async (tx) => {
       const before = await tx.facilityProfile.findUnique({ where: { facilityId } });

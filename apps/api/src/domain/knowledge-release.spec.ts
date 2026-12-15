@@ -17,7 +17,7 @@ const ix = (id: string, tier: ReleaseInput['interactions'][number]['tier'], seve
 });
 const input = (over: Partial<ReleaseInput> = {}): ReleaseInput => ({
   version: '2026.12.1',
-  policy: { majorInteractionBlocks: false },
+  policy: { majorInteractionBlocks: false, allergyGrading: 'CONFIRMED_SEVERE', facilities: {} },
   sources: [],
   interactions: [],
   contraindications: [],
@@ -84,8 +84,12 @@ describe('buildRelease', () => {
   });
 
   it('carries the policy, the format and the shared module version', () => {
-    const doc = buildRelease(input({ policy: { majorInteractionBlocks: true } })).document;
-    expect(doc).toMatchObject({ format: 'pharmtrack.dss.knowledge-release', formatVersion: 1, sharedModuleVersion: '1', policy: { majorInteractionBlocks: true } });
+    const policy = { majorInteractionBlocks: true, allergyGrading: 'CONFIRMED_SEVERE' as const, facilities: { 'FAC-9': { allergyGrading: 'ANY_MATCH' as const } } };
+    const doc = buildRelease(input({ policy })).document;
+    expect(doc).toMatchObject({ format: 'pharmtrack.dss.knowledge-release', formatVersion: 1, sharedModuleVersion: '2', policy });
+    expect(rulesFromRelease(doc).policy).toEqual({ majorInteractionBlocks: true, allergyGrading: 'CONFIRMED_SEVERE' });
+    expect(rulesFromRelease(doc, 'FAC-9').policy).toEqual({ majorInteractionBlocks: true, allergyGrading: 'ANY_MATCH' });
+    expect(rulesFromRelease(doc, 'FAC-OTHER').policy?.allergyGrading).toBe('CONFIRMED_SEVERE');
   });
 
   it('refuses a malformed version', () => {
@@ -95,7 +99,7 @@ describe('buildRelease', () => {
   it('round-trips through rulesFromRelease to the same engine answer', () => {
     const r = starterRelease();
     const rules = rulesFromRelease(JSON.parse(r.content));
-    expect(rules.policy).toEqual({ majorInteractionBlocks: true });
+    expect(rules.policy).toEqual({ majorInteractionBlocks: true, allergyGrading: 'CONFIRMED_SEVERE' });
     expect(rules.interactions.length).toBe(r.rowCounts.INTERACTION);
     expect(rules.allergyClasses!.every((c) => c.source && c.version === '2026.12-starter' && c.tier === 'STARTER')).toBe(true);
   });

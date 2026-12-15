@@ -5110,6 +5110,14 @@
           "allowHardStopOverride": {
             "type": "boolean",
             "description": "Lets a consultant authorise overriding a hard-stop safety alert."
+          },
+          "allergyGrading": {
+            "type": "string",
+            "description": "How severe an allergy alert is: CONFIRMED_SEVERE (default) blocks only a confirmed severe allergy; ANY_MATCH blocks every same-drug or same-class match.",
+            "enum": [
+              "CONFIRMED_SEVERE",
+              "ANY_MATCH"
+            ]
           }
         },
         "required": [

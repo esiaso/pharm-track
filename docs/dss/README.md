@@ -131,23 +131,26 @@ for the rule types it supports (allergy, interaction, duplicate therapy).
 Regenerate `expected.json` with `npm run dss:same-answer -w apps/api` only when
 an answer is meant to change, and review the diff.
 
-### Difference found: allergy severity
+### Allergy grading (a facility setting)
 
-Running CliniTrack's current prescribing logic on the cases gives the same
-keys for all 64, and the same severities for 60. The 4 that differ are all
-allergy grading:
+The same-answer run first found one difference between the systems: allergy
+grading. PharmTrack blocked only a confirmed severe allergy; CliniTrack blocks
+any same-drug or same-class match. It was decided (15 December 2026) to make
+this a per-facility choice, under **Settings → Safety policy → Allergy alerts**:
 
-| Case | PharmTrack | CliniTrack |
+| Grading | Same drug or same class | Cross-reactive class |
 |---|---|---|
-| Unconfirmed severe allergy to the same drug | WARNING | CRITICAL |
-| Confirmed mild allergy to the same drug | WARNING | CRITICAL |
-| Unconfirmed class allergy | WARNING | CRITICAL |
-| Moderate class allergy (NSAIDs) | WARNING | CRITICAL |
+| `CONFIRMED_SEVERE` (default, today's PharmTrack behaviour) | Blocks if the allergy is confirmed and severe or life-threatening; otherwise warns | Warns |
+| `ANY_MATCH` (CliniTrack's behaviour today) | Blocks | Warns |
 
-PharmTrack blocks only a confirmed severe or life-threatening allergy and
-warns for the rest; CliniTrack blocks any same-drug or same-class match and
-warns for cross-reactivity. `expected.json` follows PharmTrack's grading for
-now. This needs a decision before CliniTrack runs on releases (phase 2).
+The rule is `allergyAlertSeverity` in the shared module, so both systems grade
+the same way. Each knowledge release carries the default and the facilities
+that differ (`policy.allergyGrading`, `policy.facilities`). After changing a
+facility's grading, publish a new release so CliniTrack follows it.
+
+`expected.json` holds the answers under both gradings (`answers`, and
+`answersAnyMatch` for the 4 cases that change). CliniTrack's current logic,
+run on the 64 cases, matches the `ANY_MATCH` answers in all of them.
 
 ## Settings
 
@@ -155,3 +158,4 @@ now. This needs a decision before CliniTrack runs on releases (phase 2).
 |---|---|---|
 | `DSS_KNOWLEDGE_PUBLISH` | off | Publish a release when a rule set is activated or retired. In production it needs `CLINITRACK_TOKEN` and `CLINITRACK_MESSAGES_TOKEN`. |
 | `DSS_MAJOR_INTERACTION_BLOCKS` | off | MAJOR interactions block (open item 5). |
+| Allergy alerts (Settings, per facility) | Confirmed severe | See *Allergy grading* above. |

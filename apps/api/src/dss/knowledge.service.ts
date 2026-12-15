@@ -47,7 +47,8 @@ export class KnowledgeService {
   async releaseInput(version: string): Promise<ReleaseInput> {
     const withSet = { ruleSet: { select: { id: true, source: true, version: true, tier: true } } } as const;
     const active = { status: 'ACTIVE' as const };
-    const [sets, interactions, contraindications, doseLimits, allergyClasses, duplicateGroups] = await Promise.all([
+    const [graded, sets, interactions, contraindications, doseLimits, allergyClasses, duplicateGroups] = await Promise.all([
+      this.prisma.facilityProfile.findMany({ where: { allergyGrading: { not: 'CONFIRMED_SEVERE' } }, select: { facilityId: true, allergyGrading: true } }),
       this.prisma.ruleSet.findMany({ where: { status: 'ACTIVE' } }),
       this.prisma.drugInteraction.findMany({ where: active, include: withSet }),
       this.prisma.contraindication.findMany({ where: active, include: withSet }),
@@ -76,7 +77,11 @@ export class KnowledgeService {
     );
     return {
       version,
-      policy: { majorInteractionBlocks: dssSettings().majorInteractionBlocks },
+      policy: {
+        majorInteractionBlocks: dssSettings().majorInteractionBlocks,
+        allergyGrading: 'CONFIRMED_SEVERE',
+        facilities: Object.fromEntries(graded.map((f) => [f.facilityId, { allergyGrading: f.allergyGrading }])),
+      },
       sources,
       interactions: interactions.map((r) => ({
         ...row(r.id, r.ruleSet, r.externalRef, r.source),

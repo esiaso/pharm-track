@@ -24,7 +24,7 @@
  * any id can be used as a subject.
  */
 
-export const DSS_SHARED_VERSION = '1';
+export const DSS_SHARED_VERSION = '2';
 
 export const ALERT_TYPES = [
   'ALLERGY',
@@ -173,3 +173,25 @@ export function interactionAlertSeverity(s: InteractionSeverity, policy: Interac
 
 /** Rank of interaction severities, most severe first, for choosing one row when several match a pair. */
 export const INTERACTION_RANK: Record<InteractionSeverity, number> = { CONTRAINDICATED: 0, MAJOR: 1, MODERATE: 2, MINOR: 3 };
+
+// ── Allergy grading ─────────────────────────────────────────────────────────
+
+/**
+ * How severe an allergy alert is, chosen per facility (decided 15 Dec 2026):
+ * - CONFIRMED_SEVERE (default): a same-drug or same-class match blocks only
+ *   when the allergy is confirmed and severe or life-threatening; otherwise it
+ *   warns.
+ * - ANY_MATCH: any same-drug or same-class match blocks.
+ * A cross-reactive class always warns. Refuted allergies never alert (the
+ * caller leaves them out).
+ */
+export type AllergyGrading = 'CONFIRMED_SEVERE' | 'ANY_MATCH';
+export const ALLERGY_GRADINGS: readonly AllergyGrading[] = ['CONFIRMED_SEVERE', 'ANY_MATCH'];
+export type AllergyMatchKind = 'SAME_DRUG' | 'SAME_CLASS' | 'CROSS_REACTIVE';
+
+export function allergyAlertSeverity(match: AllergyMatchKind, allergy: { severity: string; verificationStatus: string }, grading: AllergyGrading): PharmTrackSeverity {
+  if (match === 'CROSS_REACTIVE') return 'WARNING';
+  if (grading === 'ANY_MATCH') return 'HARD_STOP';
+  const severe = ['SEVERE', 'LIFE_THREATENING'].includes(allergy.severity.toUpperCase());
+  return severe && allergy.verificationStatus.toUpperCase() === 'CONFIRMED' ? 'HARD_STOP' : 'WARNING';
+}

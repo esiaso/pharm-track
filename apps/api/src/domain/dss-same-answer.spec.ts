@@ -1,13 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { Answer, answerAll, compareAnswers, rulesFromRelease, SameAnswerFile, SHARED_TYPES, starterRelease } from './dss-same-answer';
+import { ANY_MATCH_FACILITY, Answer, answerAll, compareAnswers, rulesFromRelease, SameAnswerFile, SHARED_TYPES, starterRelease } from './dss-same-answer';
 import { parseAlertKey } from './dss-alert-key';
 
 const dir = join(__dirname, '../../test/fixtures/dss-same-answer');
 const file = JSON.parse(readFileSync(join(dir, 'cases.json'), 'utf8')) as SameAnswerFile;
 const expected = JSON.parse(readFileSync(join(dir, 'expected.json'), 'utf8')) as {
-  release: { version: string; sha256: string; majorInteractionBlocks: boolean };
+  release: { version: string; sha256: string };
   answers: Record<string, Answer[]>;
+  answersAnyMatch: Record<string, Answer[]>;
 };
 
 describe('DSS "same answer" test (build prompt §10)', () => {
@@ -28,6 +29,18 @@ describe('DSS "same answer" test (build prompt §10)', () => {
     const allTypes = [...new Set(Object.values(expected.answers).flat().map((a) => a.type))];
     const diffs = file.cases.flatMap((c) => compareAnswers(expected.answers[c.id]!, answers[c.id]!, allTypes).map((d) => `${c.id}: ${d}`));
     expect(diffs).toEqual([]);
+  });
+
+  it('with ANY_MATCH allergy grading, gives the agreed answer for every case', () => {
+    const any = answerAll(file, rulesFromRelease(release.document, ANY_MATCH_FACILITY));
+    const diffs = file.cases.flatMap((c) => compareAnswers(expected.answersAnyMatch[c.id] ?? expected.answers[c.id]!, any[c.id]!, [...SHARED_TYPES, 'CONTRAINDICATION', 'DOSE_LIMIT', 'PREGNANCY']).map((d) => `${c.id}: ${d}`));
+    expect(diffs).toEqual([]);
+    // Only allergy alerts change, and only upwards.
+    for (const [id, a] of Object.entries(expected.answersAnyMatch)) {
+      const changed = a.filter((x) => !expected.answers[id]!.some((y) => y.key === x.key && y.severity === x.severity));
+      expect(changed.every((x) => x.type === 'ALLERGY' && x.severity === 'HARD_STOP')).toBe(true);
+    }
+    expect(Object.keys(expected.answersAnyMatch).length).toBeGreaterThan(0);
   });
 
   it('fires every shared rule type, and has cases with no alert', () => {

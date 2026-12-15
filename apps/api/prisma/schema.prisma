@@ -839,7 +839,14 @@ model FacilityProfile {
   phone                 String?
   /// Lets a consultant authorise overriding a hard-stop safety alert. Off by default.
   allowHardStopOverride Boolean  @default(false)
+  /// How severe an allergy alert is (DSS): CONFIRMED_SEVERE blocks only a confirmed severe allergy; ANY_MATCH blocks every same-drug or same-class match.
+  allergyGrading        AllergyGrading @default(CONFIRMED_SEVERE)
   updatedAt             DateTime @updatedAt
+}
+
+enum AllergyGrading {
+  CONFIRMED_SEVERE
+  ANY_MATCH
 }
 
 model SmsTemplate {

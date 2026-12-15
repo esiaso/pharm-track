@@ -37,11 +37,38 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "majorInteractionBlocks"
+        "majorInteractionBlocks",
+        "allergyGrading",
+        "facilities"
       ],
       "properties": {
         "majorInteractionBlocks": {
           "type": "boolean"
+        },
+        "allergyGrading": {
+          "enum": [
+            "CONFIRMED_SEVERE",
+            "ANY_MATCH"
+          ]
+        },
+        "facilities": {
+          "type": "object",
+          "description": "PharmTrack facility id \u2192 its policy, for facilities that differ from the default.",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "allergyGrading"
+            ],
+            "properties": {
+              "allergyGrading": {
+                "enum": [
+                  "CONFIRMED_SEVERE",
+                  "ANY_MATCH"
+                ]
+              }
+            }
+          }
         }
       }
     },

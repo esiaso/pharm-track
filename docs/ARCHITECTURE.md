@@ -131,7 +131,8 @@ stored on the `SafetyAlert` (`overrideAuthorisedBy`) and audited as
 
 Checks: formulary status (facility status overrides suite status, except
 DISCONTINUED), allergies by drug, ATC class or allergy class (confirmed severe →
-hard stop; a cross-reactive class → warning), drug-drug interactions by ATC
+hard stop, or any match where the facility grades allergies that way; a
+cross-reactive class → warning), drug-drug interactions by ATC
 prefix (with current medications from recent dispenses; the most severe row
 for a pair), drug-disease contraindications by ICD-10/11 prefix, duplicate
 therapy (same substance, same ATC level 4, or a therapeutic group; exempt

@@ -93,6 +93,26 @@ run('DSS shared foundations end-to-end', () => {
     expect(r.body.canSign).toBe(false);
   });
 
+  it('grades allergies by the facility setting', async () => {
+    await prisma.allergy.create({ data: { patientId: 'PAT-MILD', agentType: 'DRUG_CLASS', atcPrefix: 'J01C', agentText: 'Penicillins', severity: 'MILD', verificationStatus: 'UNCONFIRMED', recordedBy: 'u', source: 'PHARMTRACK' } });
+    const grade = () =>
+      api()
+        .post('/api/v1/safety/check')
+        .set(PRESCRIBER)
+        .send({ patientId: 'PAT-MILD', facilityId: 'FAC-1', context: {}, items: [{ ref: 'r0', hptCode: 'GE10160', dose: 1, doseUnit: 'mg', frequencyPerDay: 1, route: 'ORAL' }] })
+        .expect(200)
+        .then((r) => r.body.alerts.find((a: { type: string }) => a.type === 'ALLERGY').severity);
+    expect(await grade()).toBe('WARNING');
+    const ADMIN = H('ADMINISTRATOR', 'u-admin');
+    await api().put('/api/v1/facilities/FAC-1/profile').set(ADMIN).send({ name: 'Clinic', allergyGrading: 'SOMETIMES' }).expect(400);
+    await api().put('/api/v1/facilities/FAC-1/profile').set(ADMIN).send({ name: 'Clinic', allergyGrading: 'ANY_MATCH' }).expect(200);
+    expect(await grade()).toBe('HARD_STOP');
+    const preview = (await api().get('/api/v1/dss/knowledge/releases/preview').set(PHARM_A).expect(200)).body;
+    expect(preview.changedSinceLatest).toBe(true);
+    await api().put('/api/v1/facilities/FAC-1/profile').set(ADMIN).send({ name: 'Clinic', allergyGrading: 'CONFIRMED_SEVERE' }).expect(200);
+    expect(await grade()).toBe('WARNING');
+  });
+
   let latest: { version: string; sha256: string };
 
   it('previews and publishes a release; nothing new means 409', async () => {
@@ -126,6 +146,7 @@ run('DSS shared foundations end-to-end', () => {
     expect(contractErrors('knowledge.release', JSON.parse(body))).toEqual([]);
     const doc = JSON.parse(body);
     expect(doc.sources.length).toBe(5);
+    expect(doc.policy).toEqual({ majorInteractionBlocks: false, allergyGrading: 'CONFIRMED_SEVERE', facilities: {} });
     expect(doc.allergyClasses.find((c: { classCode: string; relation: string }) => c.classCode === 'PENICILLINS' && c.relation === 'CROSS_REACTIVE')).toBeTruthy();
 
     await api().get('/api/v1/dss/knowledge/releases/latest').set(CLINITRACK).set('If-None-Match', `"${latest.sha256}"`).expect(304);

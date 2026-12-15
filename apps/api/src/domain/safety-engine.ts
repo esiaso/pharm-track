@@ -1,5 +1,5 @@
 import { atcChemicalSubgroup, atcMatches } from './codes';
-import { drugKey, INTERACTION_RANK, interactionAlertSeverity, pairKey, SEVERITY_RANK, subjectKey } from './dss-alert-key';
+import { allergyAlertSeverity, drugKey, INTERACTION_RANK, interactionAlertSeverity, pairKey, SEVERITY_RANK, subjectKey } from './dss-alert-key';
 import { resolvePrecedence } from './knowledge-release';
 import { HARD_STOP_REASON_MIN } from './types';
 import type {
@@ -38,7 +38,7 @@ export function runSafetyChecks(
   for (const item of items) {
     alerts.push(
       ...checkFormulary(item),
-      ...checkAllergies(patient, item, rules.allergyClasses ?? []),
+      ...checkAllergies(patient, item, rules.allergyClasses ?? [], rules.policy?.allergyGrading ?? 'CONFIRMED_SEVERE'),
       ...checkContraindications(patient, item, rules),
       ...checkDoseLimits(patient, item, rules.doseLimits),
       ...checkReproductive(patient, item),
@@ -76,7 +76,7 @@ function classesOf(allergen: string | null | undefined, classes: AllergyClassRul
   return out;
 }
 
-function checkAllergies(patient: PatientSafetyContext, item: ProposedItem, classes: AllergyClassRule[]): SafetyAlert[] {
+function checkAllergies(patient: PatientSafetyContext, item: ProposedItem, classes: AllergyClassRule[], grading: 'CONFIRMED_SEVERE' | 'ANY_MATCH'): SafetyAlert[] {
   const out: SafetyAlert[] = [];
   for (const a of patient.allergies) {
     if (a.agentType === 'NON_DRUG' || a.verificationStatus === 'REFUTED') continue;
@@ -89,8 +89,7 @@ function checkAllergies(patient: PatientSafetyContext, item: ProposedItem, class
       !byDrug && !byPrefix && !classRow ? classes.find((c) => c.relation === 'CROSS_REACTIVE' && allergenClasses.has(c.classCode) && atcMatches(c.atcPrefix, atc)) : undefined;
     if (!byDrug && !byPrefix && !classRow && !crossRow) continue;
 
-    const severe = a.severity === 'SEVERE' || a.severity === 'LIFE_THREATENING';
-    const graded: AlertSeverity = severe && a.verificationStatus === 'CONFIRMED' ? 'HARD_STOP' : 'WARNING';
+    const graded: AlertSeverity = allergyAlertSeverity(byDrug ? 'SAME_DRUG' : 'SAME_CLASS', a, grading);
     const recorded = `Patient has a recorded ${a.severity.toLowerCase().replace('_', '-')} allergy to ${a.agentText}`;
     const base = { key: subjectKey('ALLERGY', a.id, item.drug.hptCode), itemRef: item.ref, type: 'ALLERGY' as const };
     if (crossRow) {

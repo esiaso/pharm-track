@@ -2,8 +2,16 @@
  "about": "Agreed answers for cases.json on the starter release. Written by src/scripts/dss-same-answer.ts; review every change.",
  "release": {
   "version": "2026.12.1",
-  "sha256": "601be3e9477034a542ab149dac260360fa5e90a9509fdcace14d220bd85ec629",
-  "majorInteractionBlocks": true
+  "sha256": "01f3523f8d6264416bd988dbec50ecfe35370819146c93ac274fe1fff49c4f70",
+  "policy": {
+   "majorInteractionBlocks": true,
+   "allergyGrading": "CONFIRMED_SEVERE",
+   "facilities": {
+    "SAME-ANSWER-ANY-MATCH": {
+     "allergyGrading": "ANY_MATCH"
+    }
+   }
+  }
  },
  "sharedTypes": [
   "ALLERGY",
@@ -426,6 +434,56 @@
     "key": "DUPLICATE_THERAPY:GE10160+GE10160",
     "type": "DUPLICATE_THERAPY",
     "severity": "WARNING"
+   }
+  ]
+ },
+ "answersAnyMatch": {
+  "alg-02": [
+   {
+    "key": "ALLERGY:al-2:GE10160",
+    "type": "ALLERGY",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "alg-03": [
+   {
+    "key": "ALLERGY:al-3:GE10160",
+    "type": "ALLERGY",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "alg-15": [
+   {
+    "key": "ALLERGY:al-15:TST-DOXY",
+    "type": "ALLERGY",
+    "severity": "HARD_STOP"
+   }
+  ],
+  "mix-04": [
+   {
+    "key": "ALLERGY:al-m4:GE10403",
+    "type": "ALLERGY",
+    "severity": "HARD_STOP"
+   },
+   {
+    "key": "ALLERGY:al-m4:TST-NAP",
+    "type": "ALLERGY",
+    "severity": "HARD_STOP"
+   },
+   {
+    "key": "DUPLICATE_THERAPY:GE10403+TST-NAP",
+    "type": "DUPLICATE_THERAPY",
+    "severity": "WARNING"
+   },
+   {
+    "key": "INTERACTION:GE10403+GE10586",
+    "type": "INTERACTION",
+    "severity": "HARD_STOP"
+   },
+   {
+    "key": "INTERACTION:GE10586+TST-NAP",
+    "type": "INTERACTION",
+    "severity": "HARD_STOP"
    }
   ]
  }

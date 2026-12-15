@@ -184,6 +184,15 @@ describe('allergy classes and cross-reactivity', () => {
     expect(a!.severity).toBe('WARNING');
   });
 
+  it('a facility grading ANY_MATCH blocks every same-drug or same-class match, and still warns on cross-reactivity', () => {
+    const anyMatch = { ...withClasses, policy: { allergyGrading: 'ANY_MATCH' as const } };
+    const mild = amoxAllergy({ severity: 'MILD', verificationStatus: 'UNCONFIRMED' });
+    expect(runSafetyChecks(mild, [item(amoxicillin)], anyMatch)[0]!.severity).toBe('HARD_STOP');
+    expect(runSafetyChecks(mild, [item(flucloxacillin)], anyMatch)[0]!.severity).toBe('HARD_STOP');
+    expect(runSafetyChecks(mild, [item(ceftriaxone)], anyMatch)[0]!.severity).toBe('WARNING');
+    expect(runSafetyChecks(mild, [item(amoxicillin)], withClasses)[0]!.severity).toBe('WARNING');
+  });
+
   it('warns about a cross-reactive class, whatever the allergy severity', () => {
     const [a] = runSafetyChecks(amoxAllergy(), [item(ceftriaxone)], withClasses);
     expect(a).toMatchObject({ severity: 'WARNING', evidence: { ruleRef: 'x1' } });
