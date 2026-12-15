@@ -40,13 +40,15 @@ export interface PatientSafetyContext {
     id: string;
     agentType: 'DRUG' | 'DRUG_CLASS' | 'NON_DRUG';
     drugId?: string | null;
+    /** ATC code of the drug the patient is allergic to (for a DRUG allergy), used to find its allergy class. */
+    atcCode?: string | null;
     atcPrefix?: string | null;
     agentText: string;
     severity: 'MILD' | 'MODERATE' | 'SEVERE' | 'LIFE_THREATENING';
     verificationStatus: 'UNCONFIRMED' | 'CONFIRMED' | 'REFUTED';
   }[];
   /** Medicines the patient is currently taking (from medication history). */
-  activeMedications: { drugId: string; atcCode: string; genericName: string }[];
+  activeMedications: { drugId: string; atcCode: string; hptCode: string; genericName: string }[];
 }
 
 export interface ProposedItem {
@@ -59,7 +61,16 @@ export interface ProposedItem {
   route: string;
 }
 
-export interface InteractionRule {
+/** Where a rule row came from; every alert names it (DSS §4.6). */
+export interface RuleProvenance {
+  source?: string | null;
+  version?: string | null;
+  externalRef?: string | null;
+  /** Kind of source, for precedence: FACILITY_MTC over NATIONAL over LICENSED over STARTER. */
+  tier?: 'STARTER' | 'LICENSED' | 'NATIONAL' | 'FACILITY_MTC' | null;
+}
+
+export interface InteractionRule extends RuleProvenance {
   id: string;
   atcPrefixA: string;
   atcPrefixB: string;
@@ -68,7 +79,7 @@ export interface InteractionRule {
   management?: string | null;
 }
 
-export interface ContraindicationRule {
+export interface ContraindicationRule extends RuleProvenance {
   id: string;
   atcPrefix: string;
   diagnosisSystem: 'ICD10' | 'ICD11';
@@ -77,7 +88,7 @@ export interface ContraindicationRule {
   rationale: string;
 }
 
-export interface DoseLimit {
+export interface DoseLimit extends RuleProvenance {
   id: string;
   drugId?: string | null;
   atcPrefix?: string | null;
@@ -96,10 +107,46 @@ export interface DoseLimit {
   note?: string | null;
 }
 
+/**
+ * One row of an allergy class. MEMBER rows list the ATC prefixes in the class
+ * (an allergy to any member covers the whole class). CROSS_REACTIVE rows list
+ * a class that may cross-react: a warning rather than a stop.
+ */
+export interface AllergyClassRule extends RuleProvenance {
+  id: string;
+  classCode: string;
+  className: string;
+  relation: 'MEMBER' | 'CROSS_REACTIVE';
+  atcPrefix: string;
+  /** CROSS_REACTIVE rows: the name of the cross-reacting group, e.g. "cephalosporins". */
+  crossName?: string | null;
+  note?: string | null;
+  /** MEMBER rows: words that name the class or a member in free text (used by CliniTrack). */
+  terms?: string[];
+}
+
+/** Therapeutic groups where two different drugs are still duplicate therapy, and ATC prefixes that never are (exempt). */
+export interface DuplicateGroupRule extends RuleProvenance {
+  id: string;
+  groupName: string;
+  atcPrefix: string;
+  exempt: boolean;
+}
+
+export interface SafetyPolicy {
+  /** MAJOR interactions block like CONTRAINDICATED (DSS open item 5). Off: MAJOR is a warning. */
+  majorInteractionBlocks?: boolean;
+  /** How severe an allergy match is (per facility). Default CONFIRMED_SEVERE. */
+  allergyGrading?: 'CONFIRMED_SEVERE' | 'ANY_MATCH';
+}
+
 export interface SafetyRules {
   interactions: InteractionRule[];
   contraindications: ContraindicationRule[];
   doseLimits: DoseLimit[];
+  allergyClasses?: AllergyClassRule[];
+  duplicateGroups?: DuplicateGroupRule[];
+  policy?: SafetyPolicy;
 }
 
 export interface SafetyAlert {
@@ -109,6 +156,8 @@ export interface SafetyAlert {
   type: SafetyAlertType;
   severity: AlertSeverity;
   message: string;
+  /** The rule row that raised it and where that row came from. */
+  evidence?: { ruleRef: string; source: string; version?: string | null };
 }
 
 export interface SafetyOverride {

@@ -1,0 +1,1833 @@
+{
+ "about": "Shared test cases for the DSS 'same answer' test (DSS build prompt \u00a710). Codes starting TST- are test codes, not PPB HPT codes. Not clinical guidance.",
+ "formatVersion": 1,
+ "drugs": [
+  {
+   "hptCode": "GE10160",
+   "atcCode": "J01CA04",
+   "genericName": "Amoxicillin"
+  },
+  {
+   "hptCode": "GE10002",
+   "atcCode": "A10BA02",
+   "genericName": "Metformin"
+  },
+  {
+   "hptCode": "GE10586",
+   "atcCode": "B01AA03",
+   "genericName": "Warfarin",
+   "pregnancyRisk": "CONTRAINDICATED"
+  },
+  {
+   "hptCode": "GE10403",
+   "atcCode": "M01AE01",
+   "genericName": "Ibuprofen"
+  },
+  {
+   "hptCode": "GE10177",
+   "atcCode": "N02BE01",
+   "genericName": "Paracetamol"
+  },
+  {
+   "hptCode": "GE12856",
+   "atcCode": "N02AA01",
+   "genericName": "Morphine"
+  },
+  {
+   "hptCode": "GE10012",
+   "atcCode": "C08CA01",
+   "genericName": "Amlodipine"
+  },
+  {
+   "hptCode": "TST-SIMV",
+   "atcCode": "C10AA01",
+   "genericName": "Simvastatin"
+  },
+  {
+   "hptCode": "TST-ATOR",
+   "atcCode": "C10AA05",
+   "genericName": "Atorvastatin"
+  },
+  {
+   "hptCode": "TST-CLAR",
+   "atcCode": "J01FA09",
+   "genericName": "Clarithromycin"
+  },
+  {
+   "hptCode": "TST-ERY",
+   "atcCode": "J01FA01",
+   "genericName": "Erythromycin"
+  },
+  {
+   "hptCode": "TST-AZI",
+   "atcCode": "J01FA10",
+   "genericName": "Azithromycin"
+  },
+  {
+   "hptCode": "TST-ENAL",
+   "atcCode": "C09AA02",
+   "genericName": "Enalapril"
+  },
+  {
+   "hptCode": "TST-LOS",
+   "atcCode": "C09CA01",
+   "genericName": "Losartan"
+  },
+  {
+   "hptCode": "TST-SPIR",
+   "atcCode": "C03DA01",
+   "genericName": "Spironolactone"
+  },
+  {
+   "hptCode": "TST-DIAZ",
+   "atcCode": "N05BA01",
+   "genericName": "Diazepam"
+  },
+  {
+   "hptCode": "TST-MIDZ",
+   "atcCode": "N05CD08",
+   "genericName": "Midazolam"
+  },
+  {
+   "hptCode": "TST-TRAM",
+   "atcCode": "N02AX02",
+   "genericName": "Tramadol"
+  },
+  {
+   "hptCode": "TST-COD",
+   "atcCode": "R05DA04",
+   "genericName": "Codeine"
+  },
+  {
+   "hptCode": "TST-MTX",
+   "atcCode": "L01BA01",
+   "genericName": "Methotrexate"
+  },
+  {
+   "hptCode": "TST-SXT",
+   "atcCode": "J01EE01",
+   "genericName": "Co-trimoxazole"
+  },
+  {
+   "hptCode": "TST-AL",
+   "atcCode": "P01BF01",
+   "genericName": "Artemether/lumefantrine"
+  },
+  {
+   "hptCode": "TST-CIP",
+   "atcCode": "J01MA02",
+   "genericName": "Ciprofloxacin"
+  },
+  {
+   "hptCode": "TST-LEVO",
+   "atcCode": "J01MA12",
+   "genericName": "Levofloxacin"
+  },
+  {
+   "hptCode": "TST-FLUC",
+   "atcCode": "J02AC01",
+   "genericName": "Fluconazole"
+  },
+  {
+   "hptCode": "TST-METR",
+   "atcCode": "P01AB01",
+   "genericName": "Metronidazole"
+  },
+  {
+   "hptCode": "TST-ASA",
+   "atcCode": "B01AC06",
+   "genericName": "Aspirin"
+  },
+  {
+   "hptCode": "TST-CRO",
+   "atcCode": "J01DD04",
+   "genericName": "Ceftriaxone"
+  },
+  {
+   "hptCode": "TST-CXM",
+   "atcCode": "J01DC02",
+   "genericName": "Cefuroxime"
+  },
+  {
+   "hptCode": "TST-MEM",
+   "atcCode": "J01DH02",
+   "genericName": "Meropenem"
+  },
+  {
+   "hptCode": "TST-FLU",
+   "atcCode": "J01CF05",
+   "genericName": "Flucloxacillin"
+  },
+  {
+   "hptCode": "TST-DICL",
+   "atcCode": "M01AB05",
+   "genericName": "Diclofenac"
+  },
+  {
+   "hptCode": "TST-NAP",
+   "atcCode": "M01AE02",
+   "genericName": "Naproxen"
+  },
+  {
+   "hptCode": "TST-PRED",
+   "atcCode": "H02AB06",
+   "genericName": "Prednisolone"
+  },
+  {
+   "hptCode": "TST-HC",
+   "atcCode": "H02AB09",
+   "genericName": "Hydrocortisone"
+  },
+  {
+   "hptCode": "TST-ORS",
+   "atcCode": "A07CA",
+   "genericName": "Oral rehydration salts"
+  },
+  {
+   "hptCode": "TST-ORS2",
+   "atcCode": "A07CA",
+   "genericName": "Oral rehydration salts, low osmolarity"
+  },
+  {
+   "hptCode": "TST-NS",
+   "atcCode": "B05BB01",
+   "genericName": "Sodium chloride 0.9%"
+  },
+  {
+   "hptCode": "TST-NS2",
+   "atcCode": "B05BB01",
+   "genericName": "Sodium chloride 0.9% (500 ml)"
+  },
+  {
+   "hptCode": "TST-DOXY",
+   "atcCode": "J01AA02",
+   "genericName": "Doxycycline"
+  },
+  {
+   "hptCode": "TST-GENT",
+   "atcCode": "J01GB03",
+   "genericName": "Gentamicin"
+  },
+  {
+   "hptCode": "TST-CBZ",
+   "atcCode": "N03AF01",
+   "genericName": "Carbamazepine"
+  },
+  {
+   "hptCode": "TST-PHT",
+   "atcCode": "N03AB02",
+   "genericName": "Phenytoin"
+  },
+  {
+   "hptCode": "TST-RIVA",
+   "atcCode": "B01AF01",
+   "genericName": "Rivaroxaban"
+  },
+  {
+   "hptCode": "TST-ART",
+   "atcCode": "P01BE03",
+   "genericName": "Artesunate"
+  }
+ ],
+ "cases": [
+  {
+   "id": "clean-01",
+   "title": "Amlodipine alone",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "GE10012",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "clean-02",
+   "title": "Paracetamol at a normal dose",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "GE10177",
+     "dose": 1000,
+     "doseUnit": "mg",
+     "frequencyPerDay": 4,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "clean-03",
+   "title": "Amoxicillin, no allergy",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "GE10160",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "clean-04",
+   "title": "Metformin and amlodipine",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "GE10002",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "GE10012",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "clean-05",
+   "title": "Ceftriaxone with an allergy to sulfonamides",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [
+     {
+      "id": "al-c5",
+      "agentType": "DRUG_CLASS",
+      "agentText": "Sulfonamides",
+      "severity": "SEVERE",
+      "verificationStatus": "CONFIRMED",
+      "atcPrefix": "J01E"
+     }
+    ],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "TST-CRO",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "ddi-01",
+   "title": "Warfarin with ibuprofen",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "GE10586",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "GE10403",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "ddi-02",
+   "title": "Warfarin with aspirin",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "GE10586",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "TST-ASA",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "ddi-03",
+   "title": "Warfarin with metronidazole",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "GE10586",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "TST-METR",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "ddi-04",
+   "title": "Warfarin with co-trimoxazole",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "GE10586",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "TST-SXT",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "ddi-05",
+   "title": "Warfarin with fluconazole",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "GE10586",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "TST-FLUC",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "ddi-06",
+   "title": "Warfarin with ciprofloxacin",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "GE10586",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "TST-CIP",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "ddi-07",
+   "title": "Warfarin with clarithromycin",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "GE10586",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "TST-CLAR",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "ddi-08",
+   "title": "Simvastatin with clarithromycin",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "TST-SIMV",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "TST-CLAR",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "ddi-09",
+   "title": "Simvastatin with erythromycin",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "TST-SIMV",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "TST-ERY",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "ddi-10",
+   "title": "Enalapril with spironolactone",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "TST-ENAL",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "TST-SPIR",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "ddi-11",
+   "title": "Enalapril with diclofenac",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "TST-ENAL",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "TST-DICL",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "ddi-12",
+   "title": "Morphine with diazepam",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "GE12856",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "TST-DIAZ",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "ddi-13",
+   "title": "Ibuprofen with aspirin",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "GE10403",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "TST-ASA",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "ddi-14",
+   "title": "Methotrexate with co-trimoxazole",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "TST-MTX",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "TST-SXT",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "ddi-15",
+   "title": "Artemether/lumefantrine with azithromycin",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "TST-AL",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "TST-AZI",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "ddi-16",
+   "title": "Artemether/lumefantrine with levofloxacin",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "TST-AL",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "TST-LEVO",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "ddi-17",
+   "title": "Ibuprofen then warfarin (order does not matter)",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "GE10403",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "GE10586",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "ddi-cur-01",
+   "title": "Ibuprofen for a patient taking warfarin",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": [
+     "GE10586"
+    ]
+   },
+   "lines": [
+    {
+     "hptCode": "GE10403",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "ddi-cur-02",
+   "title": "Clarithromycin for a patient taking simvastatin",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": [
+     "TST-SIMV"
+    ]
+   },
+   "lines": [
+    {
+     "hptCode": "TST-CLAR",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "ddi-cur-03",
+   "title": "Diazepam for a patient taking tramadol",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": [
+     "TST-TRAM"
+    ]
+   },
+   "lines": [
+    {
+     "hptCode": "TST-DIAZ",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "ddi-cur-04",
+   "title": "Spironolactone for a patient taking enalapril",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": [
+     "TST-ENAL"
+    ]
+   },
+   "lines": [
+    {
+     "hptCode": "TST-SPIR",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "ddi-cur-05",
+   "title": "Azithromycin for a patient taking artemether/lumefantrine",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": [
+     "TST-AL"
+    ]
+   },
+   "lines": [
+    {
+     "hptCode": "TST-AZI",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "ddi-none-01",
+   "title": "Midazolam with paracetamol: no interaction",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "TST-MIDZ",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "GE10177",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "alg-01",
+   "title": "Amoxicillin, confirmed severe amoxicillin allergy",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [
+     {
+      "id": "al-1",
+      "agentType": "DRUG",
+      "agentText": "Amoxicillin",
+      "severity": "SEVERE",
+      "verificationStatus": "CONFIRMED",
+      "hptCode": "GE10160"
+     }
+    ],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "GE10160",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "alg-02",
+   "title": "Amoxicillin, unconfirmed severe amoxicillin allergy",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [
+     {
+      "id": "al-2",
+      "agentType": "DRUG",
+      "agentText": "Amoxicillin",
+      "severity": "SEVERE",
+      "verificationStatus": "UNCONFIRMED",
+      "hptCode": "GE10160"
+     }
+    ],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "GE10160",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "alg-03",
+   "title": "Amoxicillin, confirmed mild amoxicillin allergy",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [
+     {
+      "id": "al-3",
+      "agentType": "DRUG",
+      "agentText": "Amoxicillin",
+      "severity": "MILD",
+      "verificationStatus": "CONFIRMED",
+      "hptCode": "GE10160"
+     }
+    ],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "GE10160",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "alg-04",
+   "title": "Amoxicillin, refuted allergy",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [
+     {
+      "id": "al-4",
+      "agentType": "DRUG",
+      "agentText": "Amoxicillin",
+      "severity": "SEVERE",
+      "verificationStatus": "REFUTED",
+      "hptCode": "GE10160"
+     }
+    ],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "GE10160",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "alg-05",
+   "title": "Flucloxacillin, confirmed severe penicillin class allergy",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [
+     {
+      "id": "al-5",
+      "agentType": "DRUG_CLASS",
+      "agentText": "Penicillins",
+      "severity": "SEVERE",
+      "verificationStatus": "CONFIRMED",
+      "atcPrefix": "J01C"
+     }
+    ],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "TST-FLU",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "alg-06",
+   "title": "Flucloxacillin, confirmed severe amoxicillin allergy (same class)",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [
+     {
+      "id": "al-6",
+      "agentType": "DRUG",
+      "agentText": "Amoxicillin",
+      "severity": "SEVERE",
+      "verificationStatus": "CONFIRMED",
+      "hptCode": "GE10160"
+     }
+    ],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "TST-FLU",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "alg-07",
+   "title": "Ceftriaxone, amoxicillin allergy (cross-reactive)",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [
+     {
+      "id": "al-7",
+      "agentType": "DRUG",
+      "agentText": "Amoxicillin",
+      "severity": "SEVERE",
+      "verificationStatus": "CONFIRMED",
+      "hptCode": "GE10160"
+     }
+    ],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "TST-CRO",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "alg-08",
+   "title": "Meropenem, penicillin class allergy (cross-reactive)",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [
+     {
+      "id": "al-8",
+      "agentType": "DRUG_CLASS",
+      "agentText": "Penicillins",
+      "severity": "SEVERE",
+      "verificationStatus": "CONFIRMED",
+      "atcPrefix": "J01C"
+     }
+    ],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "TST-MEM",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "alg-09",
+   "title": "Amoxicillin, cefuroxime allergy (cross-reactive)",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [
+     {
+      "id": "al-9",
+      "agentType": "DRUG",
+      "agentText": "Cefuroxime",
+      "severity": "SEVERE",
+      "verificationStatus": "CONFIRMED",
+      "hptCode": "TST-CXM"
+     }
+    ],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "GE10160",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "alg-10",
+   "title": "Co-trimoxazole, sulfonamide class allergy",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [
+     {
+      "id": "al-10",
+      "agentType": "DRUG_CLASS",
+      "agentText": "Sulfonamides",
+      "severity": "SEVERE",
+      "verificationStatus": "CONFIRMED",
+      "atcPrefix": "J01E"
+     }
+    ],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "TST-SXT",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "alg-11",
+   "title": "Aspirin, ibuprofen allergy (NSAIDs class)",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [
+     {
+      "id": "al-11",
+      "agentType": "DRUG",
+      "agentText": "Ibuprofen",
+      "severity": "SEVERE",
+      "verificationStatus": "CONFIRMED",
+      "hptCode": "GE10403"
+     }
+    ],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "TST-ASA",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "alg-12",
+   "title": "Codeine, morphine allergy (opioids class)",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [
+     {
+      "id": "al-12",
+      "agentType": "DRUG",
+      "agentText": "Morphine",
+      "severity": "SEVERE",
+      "verificationStatus": "CONFIRMED",
+      "hptCode": "GE12856"
+     }
+    ],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "TST-COD",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "alg-13",
+   "title": "Phenytoin, carbamazepine allergy (aromatic antiepileptics)",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [
+     {
+      "id": "al-13",
+      "agentType": "DRUG",
+      "agentText": "Carbamazepine",
+      "severity": "SEVERE",
+      "verificationStatus": "CONFIRMED",
+      "hptCode": "TST-CBZ"
+     }
+    ],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "TST-PHT",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "alg-14",
+   "title": "Losartan, enalapril allergy (not in the ACE inhibitor class)",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [
+     {
+      "id": "al-14",
+      "agentType": "DRUG",
+      "agentText": "Enalapril",
+      "severity": "SEVERE",
+      "verificationStatus": "CONFIRMED",
+      "hptCode": "TST-ENAL"
+     }
+    ],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "TST-LOS",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "alg-15",
+   "title": "Doxycycline, unconfirmed tetracycline class allergy",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [
+     {
+      "id": "al-15",
+      "agentType": "DRUG_CLASS",
+      "agentText": "Tetracyclines",
+      "severity": "SEVERE",
+      "verificationStatus": "UNCONFIRMED",
+      "atcPrefix": "J01AA"
+     }
+    ],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "TST-DOXY",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "alg-16",
+   "title": "Artesunate, artemether/lumefantrine allergy (artemisinins)",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [
+     {
+      "id": "al-16",
+      "agentType": "DRUG",
+      "agentText": "Artemether/lumefantrine",
+      "severity": "SEVERE",
+      "verificationStatus": "CONFIRMED",
+      "hptCode": "TST-AL"
+     }
+    ],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "TST-ART",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "alg-17",
+   "title": "Gentamicin, non-drug allergy only",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [
+     {
+      "id": "al-17",
+      "agentType": "NON_DRUG",
+      "agentText": "Latex",
+      "severity": "SEVERE",
+      "verificationStatus": "CONFIRMED"
+     }
+    ],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "TST-GENT",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "dup-01",
+   "title": "Ibuprofen and naproxen (same chemical subgroup)",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "GE10403",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "TST-NAP",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "dup-02",
+   "title": "Ibuprofen and diclofenac (NSAIDs group)",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "GE10403",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "TST-DICL",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "dup-03",
+   "title": "Enalapril and losartan (renin-angiotensin group)",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "TST-ENAL",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "TST-LOS",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "dup-04",
+   "title": "Diazepam and midazolam (benzodiazepines group)",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "TST-DIAZ",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "TST-MIDZ",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "dup-05",
+   "title": "Prednisolone and hydrocortisone (systemic corticosteroids)",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "TST-PRED",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "TST-HC",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "dup-06",
+   "title": "Warfarin and rivaroxaban (oral anticoagulants)",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "GE10586",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "TST-RIVA",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "dup-07",
+   "title": "Morphine and tramadol (opioids)",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "GE12856",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "TST-TRAM",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "dup-08",
+   "title": "Two oral rehydration salts (exempt)",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "TST-ORS",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "TST-ORS2",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "dup-09",
+   "title": "Two sodium chloride bags (exempt)",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "TST-NS",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "TST-NS2",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "dup-10",
+   "title": "Amlodipine for a patient already taking amlodipine",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": [
+     "GE10012"
+    ]
+   },
+   "lines": [
+    {
+     "hptCode": "GE10012",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "dup-11",
+   "title": "Atorvastatin for a patient taking simvastatin",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": [
+     "TST-SIMV"
+    ]
+   },
+   "lines": [
+    {
+     "hptCode": "TST-ATOR",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "dup-12",
+   "title": "Ciprofloxacin and levofloxacin",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "TST-CIP",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "TST-LEVO",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "mix-01",
+   "title": "Ibuprofen with a gastric ulcer (contraindication)",
+   "patient": {
+    "diagnoses": [
+     {
+      "system": "ICD10",
+      "code": "K25.9"
+     }
+    ],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "GE10403",
+     "dose": 400,
+     "doseUnit": "mg",
+     "frequencyPerDay": 3,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "mix-02",
+   "title": "Paracetamol above the adult maximum",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": [],
+    "ageMonths": 480
+   },
+   "lines": [
+    {
+     "hptCode": "GE10177",
+     "dose": 1500,
+     "doseUnit": "mg",
+     "frequencyPerDay": 4,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "mix-03",
+   "title": "Warfarin in pregnancy",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": [],
+    "pregnant": true
+   },
+   "lines": [
+    {
+     "hptCode": "GE10586",
+     "dose": 5,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "mix-04",
+   "title": "Warfarin, ibuprofen and naproxen for a patient with an NSAID allergy",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [
+     {
+      "id": "al-m4",
+      "agentType": "DRUG_CLASS",
+      "agentText": "NSAIDs",
+      "severity": "MODERATE",
+      "verificationStatus": "CONFIRMED",
+      "atcPrefix": "M01A"
+     }
+    ],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "GE10586",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "GE10403",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "TST-NAP",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "mix-05",
+   "title": "Clarithromycin, simvastatin and erythromycin",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "TST-CLAR",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "TST-SIMV",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "TST-ERY",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "mix-06",
+   "title": "Ceftriaxone and gentamicin for a patient with penicillin allergy taking warfarin",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [
+     {
+      "id": "al-m6",
+      "agentType": "DRUG_CLASS",
+      "agentText": "Penicillins",
+      "severity": "SEVERE",
+      "verificationStatus": "CONFIRMED",
+      "atcPrefix": "J01C"
+     }
+    ],
+    "currentMedicines": [
+     "GE10586"
+    ]
+   },
+   "lines": [
+    {
+     "hptCode": "TST-CRO",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "TST-GENT",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  },
+  {
+   "id": "mix-07",
+   "title": "Same drug on two lines (amoxicillin twice)",
+   "patient": {
+    "diagnoses": [],
+    "allergies": [],
+    "currentMedicines": []
+   },
+   "lines": [
+    {
+     "hptCode": "GE10160",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    },
+    {
+     "hptCode": "GE10160",
+     "dose": 1,
+     "doseUnit": "mg",
+     "frequencyPerDay": 1,
+     "route": "ORAL"
+    }
+   ]
+  }
+ ]
+}

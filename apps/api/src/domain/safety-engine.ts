@@ -1,11 +1,16 @@
 import { atcChemicalSubgroup, atcMatches } from './codes';
+import { allergyAlertSeverity, drugKey, INTERACTION_RANK, interactionAlertSeverity, pairKey, SEVERITY_RANK, subjectKey } from './dss-alert-key';
+import { resolvePrecedence } from './knowledge-release';
 import { HARD_STOP_REASON_MIN } from './types';
 import type {
   AlertSeverity,
+  AllergyClassRule,
   DoseLimit,
+  DuplicateGroupRule,
   OverridePolicy,
   PatientSafetyContext,
   ProposedItem,
+  RuleProvenance,
   SafetyAlert,
   SafetyOverride,
   SafetyRules,
@@ -17,29 +22,40 @@ import type {
  *
  * Used by CliniTrack's prescription pad (real-time check before signing) and
  * again by PharmTrack at pharmacist verification.
+ *
+ * Alert keys follow the format shared with CliniTrack (dss-alert-key.ts), so
+ * an override given in one system is recognised in the other. When several
+ * rows raise the same key, the most severe one is kept.
  */
 export function runSafetyChecks(
   patient: PatientSafetyContext,
   items: ProposedItem[],
-  rules: SafetyRules,
+  allRules: SafetyRules,
 ): SafetyAlert[] {
+  // Where sources hold the same rule, the highest tier wins (DSS §4.6), as in a knowledge release.
+  const rules = resolvePrecedence(allRules);
   const alerts: SafetyAlert[] = [];
   for (const item of items) {
     alerts.push(
       ...checkFormulary(item),
-      ...checkAllergies(patient, item),
+      ...checkAllergies(patient, item, rules.allergyClasses ?? [], rules.policy?.allergyGrading ?? 'CONFIRMED_SEVERE'),
       ...checkContraindications(patient, item, rules),
       ...checkDoseLimits(patient, item, rules.doseLimits),
       ...checkReproductive(patient, item),
     );
   }
-  alerts.push(...checkInteractions(patient, items, rules), ...checkDuplicateTherapy(patient, items));
+  alerts.push(...checkInteractions(patient, items, rules), ...checkDuplicateTherapy(patient, items, rules.duplicateGroups ?? []));
   return dedupe(alerts);
+}
+
+/** Who stands behind a rule row: its source (and version), for the alert. */
+function evidence(ruleRef: string, r: RuleProvenance): SafetyAlert['evidence'] {
+  return { ruleRef, source: r.source?.trim() || 'Unattributed (entered before sources were recorded)', version: r.version ?? null };
 }
 
 function checkFormulary(item: ProposedItem): SafetyAlert[] {
   const { drug } = item;
-  const base = { itemRef: item.ref, type: 'FORMULARY' as const, key: `FORMULARY:${item.ref}:${drug.id}` };
+  const base = { itemRef: item.ref, type: 'FORMULARY' as const, key: drugKey('FORMULARY', drug.hptCode) };
   switch (drug.formularyStatus) {
     case 'DISCONTINUED':
       return [{ ...base, severity: 'HARD_STOP', message: `${drug.genericName} is discontinued and cannot be prescribed.` }];
@@ -52,24 +68,42 @@ function checkFormulary(item: ProposedItem): SafetyAlert[] {
   }
 }
 
-function checkAllergies(patient: PatientSafetyContext, item: ProposedItem): SafetyAlert[] {
+/** The allergy classes an allergen (a drug's ATC code or a class prefix) belongs to. */
+function classesOf(allergen: string | null | undefined, classes: AllergyClassRule[]): Set<string> {
+  const out = new Set<string>();
+  if (!allergen) return out;
+  for (const c of classes) if (c.relation === 'MEMBER' && atcMatches(c.atcPrefix, allergen)) out.add(c.classCode);
+  return out;
+}
+
+function checkAllergies(patient: PatientSafetyContext, item: ProposedItem, classes: AllergyClassRule[], grading: 'CONFIRMED_SEVERE' | 'ANY_MATCH'): SafetyAlert[] {
   const out: SafetyAlert[] = [];
   for (const a of patient.allergies) {
     if (a.agentType === 'NON_DRUG' || a.verificationStatus === 'REFUTED') continue;
-    const byDrug = a.drugId != null && a.drugId === item.drug.id;
-    const byClass = a.atcPrefix != null && atcMatches(a.atcPrefix, item.drug.atcCode);
-    if (!byDrug && !byClass) continue;
-    const severe = a.severity === 'SEVERE' || a.severity === 'LIFE_THREATENING';
-    const severity: AlertSeverity = severe && a.verificationStatus === 'CONFIRMED' ? 'HARD_STOP' : 'WARNING';
-    out.push({
-      key: `ALLERGY:${item.ref}:${a.id}`,
-      itemRef: item.ref,
-      type: 'ALLERGY',
-      severity,
-      message: `Patient has a recorded ${a.severity.toLowerCase().replace('_', '-')} allergy to ${a.agentText}${
-        byClass && !byDrug ? ` (same class as ${item.drug.genericName})` : ''
-      }.`,
-    });
+    const atc = item.drug.atcCode;
+    const byDrug = (a.drugId != null && a.drugId === item.drug.id) || (!!a.atcCode && a.atcCode.toUpperCase() === atc.toUpperCase());
+    const byPrefix = a.atcPrefix != null && atcMatches(a.atcPrefix, atc);
+    const allergenClasses = classesOf(a.atcCode ?? a.atcPrefix, classes);
+    const classRow = !byDrug && !byPrefix ? classes.find((c) => c.relation === 'MEMBER' && allergenClasses.has(c.classCode) && atcMatches(c.atcPrefix, atc)) : undefined;
+    const crossRow =
+      !byDrug && !byPrefix && !classRow ? classes.find((c) => c.relation === 'CROSS_REACTIVE' && allergenClasses.has(c.classCode) && atcMatches(c.atcPrefix, atc)) : undefined;
+    if (!byDrug && !byPrefix && !classRow && !crossRow) continue;
+
+    const graded: AlertSeverity = allergyAlertSeverity(byDrug ? 'SAME_DRUG' : 'SAME_CLASS', a, grading);
+    const recorded = `Patient has a recorded ${a.severity.toLowerCase().replace('_', '-')} allergy to ${a.agentText}`;
+    const base = { key: subjectKey('ALLERGY', a.id, item.drug.hptCode), itemRef: item.ref, type: 'ALLERGY' as const };
+    if (crossRow) {
+      out.push({
+        ...base,
+        severity: 'WARNING',
+        message: `${recorded}. ${item.drug.genericName} is in a class that may cross-react (${crossRow.crossName ?? crossRow.atcPrefix}).${crossRow.note ? ` ${crossRow.note}` : ''}`,
+        evidence: evidence(crossRow.id, crossRow),
+      });
+    } else if (classRow) {
+      out.push({ ...base, severity: graded, message: `${recorded} (${item.drug.genericName} is in the same class: ${classRow.className.toLowerCase()}).`, evidence: evidence(classRow.id, classRow) });
+    } else {
+      out.push({ ...base, severity: graded, message: `${recorded}${byPrefix && !byDrug ? ` (same class as ${item.drug.genericName})` : ''}.` });
+    }
   }
   return out;
 }
@@ -83,91 +117,119 @@ function checkContraindications(patient: PatientSafetyContext, item: ProposedIte
     );
     if (!dx) continue;
     out.push({
-      key: `CONTRAINDICATION:${item.ref}:${r.id}`,
+      key: subjectKey('CONTRAINDICATION', dx.code.toUpperCase(), item.drug.hptCode),
       itemRef: item.ref,
       type: 'CONTRAINDICATION',
       severity: r.severity,
       message: `${item.drug.genericName} is contraindicated with diagnosis ${dx.code}: ${r.rationale}`,
+      evidence: evidence(r.id, r),
     });
   }
   return out;
 }
 
-const INTERACTION_SEVERITY: Record<string, AlertSeverity> = {
-  MINOR: 'INFO',
-  MODERATE: 'WARNING',
-  MAJOR: 'WARNING',
-  CONTRAINDICATED: 'HARD_STOP',
-};
-
 function checkInteractions(patient: PatientSafetyContext, items: ProposedItem[], rules: SafetyRules): SafetyAlert[] {
   const out: SafetyAlert[] = [];
+  const policy = { majorBlocks: !!rules.policy?.majorInteractionBlocks };
   const pairMatches = (a: string, b: string, pa: string, pb: string) =>
     (atcMatches(pa, a) && atcMatches(pb, b)) || (atcMatches(pb, a) && atcMatches(pa, b));
+  /** The most severe row for a pair (then the most specific, then by id, so the answer is stable). */
+  const worst = (a: string, b: string) =>
+    rules.interactions
+      .filter((r) => pairMatches(a, b, r.atcPrefixA, r.atcPrefixB))
+      .sort((x, y) => INTERACTION_RANK[x.severity] - INTERACTION_RANK[y.severity] || y.atcPrefixA.length + y.atcPrefixB.length - (x.atcPrefixA.length + x.atcPrefixB.length) || x.id.localeCompare(y.id))[0];
 
   for (let i = 0; i < items.length; i++) {
     const item = items[i]!;
     // Against the other proposed items (each pair once).
     for (let j = i + 1; j < items.length; j++) {
       const other = items[j]!;
-      for (const r of rules.interactions) {
-        if (!pairMatches(item.drug.atcCode, other.drug.atcCode, r.atcPrefixA, r.atcPrefixB)) continue;
-        out.push({
-          key: `INTERACTION:${item.ref}:${other.ref}:${r.id}`,
-          itemRef: item.ref,
-          type: 'INTERACTION',
-          severity: INTERACTION_SEVERITY[r.severity]!,
-          message: `${item.drug.genericName} + ${other.drug.genericName}: ${r.description}${r.management ? ` ${r.management}` : ''}`,
-        });
-      }
+      const r = worst(item.drug.atcCode, other.drug.atcCode);
+      if (!r) continue;
+      out.push({
+        key: pairKey('INTERACTION', item.drug.hptCode, other.drug.hptCode),
+        itemRef: item.ref,
+        type: 'INTERACTION',
+        severity: interactionAlertSeverity(r.severity, policy),
+        message: `${item.drug.genericName} + ${other.drug.genericName}: ${r.description}${r.management ? ` ${r.management}` : ''}`,
+        evidence: evidence(r.id, r),
+      });
     }
     // Against current medications.
     for (const med of patient.activeMedications) {
       if (med.drugId === item.drug.id) continue; // handled by duplicate therapy
-      for (const r of rules.interactions) {
-        if (!pairMatches(item.drug.atcCode, med.atcCode, r.atcPrefixA, r.atcPrefixB)) continue;
-        out.push({
-          key: `INTERACTION:${item.ref}:active-${med.drugId}:${r.id}`,
-          itemRef: item.ref,
-          type: 'INTERACTION',
-          severity: INTERACTION_SEVERITY[r.severity]!,
-          message: `${item.drug.genericName} + current medication ${med.genericName}: ${r.description}${
-            r.management ? ` ${r.management}` : ''
-          }`,
-        });
-      }
+      const r = worst(item.drug.atcCode, med.atcCode);
+      if (!r) continue;
+      out.push({
+        key: pairKey('INTERACTION', item.drug.hptCode, med.hptCode),
+        itemRef: item.ref,
+        type: 'INTERACTION',
+        severity: interactionAlertSeverity(r.severity, policy),
+        message: `${item.drug.genericName} + current medication ${med.genericName}: ${r.description}${r.management ? ` ${r.management}` : ''}`,
+        evidence: evidence(r.id, r),
+      });
     }
   }
   return out;
 }
 
-function checkDuplicateTherapy(patient: PatientSafetyContext, items: ProposedItem[]): SafetyAlert[] {
+/**
+ * Why two drugs are duplicate therapy, or null. Same drug, same substance,
+ * same ATC chemical subgroup (level 4), or both in a therapeutic group.
+ * An exempt prefix (fluids, minerals, antidotes) is never a duplicate.
+ */
+export function duplicateReason(
+  a: { id: string; atcCode: string },
+  b: { id: string; atcCode: string },
+  groups: DuplicateGroupRule[],
+): { why: 'SAME_DRUG' | 'SAME_SUBSTANCE' | 'SAME_SUBGROUP' | 'GROUP'; group?: DuplicateGroupRule } | null {
+  const x = a.atcCode.toUpperCase();
+  const y = b.atcCode.toUpperCase();
+  if (groups.some((g) => g.exempt && (atcMatches(g.atcPrefix, x) || atcMatches(g.atcPrefix, y)))) return null;
+  if (a.id === b.id) return { why: 'SAME_DRUG' };
+  if (x === y) return { why: 'SAME_SUBSTANCE' };
+  if (x.length >= 5 && y.length >= 5 && atcChemicalSubgroup(x) === atcChemicalSubgroup(y)) return { why: 'SAME_SUBGROUP' };
+  const names = new Set(groups.filter((g) => !g.exempt && atcMatches(g.atcPrefix, x)).map((g) => g.groupName));
+  const group = groups.find((g) => !g.exempt && names.has(g.groupName) && atcMatches(g.atcPrefix, y));
+  return group ? { why: 'GROUP', group } : null;
+}
+
+function checkDuplicateTherapy(patient: PatientSafetyContext, items: ProposedItem[], groups: DuplicateGroupRule[]): SafetyAlert[] {
   const out: SafetyAlert[] = [];
+  const describe = (r: NonNullable<ReturnType<typeof duplicateReason>>) => `both in the therapeutic group ${r.group!.groupName}`;
   for (let i = 0; i < items.length; i++) {
     const item = items[i]!;
-    const group = atcChemicalSubgroup(item.drug.atcCode);
     for (let j = i + 1; j < items.length; j++) {
       const other = items[j]!;
-      if (atcChemicalSubgroup(other.drug.atcCode) !== group) continue;
+      const r = duplicateReason(item.drug, other.drug, groups);
+      if (!r) continue;
       out.push({
-        key: `DUPLICATE:${item.ref}:${other.ref}`,
-        itemRef: item.ref,
-        type: 'DUPLICATE_THERAPY',
-        severity: 'WARNING',
-        message: `${item.drug.genericName} and ${other.drug.genericName} are in the same therapeutic group (${group}).`,
-      });
-    }
-    for (const med of patient.activeMedications) {
-      if (atcChemicalSubgroup(med.atcCode) !== group) continue;
-      out.push({
-        key: `DUPLICATE:${item.ref}:active-${med.drugId}`,
+        key: pairKey('DUPLICATE_THERAPY', item.drug.hptCode, other.drug.hptCode),
         itemRef: item.ref,
         type: 'DUPLICATE_THERAPY',
         severity: 'WARNING',
         message:
-          med.drugId === item.drug.id
+          r.why === 'GROUP'
+            ? `${item.drug.genericName} and ${other.drug.genericName} are ${describe(r)}.`
+            : `${item.drug.genericName} and ${other.drug.genericName} are in the same therapeutic group (${atcChemicalSubgroup(item.drug.atcCode)}).`,
+        ...(r.group ? { evidence: evidence(r.group.id, r.group) } : {}),
+      });
+    }
+    for (const med of patient.activeMedications) {
+      const r = duplicateReason(item.drug, { id: med.drugId, atcCode: med.atcCode }, groups);
+      if (!r) continue;
+      out.push({
+        key: pairKey('DUPLICATE_THERAPY', item.drug.hptCode, med.hptCode),
+        itemRef: item.ref,
+        type: 'DUPLICATE_THERAPY',
+        severity: 'WARNING',
+        message:
+          r.why === 'SAME_DRUG'
             ? `Patient is already taking ${med.genericName}.`
-            : `Patient is already taking ${med.genericName}, in the same therapeutic group as ${item.drug.genericName}.`,
+            : r.why === 'GROUP'
+              ? `Patient is already taking ${med.genericName}; it and ${item.drug.genericName} are ${describe(r)}.`
+              : `Patient is already taking ${med.genericName}, in the same therapeutic group as ${item.drug.genericName}.`,
+        ...(r.group ? { evidence: evidence(r.group.id, r.group) } : {}),
       });
     }
   }
@@ -203,19 +265,21 @@ function checkDoseLimits(patient: PatientSafetyContext, item: ProposedItem, limi
     const scope = describeScope(l);
     if (l.maxSingleDose != null && item.dose > l.maxSingleDose * factor) {
       out.push({
-        key: `DOSE:${item.ref}:${l.id}:single`,
+        key: subjectKey('DOSE_LIMIT', `${l.id}/single`, item.drug.hptCode),
         itemRef: item.ref,
         type: 'DOSE_LIMIT',
         severity: l.severity,
+        evidence: evidence(l.id, l),
         message: `Single dose ${item.dose} ${unit} exceeds the maximum ${round(l.maxSingleDose * factor)} ${unit}${scope}.`,
       });
     }
     if (l.maxDailyDose != null && daily > l.maxDailyDose * factor) {
       out.push({
-        key: `DOSE:${item.ref}:${l.id}:daily`,
+        key: subjectKey('DOSE_LIMIT', `${l.id}/daily`, item.drug.hptCode),
         itemRef: item.ref,
         type: 'DOSE_LIMIT',
         severity: l.severity,
+        evidence: evidence(l.id, l),
         message: `Daily dose ${round(daily)} ${unit} exceeds the maximum ${round(l.maxDailyDose * factor)} ${unit}/day${scope}.`,
       });
     }
@@ -246,7 +310,7 @@ function checkReproductive(patient: PatientSafetyContext, item: ProposedItem): S
     const sev = REPRO_SEVERITY[item.drug.pregnancyRisk];
     if (sev)
       out.push({
-        key: `PREGNANCY:${item.ref}`,
+        key: drugKey('PREGNANCY', item.drug.hptCode),
         itemRef: item.ref,
         type: 'PREGNANCY',
         severity: sev,
@@ -257,7 +321,7 @@ function checkReproductive(patient: PatientSafetyContext, item: ProposedItem): S
     const sev = REPRO_SEVERITY[item.drug.lactationRisk];
     if (sev)
       out.push({
-        key: `LACTATION:${item.ref}`,
+        key: drugKey('LACTATION', item.drug.hptCode),
         itemRef: item.ref,
         type: 'LACTATION',
         severity: sev,
@@ -267,9 +331,14 @@ function checkReproductive(patient: PatientSafetyContext, item: ProposedItem): S
   return out;
 }
 
+/** One alert per line and key: the most severe wins, then the first raised. */
 function dedupe(alerts: SafetyAlert[]): SafetyAlert[] {
   const seen = new Map<string, SafetyAlert>();
-  for (const a of alerts) if (!seen.has(a.key)) seen.set(a.key, a);
+  for (const a of alerts) {
+    const k = `${a.itemRef}\u0000${a.key}`;
+    const prev = seen.get(k);
+    if (!prev || SEVERITY_RANK[a.severity] < SEVERITY_RANK[prev.severity]) seen.set(k, a);
+  }
   return [...seen.values()];
 }
 

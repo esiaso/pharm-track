@@ -16,6 +16,7 @@ import { RefillsModule } from './refills/refills.module';
 import { ReportsModule } from './reports/reports.module';
 import { SafetyModule } from './safety/safety.module';
 import { ContentModule } from './content/content.module';
+import { DssModule } from './dss/dss.module';
 import { PatientAccessInterceptor } from './common/patient-access';
 import { FhirModule } from './fhir/fhir.module';
 import { PrivacyModule } from './privacy/privacy.module';
@@ -53,6 +54,7 @@ class HealthController {
     AuditModule,
     IntegrationsModule,
     ContentModule,
+    DssModule,
     SafetyModule,
     FormularyModule,
     RecordsModule,

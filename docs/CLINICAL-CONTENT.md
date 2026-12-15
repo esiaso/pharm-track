@@ -84,7 +84,10 @@ master.
 ## Safety rule sets
 
 A rule set is one file of one kind of rule from one **source** (for example
-"Facility MTC" version 2026.1).
+"Facility MTC" version 2026.1), with a **kind of source**: Facility MTC,
+National guideline or list, or Licensed knowledge base (default). When two
+sources hold the same rule, the facility MTC rule is used, then the national
+one, then the licensed one (see [dss/README.md](dss/README.md#knowledge-sources-and-precedence)).
 
 1. A pharmacist loads it. Every row must be valid, every ATC code or class must
    be in the loaded (not retired) ATC list, and dose limits for one product must
@@ -107,10 +110,28 @@ active" and are not part of any set.
 | Interactions | `atc_a`, `atc_b`, `severity` (MINOR, MODERATE, MAJOR, CONTRAINDICATED), `description`, `management`, `ref` |
 | Contraindications | `atc`, `diagnosis_system` (ICD10 default, or ICD11), `diagnosis_code` (code or prefix), `severity` (INFO, WARNING, HARD_STOP), `rationale`, `ref` |
 | Dose limits | `hpt_code` **or** `atc`, `route`, `min_age_months`, `max_age_months`, `min_weight_kg`, `max_weight_kg`, `crcl_below`, `hepatic_impairment` (yes/no), `dose_unit`, `per_kg` (yes/no), `max_single_dose`, `max_daily_dose`, `severity` (default WARNING), `note`, `ref` |
+| Allergy classes and cross-reactivity | `class_code` (e.g. PENICILLINS), `class_name`, `relation` (MEMBER: the ATC prefix is in the class; CROSS_REACTIVE: it may cross-react, a warning), `atc`, `cross_name` (CROSS_REACTIVE rows, e.g. "cephalosporins"), `note`, `terms` (MEMBER rows: words naming the class in free text, separated by `\|`), `ref` |
+| Duplicate-therapy groups | `group_name`, `atc`, `exempt` (yes: never duplicate therapy, e.g. fluids and minerals), `ref` |
+
+An allergy to one member of a class covers the whole class, graded like any
+allergy (confirmed severe or life-threatening blocks, otherwise a warning). A
+drug in a cross-reactive class gives a warning. Two different drugs under
+prefixes of the same group are duplicate therapy, as are two drugs of the same
+ATC chemical subgroup; exempt prefixes never are.
 
 How severities become alerts is described under *Safety policy* in
 [ARCHITECTURE.md](ARCHITECTURE.md). Download an active set as CSV to edit it
 and load the next version.
+
+Every alert names the rule row that raised it, with its source and version.
+
+### Knowledge releases
+
+The **Knowledge releases** tab publishes a numbered copy of every active rule
+for CliniTrack, so both systems check against the same rules. See
+[dss/README.md](dss/README.md#knowledge-releases). For demos,
+`npm run seed:dss -w apps/api` loads starter rules marked "not for clinical
+use".
 
 ## Facility formulary and drug master
 

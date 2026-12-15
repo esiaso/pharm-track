@@ -20,6 +20,8 @@ export class FacilityProfileDto {
   @IsOptional() @IsString() @MaxLength(30) phone?: string;
   /** Lets a consultant authorise overriding a hard-stop safety alert. */
   @IsOptional() @IsBoolean() allowHardStopOverride?: boolean;
+  /** How severe an allergy alert is: CONFIRMED_SEVERE (default) blocks only a confirmed severe allergy; ANY_MATCH blocks every same-drug or same-class match. */
+  @IsOptional() @IsIn(['CONFIRMED_SEVERE', 'ANY_MATCH']) allergyGrading?: 'CONFIRMED_SEVERE' | 'ANY_MATCH';
 }
 
 export class SmsTemplateDto {

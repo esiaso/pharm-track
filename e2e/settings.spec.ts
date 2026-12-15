@@ -16,6 +16,14 @@ test('an administrator sets the facility profile and removes medicine names from
 
   await page.getByRole('button', { name: 'Reset to default' }).first().click();
   await expect(page.getByText(/1 of 8 messages name the medicine/)).toBeVisible();
+
+  const grading = page.getByLabel('Allergy alerts');
+  await expect(grading).toHaveValue('CONFIRMED_SEVERE');
+  await grading.selectOption('ANY_MATCH');
+  await page.reload();
+  await expect(page.getByLabel('Allergy alerts')).toHaveValue('ANY_MATCH');
+  await page.getByLabel('Allergy alerts').selectOption('CONFIRMED_SEVERE');
+  await expect(page.getByLabel('Allergy alerts')).toBeEnabled();
 });
 
 test('a pharmacist can read the settings but not change them', async ({ page }) => {
