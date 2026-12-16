@@ -27,8 +27,15 @@ export function checkConfig(env: Record<string, string | undefined> = process.en
     } catch (e) {
       errors.push((e as Error).message);
     }
-  } else if (auth !== 'dev-headers') errors.push(`AUTH_MODE must be oidc or dev-headers, not "${auth}".`);
-  else if (prod) errors.push('AUTH_MODE=dev-headers is not allowed in production. Set AUTH_MODE=oidc and the SSO_* settings.');
+  } else if (auth === 'local') {
+    if (prod && (env.AUTH_SECRET ?? '').length < 32) errors.push('AUTH_MODE=local needs AUTH_SECRET (32+ random characters) in production: it signs sign-in tokens.');
+    else if (!prod && !env.AUTH_SECRET) warnings.push('AUTH_SECRET is not set; sign-in tokens use a development secret.');
+  } else if (auth !== 'dev-headers') errors.push(`AUTH_MODE must be oidc, local or dev-headers, not "${auth}".`);
+  else if (prod) errors.push('AUTH_MODE=dev-headers is not allowed in production. Set AUTH_MODE=oidc (SynergyOne ID) or AUTH_MODE=local (PharmTrack passwords).');
+  if (env.PHARMTRACK_SEED_TEST_USERS === 'true') {
+    if (prod) errors.push('PHARMTRACK_SEED_TEST_USERS=true is not allowed in production: it adds accounts with a known password.');
+    else warnings.push('PHARMTRACK_SEED_TEST_USERS=true: test users with a known password are added at the CliniTrack default facility.');
+  }
 
   for (const [name, url, token] of [
     ['CLINITRACK', env.CLINITRACK_BASE_URL, env.CLINITRACK_TOKEN],

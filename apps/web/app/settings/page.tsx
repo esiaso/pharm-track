@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ErrorBox, Field } from '../../components/ui';
 import { api, useApi } from '../../lib/api';
@@ -65,6 +66,7 @@ export default function SettingsPage() {
         <p className="muted small" style={{ margin: 0 }}>
           Facility {fid}. The name and phone print on dispensing labels and appear in SMS.
           {!admin && ' Only an administrator can change these.'}
+          {admin && <> Facilities, their HMIS connectors and pharmacies are set up under <Link href="/facilities">Facilities</Link>.</>}
         </p>
       </div>
       <ProfileCard fid={fid} profile={profile.data} error={profile.error} admin={admin} onSaved={(p) => profile.setData(p)} />

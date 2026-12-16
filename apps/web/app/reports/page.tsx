@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Badge, Empty, ErrorBox, Field } from '../../components/ui';
 import { api, ApiError, download, useApi } from '../../lib/api';
 import { date, dateTime, label } from '../../lib/format';
-import { useSession } from '../../lib/session';
+import { hasRole, useSession } from '../../lib/session';
 
 type Tab = 'returns' | 'stock-outs' | 'prescribing' | 'adherence' | 'controlled' | 'adrs';
 const TABS: [Tab, string][] = [['returns', 'Monthly returns'], ['stock-outs', 'Stock-outs'], ['prescribing', 'Prescribing'], ['adherence', 'Adherence'], ['controlled', 'Controlled drugs'], ['adrs', 'ADRs to PPB']];
@@ -90,16 +90,19 @@ function useRange(days = 30) {
 }
 
 export default function ReportsPage() {
+  const { session } = useSession();
+  // ADR reporting to PPB is clinical: pharmacists only, not facility administrators.
+  const tabs = TABS.filter(([t]) => t !== 'adrs' || hasRole(session, 'PHARMACIST'));
   const [tab, setTab] = useState<Tab>('returns');
   useEffect(() => {
     const h = window.location.hash.slice(1) as Tab;
-    if (TABS.some(([t]) => t === h)) setTab(h);
-  }, []);
+    if (tabs.some(([t]) => t === h)) setTab(h);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <section className="stack">
       <h1>Reports</h1>
       <div className="tabs" role="tablist">
-        {TABS.map(([t, l]) => (
+        {tabs.map(([t, l]) => (
           <button key={t} role="tab" aria-selected={tab === t} onClick={() => { setTab(t); history.replaceState(null, '', `#${t}`); }}>{l}</button>
         ))}
       </div>
@@ -108,7 +111,7 @@ export default function ReportsPage() {
       {tab === 'prescribing' && <PrescribingTab />}
       {tab === 'adherence' && <AdherenceTab />}
       {tab === 'controlled' && <ControlledTab />}
-      {tab === 'adrs' && <AdrTab />}
+      {tab === 'adrs' && tabs.some(([t]) => t === 'adrs') && <AdrTab />}
     </section>
   );
 }

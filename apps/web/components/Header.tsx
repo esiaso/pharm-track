@@ -2,11 +2,11 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ComponentType, ReactNode, SVGProps, useEffect, useRef, useState } from 'react';
+import { ComponentType, FormEvent, ReactNode, SVGProps, useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
-import { hasRole, ROLES, useSession } from '../lib/session';
+import { hasRole, roleName, ROLES, Session, useSession } from '../lib/session';
 import {
-  IconBook, IconChart, IconChevronDown, IconClose, IconFlask, IconHome, IconMenu, IconMoon, IconPanel, IconPill,
+  IconBook, IconBuilding, IconChart, IconChevronDown, IconClose, IconFlask, IconHome, IconMenu, IconMoon, IconPanel, IconPill,
   IconPlug, IconRepeat, IconSearch, IconSettings, IconShield, IconSun, IconUsers, Logo,
 } from './Icons';
 import { PharmTrackLogo } from './Brand';
@@ -36,14 +36,15 @@ const NAV: NavGroup[] = [
   {
     title: 'Management',
     items: [
-      { href: '/reports', label: 'Reports', icon: IconChart, roles: ['PHARMACIST'] },
+      { href: '/reports', label: 'Reports', icon: IconChart, roles: ['PHARMACIST', 'FACILITY_ADMIN'] },
       { href: '/integrations', label: 'Integrations', icon: IconPlug, roles: ['PHARMACIST'] },
     ],
   },
   {
     title: 'Administration',
     items: [
-      { href: '/staff', label: 'Staff', icon: IconUsers, roles: ['ADMINISTRATOR'] },
+      { href: '/staff', label: 'Users', icon: IconUsers, roles: ['ADMINISTRATOR', 'FACILITY_ADMIN'] },
+      { href: '/facilities', label: 'Facilities', icon: IconBuilding, roles: ['ADMINISTRATOR'] },
       { href: '/privacy', label: 'Data protection', icon: IconShield, roles: ['ADMINISTRATOR'] },
       { href: '/settings', label: 'Settings', icon: IconSettings, roles: ['ADMINISTRATOR', 'PHARMACIST'] },
     ],
@@ -51,7 +52,6 @@ const NAV: NavGroup[] = [
 ];
 const NAV_KEY = 'pt-nav-open';
 
-const roleLabel = (r: string) => r.toLowerCase().replace(/_/g, ' ');
 const isActive = (path: string | null, href: string) => (href === '/' ? path === '/' : !!path?.startsWith(href));
 
 /** Sidebar, top bar and the rounded content panel around every page. */
@@ -154,7 +154,10 @@ function Sidebar({ open, onClose, onCollapse }: { open: boolean; onClose: () => 
       {status === 'ready' && (
         <div className="sidebar-foot">
           <p className="nav-title">Working in</p>
-          <p className="foot-store"><strong>{session.storeId}</strong><span>Facility {session.facilityId}</span></p>
+          <p className="foot-store">
+            <strong>{session.pharmacyName ?? (session.storeId || 'No pharmacy')}</strong>
+            <span>{session.facilityName ?? `Facility ${session.facilityId}`}</span>
+          </p>
         </div>
       )}
     </aside>
@@ -291,10 +294,11 @@ function UserMenu() {
     <div className="user" ref={box}>
       <button className="user-btn" onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="dialog">
         <span className="avatar">{initials}</span>
-        <span className="user-text hide-mobile"><strong>{session.name ?? session.userId}</strong><span>{roleLabel(session.role)}</span></span>
+        <span className="user-text hide-mobile"><strong>{session.name ?? session.userId}</strong><span>{roleName(session.role)}</span></span>
         <IconChevronDown className="hide-mobile" />
       </button>
-      {open && (
+      {open && session.local && <LocalSessionPanel onClose={() => setOpen(false)} initials={initials} />}
+      {open && !session.local && (
         <form
           className="session-panel card"
           onSubmit={(e) => {
@@ -312,10 +316,10 @@ function UserMenu() {
         >
           <div className="session-head">
             <span className="avatar lg">{initials}</span>
-            <div><strong>{session.name ?? session.userId}</strong><p className="muted small">{roleLabel(session.role)} · {session.storeId}</p></div>
+            <div><strong>{session.name ?? session.userId}</strong><p className="muted small">{roleName(session.role)} · {session.storeId}</p></div>
           </div>
           {session.sso ? (
-            <p className="small">Signed in through SynergyOne ID as <strong>{session.userId}</strong> ({session.roles.map(roleLabel).join(', ') || 'no PharmTrack role'}). Roles are set by a PharmTrack administrator under Staff.</p>
+            <p className="small">Signed in through SynergyOne ID as <strong>{session.userId}</strong> ({session.roles.map(roleName).join(', ') || 'no PharmTrack role'}). Roles are set by a PharmTrack administrator under Users.</p>
           ) : (
             <>
               <p className="muted small">Development sign-in. Change who you work as here, or sign out to start again.</p>
@@ -323,7 +327,7 @@ function UserMenu() {
               <label>
                 Role
                 <select name="role" defaultValue={session.role}>
-                  {ROLES.map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
+                  {ROLES.map((r) => <option key={r} value={r}>{roleName(r)}</option>)}
                 </select>
               </label>
             </>
@@ -344,6 +348,93 @@ function UserMenu() {
             <button type="button" onClick={signOut}>Sign out</button>
           </div>
         </form>
+      )}
+    </div>
+  );
+}
+
+type FacilityOption = { id: string; name: string; active: boolean; pharmacies: { id: string; name: string; active: boolean }[] };
+
+/**
+ * The account panel for a PharmTrack password sign-in: the person's facility
+ * and pharmacy (fixed; a system administrator may look at another facility),
+ * a password change, and sign-out.
+ */
+function LocalSessionPanel({ onClose, initials }: { onClose: () => void; initials: string }) {
+  const { session, setSession, signOut, replaceToken } = useSession();
+  const sysAdmin = session.roles.includes('ADMINISTRATOR');
+  const [facilities, setFacilities] = useState<FacilityOption[] | null>(null);
+  const [pw, setPw] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  useEffect(() => {
+    if (sysAdmin) void api<FacilityOption[]>('/facilities').then(setFacilities).catch(() => setFacilities([]));
+  }, [sysAdmin]);
+
+  const switchFacility = (facilityId: string) => {
+    const f = facilities?.find((x) => x.id === facilityId);
+    const store = f?.pharmacies.find((p) => p.active);
+    const patch: Partial<Session> = { facilityId, facilityName: f?.name ?? null, storeId: store?.id ?? '', pharmacyName: store?.name ?? null };
+    setSession(patch);
+  };
+
+  const changePassword = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    if (f.get('newPassword') !== f.get('confirm')) return setMsg({ ok: false, text: 'The new passwords do not match.' });
+    try {
+      const r = await api<{ token: string; expiresAt: string }>('/auth/password', { body: { currentPassword: f.get('currentPassword'), newPassword: f.get('newPassword') } });
+      replaceToken(r.token, r.expiresAt);
+      setMsg({ ok: true, text: 'Password changed. Other sign-ins with the old password have ended.' });
+      setPw(false);
+    } catch (err) {
+      setMsg({ ok: false, text: (err as Error).message });
+    }
+  };
+
+  const current = facilities?.find((x) => x.id === session.facilityId);
+  return (
+    <div className="session-panel card" role="dialog" aria-label="Your account">
+      <div className="session-head">
+        <span className="avatar lg">{initials}</span>
+        <div><strong>{session.name ?? session.userId}</strong><p className="muted small">{session.roles.map(roleName).join(', ')} · {session.userId}</p></div>
+      </div>
+      {sysAdmin && facilities && facilities.length > 0 ? (
+        <>
+          <label>
+            Facility
+            <select value={session.facilityId} onChange={(e) => switchFacility(e.target.value)}>
+              {facilities.map((f) => <option key={f.id} value={f.id}>{f.name}{f.active ? '' : ' (off)'}</option>)}
+            </select>
+          </label>
+          <label>
+            Pharmacy
+            <select value={session.storeId} onChange={(e) => setSession({ storeId: e.target.value, pharmacyName: current?.pharmacies.find((p) => p.id === e.target.value)?.name ?? null })}>
+              {!session.storeId && <option value="">None</option>}
+              {current?.pharmacies.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+          </label>
+        </>
+      ) : (
+        <p className="small">
+          You work at <strong>{session.facilityName ?? session.facilityId}</strong>
+          {session.storeId && <>, in <strong>{session.pharmacyName ?? session.storeId}</strong></>}. Your facility administrator can change this.
+        </p>
+      )}
+      {msg && <p className={`small ${msg.ok ? 'muted' : 'error'}`} role="status">{msg.text}</p>}
+      {pw && (
+        <form className="stack" onSubmit={changePassword}>
+          <label>Current password<input name="currentPassword" type="password" autoComplete="current-password" required /></label>
+          <label>New password<input name="newPassword" type="password" autoComplete="new-password" minLength={10} required /></label>
+          <label>New password again<input name="confirm" type="password" autoComplete="new-password" minLength={10} required /></label>
+          <p className="muted small">At least 10 characters, with a letter and a digit.</p>
+          <div className="row"><button className="primary">Change password</button><button type="button" onClick={() => setPw(false)}>Cancel</button></div>
+        </form>
+      )}
+      {!pw && (
+        <div className="row">
+          <button type="button" onClick={() => { setMsg(null); setPw(true); }}>Change password</button>
+          <button type="button" onClick={() => { onClose(); signOut(); }}>Sign out</button>
+        </div>
       )}
     </div>
   );

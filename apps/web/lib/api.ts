@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { currentSession, useSession } from './session';
+import { currentSession, SIGNED_OUT_EVENT, useSession } from './session';
 
 export class ApiError extends Error {
   constructor(
@@ -15,7 +15,7 @@ export class ApiError extends Error {
 function authHeaders(): Record<string, string> {
   const s = currentSession;
   return {
-    ...(s.sso ? { authorization: `Bearer ${s.accessToken ?? ''}` } : { 'x-user-id': s.userId, 'x-user-roles': s.role }),
+    ...(s.sso || s.local ? { authorization: `Bearer ${s.accessToken ?? ''}` } : { 'x-user-id': s.userId, 'x-user-roles': s.role }),
     'x-facility-id': s.facilityId,
   };
 }
@@ -49,6 +49,8 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
   });
   const text = await res.text();
   const body = text ? JSON.parse(text) : undefined;
+  // A password sign-in that stopped working (expired, password changed, switched off): back to the sign-in page.
+  if (res.status === 401 && currentSession.local) window.dispatchEvent(new Event(SIGNED_OUT_EVENT));
   if (!res.ok) throw new ApiError(res.status, body);
   return body as T;
 }

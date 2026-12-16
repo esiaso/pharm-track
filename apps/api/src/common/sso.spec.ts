@@ -91,6 +91,9 @@ describe('SynergyOne ID with roles from PharmTrack staff list', () => {
   let sign: (claims: Record<string, unknown>) => Promise<string>;
   const staff: (StaffMatch & { subject?: string; employeeNumber?: string; username?: string })[] = [];
   const directory: StaffDirectory = {
+    async byId(id) {
+      return staff.find((s) => s.id === id) ?? null;
+    },
     async match(i) {
       return (
         staff.find((s) => s.subject === i.subject) ??
@@ -141,7 +144,7 @@ describe('SynergyOne ID with roles from PharmTrack staff list', () => {
     const t = await sign({ sub: 'kc-1', preferred_username: 'akinyi', employee_number: 'EMP-001', realm_access: { roles: ['ADMINISTRATOR'] } });
     const actor = await resolveActor(bearer(t));
     // Roles in the token are ignored: the staff list says pharmacist.
-    expect(actor).toEqual({ id: 'akinyi', roles: ['PHARMACIST'], facilityId: 'FAC-1', staff: { id: 's1', name: 'Akinyi Otieno', facilityIds: ['FAC-1', 'FAC-2'] } });
+    expect(actor).toEqual({ id: 'akinyi', roles: ['PHARMACIST'], facilityId: 'FAC-1', staff: { id: 's1', name: 'Akinyi Otieno', facilityIds: ['FAC-1', 'FAC-2'], storeId: null } });
     expect(discoveryHits).toBe(1);
   });
 

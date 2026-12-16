@@ -312,25 +312,25 @@ model DoseLimitRule {
 /// Medicines and Therapeutics Committee). Imported as DRAFT; only ACTIVE rules
 /// are used by the safety check. A second pharmacist must approve activation.
 model RuleSet {
-  id                String             @id @default(uuid())
+  id                String               @id @default(uuid())
   kind              RuleKind
   name              String
   /// e.g. "Facility MTC", a knowledge base vendor; activating a set retires the previous active set of the same kind and source.
   source            String
   version           String
-  status            RuleStatus         @default(DRAFT)
+  status            RuleStatus           @default(DRAFT)
   notes             String?
   rowsTotal         Int
   rowsFailed        Int
   errors            Json?
   importedBy        String
-  importedAt        DateTime           @default(now())
+  importedAt        DateTime             @default(now())
   approvedBy        String?
   approvedAt        DateTime?
   retiredBy         String?
   retiredAt         DateTime?
   /// Precedence when sources disagree on the same rule (DSS §4.6): FACILITY_MTC over NATIONAL over LICENSED over STARTER.
-  tier              KnowledgeTier      @default(LICENSED)
+  tier              KnowledgeTier        @default(LICENSED)
   interactions      DrugInteraction[]
   contraindications Contraindication[]
   doseLimits        DoseLimitRule[]
@@ -358,7 +358,7 @@ enum KnowledgeTier {
 
 /// Allergy classes and their cross-reactivity (DSS §4.1). MEMBER rows list the ATC prefixes in a class; CROSS_REACTIVE rows a class that may cross-react.
 model AllergyClassRule {
-  id          String                @id @default(uuid())
+  id          String               @id @default(uuid())
   classCode   String
   className   String
   relation    AllergyClassRelation
@@ -368,9 +368,9 @@ model AllergyClassRule {
   note        String?
   /// MEMBER rows: words naming the class or a member in free text (CliniTrack matches free-text allergies with them).
   terms       String[]
-  status      RuleStatus            @default(ACTIVE)
+  status      RuleStatus           @default(ACTIVE)
   ruleSetId   String?
-  ruleSet     RuleSet?              @relation(fields: [ruleSetId], references: [id])
+  ruleSet     RuleSet?             @relation(fields: [ruleSetId], references: [id])
   externalRef String?
 
   @@index([classCode])
@@ -556,24 +556,24 @@ enum PpbReportStatus {
 // ─────────────────────────────────────────────────────────────────────────────
 
 model Prescription {
-  id              String             @id @default(uuid())
+  id               String             @id @default(uuid())
   /// CliniTrack's prescription id. Unique so re-delivery is idempotent.
-  externalId      String             @unique
-  patientId       String
-  encounterId     String
-  prescriberId    String
-  facilityId      String
-  storeId         String
-  status          PrescriptionStatus @default(SIGNED)
-  signedAt        DateTime
-  receivedAt      DateTime           @default(now())
+  externalId       String             @unique
+  patientId        String
+  encounterId      String
+  prescriberId     String
+  facilityId       String
+  storeId          String
+  status           PrescriptionStatus @default(SIGNED)
+  signedAt         DateTime
+  receivedAt       DateTime           @default(now())
   /// Patient context sent with the prescription and used for safety checks.
-  clinicalContext Json?
+  clinicalContext  Json?
   /// The Marezi eQMS token the patient held when the prescription was sent (CliniTrack's `queue`), if any.
   queueTokenId     Int?
   queueTokenNumber String?
-  items           PrescriptionItem[]
-  dispenseOrders  DispenseOrder[]
+  items            PrescriptionItem[]
+  dispenseOrders   DispenseOrder[]
 
   @@index([patientId])
   @@index([facilityId, status])
@@ -834,14 +834,14 @@ model PatientContactPreference {
 
 /// Facility details used in patient messages and labels.
 model FacilityProfile {
-  facilityId            String   @id
+  facilityId            String         @id
   name                  String
   phone                 String?
   /// Lets a consultant authorise overriding a hard-stop safety alert. Off by default.
-  allowHardStopOverride Boolean  @default(false)
+  allowHardStopOverride Boolean        @default(false)
   /// How severe an allergy alert is (DSS): CONFIRMED_SEVERE blocks only a confirmed severe allergy; ANY_MATCH blocks every same-drug or same-class match.
   allergyGrading        AllergyGrading @default(CONFIRMED_SEVERE)
-  updatedAt             DateTime @updatedAt
+  updatedAt             DateTime       @updatedAt
 }
 
 enum AllergyGrading {
@@ -1145,17 +1145,17 @@ model MareziQueueServing {
 /// a refused message is kept with the reason, and a corrected resend under the
 /// same id is applied.
 model InboundMessage {
-  id          String   @id @default(uuid())
-  source      String // e.g. CLINITRACK
-  messageId   String
-  type        String
-  status      String // PROCESSED | REJECTED
-  reason      String?
-  payload     Json
-  response    Json?
-  attempts    Int      @default(1)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id        String   @id @default(uuid())
+  source    String // e.g. CLINITRACK
+  messageId String
+  type      String
+  status    String // PROCESSED | REJECTED
+  reason    String?
+  payload   Json
+  response  Json?
+  attempts  Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@unique([source, messageId])
   @@index([source, status, createdAt])
@@ -1184,20 +1184,70 @@ model ExternalDrugCode {
 /// this record gives their PharmTrack roles and facilities. Matched on the
 /// SynergyOne subject once linked, else the employee number, else the username.
 model StaffMember {
-  id             String    @id @default(uuid())
-  name           String
+  id                String    @id @default(uuid())
+  name              String
   /// SynergyOne ID username (preferred_username), lower case.
-  username       String?   @unique
+  username          String?   @unique
   /// PeopleTrack employee number (the employee_number claim), upper case.
-  employeeNumber String?   @unique
+  employeeNumber    String?   @unique
   /// SynergyOne ID subject, recorded at the first sign-in.
-  ssoSubject     String?   @unique
-  /// PharmTrack roles: PHARMACIST, PHARMACY_TECHNICIAN, PRESCRIBER, STORE_KEEPER, ADMINISTRATOR, SYSTEM.
-  roles          String[]
+  ssoSubject        String?   @unique
+  /// PharmTrack roles: PHARMACIST, PHARMACY_TECHNICIAN, PRESCRIBER, STORE_KEEPER, FACILITY_ADMIN, ADMINISTRATOR (system administrator), SYSTEM.
+  roles             String[]
   /// Facilities the person may work at; empty = any.
-  facilityIds    String[]
-  active         Boolean   @default(true)
-  lastSignInAt   DateTime?
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  facilityIds       String[]
+  /// The pharmacy (store) the person works in, for a PharmTrack password sign-in.
+  storeId           String?
+  /// scrypt hash for a PharmTrack password sign-in (AUTH_MODE=local); null = SynergyOne ID only.
+  passwordHash      String?
+  passwordChangedAt DateTime?
+  active            Boolean   @default(true)
+  lastSignInAt      DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Facilities and their pharmacies (Administration > Facilities)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// A facility PharmTrack serves, and the HMIS that sends it prescriptions.
+model Facility {
+  /// PharmTrack facility id, e.g. FAC-1 (what prescriptions and reports carry).
+  id               String        @id
+  name             String
+  /// Kenya Master Facility List code (FHIR Organization identifier).
+  mflCode          String?
+  /// Which HMIS sends this facility's prescriptions.
+  hmisConnector    HmisConnector @default(NONE)
+  /// The facility's code in that HMIS, e.g. CliniTrack's DEMO.
+  hmisFacilityCode String?       @unique
+  active           Boolean       @default(true)
+  pharmacies       Pharmacy[]
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+}
+
+enum HmisConnector {
+  /// CliniTrack on the SynergyOne companion protocol (FHIR messages).
+  CLINITRACK_SYNERGYONE
+  /// CliniTrack on PharmTrack's own contract (POST /prescriptions).
+  CLINITRACK_PHARMTRACK_V1
+  /// No HMIS: prescriptions are entered in PharmTrack.
+  NONE
+}
+
+/// A pharmacy (dispensing store) at a facility. Its id is the store id on orders and in SupplyTrack.
+model Pharmacy {
+  id         String   @id
+  facilityId String
+  facility   Facility @relation(fields: [facilityId], references: [id])
+  name       String
+  /// Fills the facility's HMIS orders when no CLINITRACK_STORES entry names a store.
+  isDefault  Boolean  @default(false)
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([facilityId])
 }

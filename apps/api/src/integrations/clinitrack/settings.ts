@@ -19,7 +19,13 @@
  *                            either one store id or one per MedicationRequest category, e.g.
  *                            {"FAC-1":{"outpatient":"STORE-OPD","inpatient":"STORE-IPD","discharge":"STORE-OPD"}}.
  *                            "*" applies to any facility not listed.
+ *
+ * Facilities set up under Administration > Facilities fill in what these leave
+ * out: a CliniTrack code not in CLINITRACK_FACILITIES is looked up by its HMIS
+ * code, and a facility not in CLINITRACK_STORES fills from its default pharmacy.
  */
+import { facilityByHmisCode, registeredFacility } from '../../facilities/registry';
+
 export type ClinitrackProtocol = 'pharmtrack-v1' | 'synergyone';
 
 export function clinitrackProtocol(env: NodeJS.ProcessEnv = process.env): ClinitrackProtocol {
@@ -69,12 +75,14 @@ export function clinitrackSettingErrors(env: NodeJS.ProcessEnv = process.env): s
 
 export function facilityFor(code: string, env: NodeJS.ProcessEnv = process.env): string {
   const v = json('CLINITRACK_FACILITIES', env.CLINITRACK_FACILITIES)[code];
-  return typeof v === 'string' && v ? v : code;
+  return typeof v === 'string' && v ? v : (facilityByHmisCode(code)?.id ?? code);
 }
 
 /** The store for a facility and MedicationRequest category, or null when none is configured. */
 export function storeFor(facilityId: string, category: string, env: NodeJS.ProcessEnv = process.env): string | null {
   const map = json('CLINITRACK_STORES', env.CLINITRACK_STORES);
+  const registered = registeredFacility(facilityId)?.defaultPharmacyId;
+  if (map[facilityId] === undefined && registered) return registered;
   const entry = map[facilityId] ?? map['*'];
   if (typeof entry === 'string') return entry || null;
   if (entry && typeof entry === 'object') {
