@@ -85,7 +85,7 @@ export class ClinitrackMessagesService {
     const facilityId = facilityFor(order.facilityCode);
     const drugs = await this.resolveDrugs(order.lines);
     const stores = new Set(order.lines.map((l) => storeFor(facilityId, l.category)));
-    if (stores.has(null)) throw new MessageRefused(`No pharmacy store is set for facility ${facilityId} in CLINITRACK_STORES.`);
+    if (stores.has(null)) throw new MessageRefused(`No pharmacy store is set for facility ${facilityId}: add a pharmacy to it under Administration > Facilities, or list it in CLINITRACK_STORES.`);
     // One PharmTrack prescription per CliniTrack order; a mixed order (ward and take-home) fills from the take-home store.
     const storeId = storeFor(facilityId, order.lines.some((l) => l.category === 'discharge') ? 'discharge' : order.lines[0].category)!;
 

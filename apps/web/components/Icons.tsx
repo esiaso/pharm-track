@@ -37,6 +37,7 @@ export const IconMegaphone = (p: P) => <Svg {...p}><path d="M3 10v4a1 1 0 0 0 1 
 export const IconPause = (p: P) => <Svg {...p}><circle cx="12" cy="12" r="9" /><path d="M10 9v6M14 9v6" /></Svg>;
 export const IconUserX = (p: P) => <Svg {...p}><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="m17 8 4 4M21 8l-4 4" /></Svg>;
 export const IconQueue = (p: P) => <Svg {...p}><path d="M8 6h12M8 12h12M8 18h12" /><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01" /></Svg>;
+export const IconBuilding = (p: P) => <Svg {...p}><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" /><path d="M16 9h2a2 2 0 0 1 2 2v10" /><path d="M3 21h18" /><path d="M8 7h4M8 11h4M8 15h4" /></Svg>;
 export const IconArrowRight = (p: P) => <Svg {...p}><path d="M5 12h14M13 6l6 6-6 6" /></Svg>;
 
 export { PharmTrackMark as Logo } from './Brand';

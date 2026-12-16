@@ -61,8 +61,29 @@ be changed later from the chip at the top right), and they are sent as
 `x-user-id` / `x-user-roles` headers (API `AUTH_MODE=dev-headers`). With SSO
 settings the page shows a "Sign in with SynergyOne ID" button instead.
 
+**PharmTrack passwords** (`AUTH_MODE=local` on the API, no SSO settings on the
+web app): the page asks for a username and password. Each person works at one
+facility and one pharmacy, set on their record under **Administration → Users**.
+A system administrator (`ADMINISTRATOR`) sets up facilities, their HMIS
+connector (CliniTrack) and their pharmacies under **Administration → Facilities**;
+a facility administrator (`FACILITY_ADMIN`) manages the users and reports of
+their own facility. Set `AUTH_SECRET` (32+ random characters) in production.
+For local testing, `PHARMTRACK_SEED_TEST_USERS=true` (refused in production)
+sets up CliniTrack's default facility (code `DEMO`, PharmTrack id from
+`CLINITRACK_FACILITIES`, else `FAC-1`; pharmacy from `CLINITRACK_STORES`, else
+`STORE-MP`) and one user per role, all with the password `PharmTrack2026`
+(or `PHARMTRACK_TEST_PASSWORD`): `sysadmin`, `facadmin`, `pharmacist`,
+`pharmtech`, `prescriber`, `storekeeper`. Existing users are left alone. For the
+first administrator of a real deployment, set `PHARMTRACK_FIRST_ADMIN` and
+`PHARMTRACK_FIRST_ADMIN_PASSWORD` while the user list is empty.
+
+While no facility is set up, the API creates them from `CLINITRACK_FACILITIES`,
+`CLINITRACK_STORES` and `FHIR_FACILITIES`. Those settings still win where they
+name a facility; a CliniTrack code or facility they leave out is looked up under
+Facilities (its HMIS code and default pharmacy, and its MFL code for FHIR).
+
 With SynergyOne ID (the suite's Keycloak), the token says who signed in and
-PharmTrack's own staff list (**Administration → Staff**) gives their roles and
+PharmTrack's own staff list (**Administration → Users**) gives their roles and
 facilities, matched on the PeopleTrack employee number, then the username. Set
 up the Keycloak client and the first administrator as in [docs/SSO.md](docs/SSO.md).
 

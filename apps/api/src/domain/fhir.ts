@@ -16,6 +16,7 @@
  *   Branded (PH…) codes have no DHA system; they use FHIR_HPT_SYSTEM.
  * - WHO ATC uses the system URI published in FHIR (http://www.whocc.no/atc).
  */
+import { registeredFacility } from '../facilities/registry';
 import {
   DHA_CS,
   DHA_EXT,
@@ -257,9 +258,10 @@ export function patientRef(cfg: FhirConfig, patientId: string) {
 /** Logical reference for things PharmTrack does not hold (practitioners, encounters, facilities). */
 const identifierRef = (type: string, system: string, value: string, display?: string) => ({ type, identifier: { system, value }, display });
 
-/** The facility as an Organization, identified by its MFL code when FHIR_FACILITIES gives one. */
+/** The facility as an Organization, identified by its MFL code when FHIR_FACILITIES (or Administration > Facilities) gives one. */
 export function facilityRef(cfg: FhirConfig, facilityId: string) {
-  const f = cfg.facilities[facilityId];
+  const reg = registeredFacility(facilityId);
+  const f = cfg.facilities[facilityId] ?? (reg ? { mfl: reg.mflCode ?? undefined, name: reg.name } : undefined);
   return f?.mfl
     ? identifierRef('Organization', DHA_NS.facility, f.mfl, f.name)
     : identifierRef('Organization', 'urn:synergyone:facility', facilityId, f?.name);

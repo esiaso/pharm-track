@@ -6,7 +6,7 @@ import { PharmTrackLogo, SuiteIcon, SynergyOneWordmark } from '../../components/
 import { IconClipboard, IconRepeat, IconShield } from '../../components/Icons';
 import { BRAND } from '../../lib/brand';
 import { ssoEnabled } from '../../lib/auth';
-import { ROLES, useSession } from '../../lib/session';
+import { roleName, ROLES, useSession } from '../../lib/session';
 
 const HIGHLIGHTS = [
   { icon: IconClipboard, text: 'Signed prescriptions straight from CliniTrack' },
@@ -14,7 +14,6 @@ const HIGHLIGHTS = [
   { icon: IconRepeat, text: 'Refills, SMS reminders and stock from SupplyTrack' },
 ];
 
-const roleLabel = (r: string) => r.charAt(0) + r.slice(1).toLowerCase().replace(/_/g, ' ');
 
 /** Only a path on this site, so the page can't be used to send people elsewhere. */
 function safeReturnTo(raw: string | null) {
@@ -23,20 +22,32 @@ function safeReturnTo(raw: string | null) {
 
 /**
  * Sign-in page. With SynergyOne SSO configured it starts the OpenID Connect
- * sign-in; without it (development, API on AUTH_MODE=dev-headers) it asks for
- * the user, role, facility and store to act as.
+ * sign-in; with the API on AUTH_MODE=local it asks for a PharmTrack username
+ * and password; otherwise (development, AUTH_MODE=dev-headers) it asks for the
+ * user, role, facility and store to act as.
  */
 export default function LoginPage() {
   const router = useRouter();
-  const { session, status, signIn, signInDev } = useSession();
+  const { mode, session, status, signIn, signInDev, signInLocal } = useSession();
   const [returnTo, setReturnTo] = useState('/');
   const [sso, setSso] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     setReturnTo(safeReturnTo(new URLSearchParams(window.location.search).get('returnTo')));
     setSso(ssoEnabled());
   }, []);
+
+  const submitLocal = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    setBusy(true);
+    setError(null);
+    const problem = await signInLocal(String(f.get('username')).trim(), String(f.get('password')));
+    setBusy(false);
+    if (problem) setError(problem);
+  };
 
   useEffect(() => {
     if (status === 'ready') router.replace(returnTo);
@@ -72,13 +83,23 @@ export default function LoginPage() {
             </div>
           )}
 
-          {sso === false && (
+          {sso === false && mode === 'local' && (
+            <form className="stack login-form" onSubmit={submitLocal}>
+              {error && <p className="error" role="alert">{error}</p>}
+              <label className="field"><span>Username</span><input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} required autoFocus /></label>
+              <label className="field"><span>Password</span><input name="password" type="password" autoComplete="current-password" required /></label>
+              <button className="primary block" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+              <p className="muted small">Your account is tied to one facility and one pharmacy. Your facility administrator sets it up and can reset your password.</p>
+            </form>
+          )}
+
+          {sso === false && mode === 'dev' && (
             <form className="stack login-form" onSubmit={submitDev}>
               <label className="field"><span>User id</span><input name="userId" defaultValue={session.userId} autoComplete="username" required autoFocus /></label>
               <label className="field">
                 <span>Role</span>
                 <select name="role" defaultValue={session.role}>
-                  {ROLES.map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
+                  {ROLES.map((r) => <option key={r} value={r}>{roleName(r)}</option>)}
                 </select>
               </label>
               <div className="login-pair">
@@ -87,7 +108,7 @@ export default function LoginPage() {
               </div>
               <button className="primary block">Sign in</button>
               <p className="dev-note small">
-                Development sign-in: the API must run with <code>AUTH_MODE=dev-headers</code>. Set the <code>NEXT_PUBLIC_SSO_*</code> settings to sign in with SynergyOne.
+                Development sign-in: the API runs with <code>AUTH_MODE=dev-headers</code>. Set <code>AUTH_MODE=local</code> for PharmTrack passwords, or the <code>NEXT_PUBLIC_SSO_*</code> settings to sign in with SynergyOne.
               </p>
             </form>
           )}
