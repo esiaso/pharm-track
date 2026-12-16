@@ -1,0 +1,65 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "ke-episode-of-care-type-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/ke-episode-of-care-type-cs",
+  "name": "KEEpisodeOfCareTypeCS",
+  "title": "Kenya Episode of Care Type CodeSystem",
+  "status": "active",
+  "experimental": false,
+  "description": "Clinical programme/episode categories used in the Kenya ePrescription workflow.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 10,
+  "concept": [
+    {
+      "code": "oncology",
+      "display": "Oncology Management",
+      "definition": "Systematic oncology care including chemotherapy, radiotherapy and surgical oncology programmes."
+    },
+    {
+      "code": "chronic-disease",
+      "display": "Chronic Disease Management",
+      "definition": "Long-term management of non-communicable chronic conditions (diabetes, hypertension, CKD, etc.)."
+    },
+    {
+      "code": "maternal-child",
+      "display": "Maternal and Child Health",
+      "definition": "Antenatal, delivery, postnatal and child health services."
+    },
+    {
+      "code": "hiv-aids",
+      "display": "HIV/AIDS Management",
+      "definition": "Antiretroviral therapy and HIV-related care."
+    },
+    {
+      "code": "palliative",
+      "display": "Palliative Care",
+      "definition": "Symptom management and end-of-life care."
+    },
+    {
+      "code": "mental-health",
+      "display": "Mental Health",
+      "definition": "Psychiatric and psychological care including substance use disorders."
+    },
+    {
+      "code": "emergency",
+      "display": "Emergency Care",
+      "definition": "Acute emergency and critical care episode."
+    },
+    {
+      "code": "surgical",
+      "display": "Surgical Programme",
+      "definition": "Pre-operative assessment, surgery and post-operative recovery."
+    },
+    {
+      "code": "tb",
+      "display": "Tuberculosis Programme",
+      "definition": "TB diagnosis, treatment and follow-up."
+    },
+    {
+      "code": "nutrition",
+      "display": "Nutritional Rehabilitation",
+      "definition": "Severe acute malnutrition and nutrition support programmes."
+    }
+  ]
+}

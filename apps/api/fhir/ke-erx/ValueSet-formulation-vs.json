@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "formulation-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/formulation-vs",
+  "name": "FormulationVS",
+  "title": "Formulation (Dosage Form) ValueSet",
+  "status": "active",
+  "experimental": false,
+  "description": "Pharmaceutical formulation/dosage form codes drawn from the MOH PPB formulation code system.",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/formulation-cs"
+      }
+    ]
+  }
+}

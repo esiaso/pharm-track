@@ -1,0 +1,74 @@
+{
+  "resourceType": "MedicationRequest",
+  "id": "example-medicationrequest-invalid",
+  "meta": {
+    "profile": [
+      "https://fhir.dha.go.ke/erx/StructureDefinition/ke-medication-request"
+    ]
+  },
+  "identifier": [
+    {
+      "system": "https://ilm-hie.dha.go.ke/fhir/NamingSystem/prescription-identifier",
+      "value": "RX-INVALID-001"
+    }
+  ],
+  "status": "active",
+  "intent": "order",
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+          "code": "outpatient",
+          "display": "Outpatient"
+        }
+      ]
+    }
+  ],
+  "medicationCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10",
+        "code": "J06.9",
+        "display": "Acute upper respiratory infection"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/example-patient-amina"
+  },
+  "authoredOn": "2025-06-15",
+  "requester": {
+    "reference": "Practitioner/example-practitioner-njoroge"
+  },
+  "dosageInstruction": [
+    {
+      "timing": {
+        "repeat": {
+          "frequency": 1,
+          "period": 1,
+          "periodUnit": "d"
+        }
+      },
+      "route": {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "26643006",
+            "display": "Oral route"
+          }
+        ]
+      },
+      "doseAndRate": [
+        {
+          "doseQuantity": {
+            "value": 500,
+            "unit": "mg",
+            "system": "http://unitsofmeasure.org",
+            "code": "mg"
+          }
+        }
+      ]
+    }
+  ]
+}

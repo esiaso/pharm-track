@@ -1,0 +1,38 @@
+{
+  "resourceType": "SearchParameter",
+  "id": "provenance-recorded",
+  "url": "https://fhir.dha.go.ke/erx/SearchParameter/provenance-recorded",
+  "version": "0.1.0",
+  "name": "ProvenanceRecorded",
+  "status": "active",
+  "experimental": false,
+  "date": "2025-06-01",
+  "publisher": "Digital Health Agency, Kenya",
+  "description": "Enables date-range audit queries such as 'all changes recorded on a given day' for compliance and pharmacovigilance reporting.",
+  "jurisdiction": [
+    {
+      "coding": [
+        {
+          "system": "urn:iso:std:iso:3166",
+          "code": "KE",
+          "display": "Kenya"
+        }
+      ]
+    }
+  ],
+  "code": "recorded",
+  "base": [
+    "Provenance"
+  ],
+  "type": "date",
+  "expression": "Provenance.recorded",
+  "xpath": "f:Provenance/f:recorded",
+  "xpathUsage": "normal",
+  "comparator": [
+    "eq",
+    "ge",
+    "le",
+    "gt",
+    "lt"
+  ]
+}

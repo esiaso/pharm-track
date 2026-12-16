@@ -1,0 +1,36 @@
+{
+  "resourceType": "SearchParameter",
+  "id": "medicationdispense-whenhandedover",
+  "url": "https://fhir.dha.go.ke/erx/SearchParameter/medicationdispense-whenhandedover",
+  "version": "0.1.0",
+  "name": "MedicationDispenseWhenHandedOver",
+  "status": "active",
+  "experimental": false,
+  "date": "2025-06-01",
+  "publisher": "Digital Health Agency, Kenya",
+  "description": "Enables date-range reporting of dispense events by handover date, useful for pharmacy dispensing reports and NHIF/SHIF claims.",
+  "jurisdiction": [
+    {
+      "coding": [
+        {
+          "system": "urn:iso:std:iso:3166",
+          "code": "KE",
+          "display": "Kenya"
+        }
+      ]
+    }
+  ],
+  "code": "whenhandedover",
+  "base": [
+    "MedicationDispense"
+  ],
+  "type": "date",
+  "expression": "MedicationDispense.whenHandedOver",
+  "xpath": "f:MedicationDispense/f:whenHandedOver",
+  "xpathUsage": "normal",
+  "comparator": [
+    "eq",
+    "ge",
+    "le"
+  ]
+}

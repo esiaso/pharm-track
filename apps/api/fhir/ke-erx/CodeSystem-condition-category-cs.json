@@ -1,0 +1,30 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "condition-category-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/condition-category-cs",
+  "name": "ConditionCategoryCS",
+  "title": "Condition Category Code System",
+  "status": "active",
+  "experimental": false,
+  "description": "A code system that defines categories for conditions.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 3,
+  "concept": [
+    {
+      "code": "PROBLEM-LIST-ITEM",
+      "display": "Problem List Item",
+      "definition": "Problem List Item"
+    },
+    {
+      "code": "ENCOUNTER-DIAGNOSIS",
+      "display": "Encounter Diagnosis",
+      "definition": "Encounter Diagnosis"
+    },
+    {
+      "code": "HEALTH-CONCERN",
+      "display": "Health Concern",
+      "definition": "Health Concern"
+    }
+  ]
+}

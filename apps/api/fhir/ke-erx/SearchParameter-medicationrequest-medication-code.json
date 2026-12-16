@@ -1,0 +1,31 @@
+{
+  "resourceType": "SearchParameter",
+  "id": "medicationrequest-medication-code",
+  "url": "https://fhir.dha.go.ke/erx/SearchParameter/medicationrequest-medication-code",
+  "version": "0.1.0",
+  "name": "MedicationRequestMedicationCode",
+  "status": "active",
+  "experimental": false,
+  "date": "2025-06-01",
+  "publisher": "Digital Health Agency, Kenya",
+  "description": "Enables lookup of all prescriptions for a specific generic product using the PPB GenericProducts code system.",
+  "jurisdiction": [
+    {
+      "coding": [
+        {
+          "system": "urn:iso:std:iso:3166",
+          "code": "KE",
+          "display": "Kenya"
+        }
+      ]
+    }
+  ],
+  "code": "medication",
+  "base": [
+    "MedicationRequest"
+  ],
+  "type": "token",
+  "expression": "(MedicationRequest.medication as CodeableConcept)",
+  "xpath": "f:MedicationRequest/f:medicationCodeableConcept",
+  "xpathUsage": "normal"
+}

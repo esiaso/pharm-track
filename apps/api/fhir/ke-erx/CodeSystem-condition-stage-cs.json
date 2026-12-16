@@ -1,0 +1,55 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "condition-stage-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/condition-stage-cs",
+  "name": "ConditionStageCS",
+  "title": "Condition Stage CodeSystem",
+  "status": "active",
+  "experimental": false,
+  "description": "Staging codes for oncology and other staged conditions. Source: MOH-KENYA OCL CONDITION-STAGE.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 8,
+  "concept": [
+    {
+      "code": "stage-0",
+      "display": "Stage 0",
+      "definition": "In-situ disease; no invasion."
+    },
+    {
+      "code": "stage-i",
+      "display": "Stage I",
+      "definition": "Localised disease with minimal spread."
+    },
+    {
+      "code": "stage-ii",
+      "display": "Stage II",
+      "definition": "Regional spread with limited involvement."
+    },
+    {
+      "code": "stage-iii",
+      "display": "Stage III",
+      "definition": "Extensive regional spread."
+    },
+    {
+      "code": "stage-iv",
+      "display": "Stage IV",
+      "definition": "Distant metastasis."
+    },
+    {
+      "code": "stage-v",
+      "display": "Stage V",
+      "definition": "Bilateral disease (used in paediatric oncology)."
+    },
+    {
+      "code": "occult-stage",
+      "display": "Occult stage",
+      "definition": "Tumour present but primary site unknown."
+    },
+    {
+      "code": "not-staged",
+      "display": "Not staged",
+      "definition": "Staging not performed or not applicable."
+    }
+  ]
+}

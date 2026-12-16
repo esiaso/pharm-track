@@ -1,0 +1,29 @@
+{
+  "resourceType": "NamingSystem",
+  "id": "ns-national-id",
+  "name": "KenyaNationalId",
+  "status": "active",
+  "kind": "identifier",
+  "date": "2026-01-01",
+  "publisher": "Digital Health Agency of Kenya",
+  "responsible": "Kenya National Registration Bureau",
+  "description": "Kenya National ID number used as a primary patient identifier in emergency workflows.",
+  "jurisdiction": [
+    {
+      "coding": [
+        {
+          "system": "urn:iso:std:iso:3166",
+          "code": "KE",
+          "display": "Kenya"
+        }
+      ]
+    }
+  ],
+  "uniqueId": [
+    {
+      "type": "uri",
+      "value": "https://ilm-hie.dha.go.ke/fhir/NamingSystem/national-id",
+      "preferred": true
+    }
+  ]
+}

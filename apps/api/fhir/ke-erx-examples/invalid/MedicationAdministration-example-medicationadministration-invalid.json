@@ -1,0 +1,47 @@
+{
+  "resourceType": "MedicationAdministration",
+  "id": "example-medicationadministration-invalid",
+  "meta": {
+    "profile": [
+      "https://fhir.dha.go.ke/erx/StructureDefinition/ke-medication-administration"
+    ]
+  },
+  "status": "completed",
+  "medicationCodeableConcept": {
+    "coding": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/generic-products-cs",
+        "code": "GE10015",
+        "display": "Azithromycin 500 mg Oral Tablet"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/example-patient-amina"
+  },
+  "effectiveDateTime": "2025-06-15T10:00:00+03:00",
+  "performer": [
+    {
+      "actor": {
+        "reference": "Practitioner/example-practitioner-njoroge"
+      }
+    }
+  ],
+  "dosage": {
+    "route": {
+      "coding": [
+        {
+          "system": "https://fhir.dha.go.ke/terminology/CodeSystem/route-of-administration-cs",
+          "code": "RT10036",
+          "display": "Intravenous"
+        }
+      ]
+    },
+    "dose": {
+      "value": 500,
+      "unit": "mg",
+      "system": "http://unitsofmeasure.org",
+      "code": "mg"
+    }
+  }
+}

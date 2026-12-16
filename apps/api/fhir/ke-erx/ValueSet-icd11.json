@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "icd11",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/icd11",
+  "name": "ICD11VS",
+  "title": "ICD-11 Codes ValueSet",
+  "status": "active",
+  "experimental": false,
+  "description": "All codes from the WHO International Classification of Diseases, 11th Revision (ICD-11).",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/icd11-codes-cs"
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "medication-request-status-reason",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/medication-request-status-reason",
+  "name": "MedicationRequestStatusReasonVS",
+  "title": "MedicationRequest Status Reason ValueSet",
+  "status": "active",
+  "experimental": false,
+  "description": "Reasons for a MedicationRequest status change.",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/medication-request-status-reason-cs"
+      }
+    ]
+  }
+}

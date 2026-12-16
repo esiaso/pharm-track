@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "controlled-substance-schedule",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/controlled-substance-schedule",
+  "name": "ControlledSubstanceScheduleVS",
+  "title": "Controlled Substance Schedule ValueSet",
+  "status": "active",
+  "experimental": false,
+  "description": "Regulatory schedules for controlled substances as defined under the Kenya Pharmacy and Poisons Act, Cap 244.",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/controlled-substance-schedule"
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "resourceType": "NamingSystem",
+  "id": "ns-medication-identifier",
+  "name": "KenyaMedicationIdentifier",
+  "status": "active",
+  "kind": "identifier",
+  "date": "2025-01-01",
+  "publisher": "Digital Health Agency, Kenya",
+  "responsible": "Kenya Pharmacy and Poisons Board",
+  "description": "PPB-assigned identifier for a medicinal product, linking the dispensed item to the national drug register. Format: KE-MED-{CODE}.",
+  "jurisdiction": [
+    {
+      "coding": [
+        {
+          "system": "urn:iso:std:iso:3166",
+          "code": "KE",
+          "display": "Kenya"
+        }
+      ]
+    }
+  ],
+  "uniqueId": [
+    {
+      "type": "uri",
+      "value": "https://ilm-hie.dha.go.ke/fhir/NamingSystem/medication-identifier",
+      "preferred": true
+    }
+  ]
+}

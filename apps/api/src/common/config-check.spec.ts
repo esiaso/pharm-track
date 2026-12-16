@@ -14,12 +14,18 @@ const PROD_OK = {
   SMS_API_URL: 'https://sms.example/send',
   SMS_API_KEY: 'k',
   FHIR_BASE_URL: 'https://pharmtrack.example/api/v1/fhir/R4',
+  FHIR_FACILITIES: '{"FAC-1":"13023"}',
   RETENTION_ENABLED: 'true',
 };
 
 describe('startup settings check', () => {
   it('accepts a complete production setup', () => {
     expect(checkConfig(PROD_OK)).toEqual({ errors: [], warnings: [] });
+  });
+
+  it('checks the FHIR facility map', () => {
+    expect(checkConfig({ ...PROD_OK, FHIR_FACILITIES: '{oops' }).errors).toEqual([expect.stringMatching(/FHIR_FACILITIES must be JSON/)]);
+    expect(checkConfig({ ...PROD_OK, FHIR_FACILITIES: '' }).warnings).toEqual([expect.stringMatching(/FHIR_FACILITIES is not set/)]);
   });
 
   it('checks the settings for the siblings\' own protocols', () => {

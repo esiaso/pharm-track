@@ -1,0 +1,27 @@
+{
+  "resourceType": "MedicationStatement",
+  "id": "example-medicationstatement-invalid",
+  "meta": {
+    "profile": [
+      "https://fhir.dha.go.ke/erx/StructureDefinition/ke-medication-statement"
+    ]
+  },
+  "status": "completed",
+  "medicationCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10",
+        "code": "J06.9",
+        "display": "Acute upper respiratory infection"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/example-patient-amina"
+  },
+  "effectiveDateTime": "2025-06-15",
+  "dateAsserted": "2025-06-18",
+  "informationSource": {
+    "reference": "Organization/example-organization-knh"
+  }
+}

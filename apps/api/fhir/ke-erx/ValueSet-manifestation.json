@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "manifestation",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/manifestation",
+  "name": "ManifestationVS",
+  "title": "Manifestation or Symptom ValueSet",
+  "status": "active",
+  "experimental": false,
+  "description": "Clinical manifestations and symptoms.",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/manifestation-cs"
+      }
+    ]
+  }
+}

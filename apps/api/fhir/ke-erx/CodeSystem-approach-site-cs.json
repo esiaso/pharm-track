@@ -1,0 +1,95 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "approach-site-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/approach-site-cs",
+  "name": "ApproachSiteCS",
+  "title": "Approach Site Codes CodeSystem",
+  "status": "active",
+  "experimental": false,
+  "description": "Body site codes for site of medication administration. Source: MOH-KENYA OCL APPROACH-SITE-CODES.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 20,
+  "concept": [
+    {
+      "code": "SKIN-STRUCTURE",
+      "display": "Skin structure"
+    },
+    {
+      "code": "SUBCUTANEOUS-TISSUE",
+      "display": "Subcutaneous tissue"
+    },
+    {
+      "code": "MUSCLE-STRUCTURE",
+      "display": "Muscle structure"
+    },
+    {
+      "code": "VEIN",
+      "display": "Vein"
+    },
+    {
+      "code": "ARTERY",
+      "display": "Artery"
+    },
+    {
+      "code": "NASAL-CAVITY",
+      "display": "Nasal cavity"
+    },
+    {
+      "code": "ORAL-CAVITY",
+      "display": "Oral cavity"
+    },
+    {
+      "code": "EYE",
+      "display": "Eye"
+    },
+    {
+      "code": "EAR",
+      "display": "Ear"
+    },
+    {
+      "code": "RECTUM",
+      "display": "Rectum"
+    },
+    {
+      "code": "VAGINA",
+      "display": "Vagina"
+    },
+    {
+      "code": "URINARY-BLADDER",
+      "display": "Urinary bladder"
+    },
+    {
+      "code": "LUNG",
+      "display": "Lung"
+    },
+    {
+      "code": "SPINAL-CANAL",
+      "display": "Spinal canal"
+    },
+    {
+      "code": "PERITONEAL-CAVITY",
+      "display": "Peritoneal cavity"
+    },
+    {
+      "code": "ABDOMEN",
+      "display": "Abdomen"
+    },
+    {
+      "code": "LEFT-ARM",
+      "display": "Left arm"
+    },
+    {
+      "code": "RIGHT-ARM",
+      "display": "Right arm"
+    },
+    {
+      "code": "UPPER-ARM",
+      "display": "Upper arm"
+    },
+    {
+      "code": "THIGH",
+      "display": "Thigh"
+    }
+  ]
+}

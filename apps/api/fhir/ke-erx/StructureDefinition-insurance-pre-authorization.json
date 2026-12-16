@@ -1,0 +1,158 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "insurance-pre-authorization",
+  "url": "https://fhir.dha.go.ke/erx/StructureDefinition/insurance-pre-authorization",
+  "name": "InsurancePreAuthorizationExtension",
+  "title": "Insurance Pre-Authorization",
+  "status": "active",
+  "description": "Captures an insurance pre-authorization number issued by NHIF, SHIF, or a private insurer for a specific medication or treatment, enabling claim adjudication downstream.",
+  "fhirVersion": "4.0.1",
+  "kind": "complex-type",
+  "abstract": false,
+  "context": [
+    {
+      "type": "element",
+      "expression": "MedicationRequest"
+    },
+    {
+      "type": "element",
+      "expression": "MedicationDispense"
+    }
+  ],
+  "type": "Extension",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Extension",
+        "path": "Extension",
+        "short": "Insurance Pre-Authorization",
+        "definition": "Captures an insurance pre-authorization number issued by NHIF, SHIF, or a private insurer for a specific medication or treatment, enabling claim adjudication downstream."
+      },
+      {
+        "id": "Extension.extension",
+        "path": "Extension.extension",
+        "min": 2
+      },
+      {
+        "id": "Extension.extension:authorizationNumber",
+        "path": "Extension.extension",
+        "sliceName": "authorizationNumber",
+        "short": "Pre-authorization reference number from insurer",
+        "min": 1,
+        "max": "1"
+      },
+      {
+        "id": "Extension.extension:authorizationNumber.extension",
+        "path": "Extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:authorizationNumber.url",
+        "path": "Extension.extension.url",
+        "fixedUri": "authorizationNumber"
+      },
+      {
+        "id": "Extension.extension:authorizationNumber.value[x]",
+        "path": "Extension.extension.value[x]",
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:insurerName",
+        "path": "Extension.extension",
+        "sliceName": "insurerName",
+        "short": "Name of insurer (e.g. NHIF, SHA, APA Insurance)",
+        "min": 1,
+        "max": "1"
+      },
+      {
+        "id": "Extension.extension:insurerName.extension",
+        "path": "Extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:insurerName.url",
+        "path": "Extension.extension.url",
+        "fixedUri": "insurerName"
+      },
+      {
+        "id": "Extension.extension:insurerName.value[x]",
+        "path": "Extension.extension.value[x]",
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:validFrom",
+        "path": "Extension.extension",
+        "sliceName": "validFrom",
+        "short": "Start date of the authorization period",
+        "min": 0,
+        "max": "1"
+      },
+      {
+        "id": "Extension.extension:validFrom.extension",
+        "path": "Extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:validFrom.url",
+        "path": "Extension.extension.url",
+        "fixedUri": "validFrom"
+      },
+      {
+        "id": "Extension.extension:validFrom.value[x]",
+        "path": "Extension.extension.value[x]",
+        "type": [
+          {
+            "code": "date"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:validTo",
+        "path": "Extension.extension",
+        "sliceName": "validTo",
+        "short": "Expiry date of the authorization period",
+        "min": 0,
+        "max": "1"
+      },
+      {
+        "id": "Extension.extension:validTo.extension",
+        "path": "Extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:validTo.url",
+        "path": "Extension.extension.url",
+        "fixedUri": "validTo"
+      },
+      {
+        "id": "Extension.extension:validTo.value[x]",
+        "path": "Extension.extension.value[x]",
+        "type": [
+          {
+            "code": "date"
+          }
+        ]
+      },
+      {
+        "id": "Extension.url",
+        "path": "Extension.url",
+        "fixedUri": "https://fhir.dha.go.ke/erx/StructureDefinition/insurance-pre-authorization"
+      },
+      {
+        "id": "Extension.value[x]",
+        "path": "Extension.value[x]",
+        "max": "0"
+      }
+    ]
+  }
+}

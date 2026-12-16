@@ -1,0 +1,85 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "ke-episode-of-care",
+  "url": "https://fhir.dha.go.ke/erx/StructureDefinition/ke-episode-of-care",
+  "name": "KEEpisodeOfCare",
+  "title": "Kenya eRx EpisodeOfCare",
+  "status": "draft",
+  "description": "Profile on EpisodeOfCare for the Kenya eRx Implementation Guide.",
+  "fhirVersion": "4.0.1",
+  "kind": "resource",
+  "abstract": false,
+  "type": "EpisodeOfCare",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/EpisodeOfCare",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "EpisodeOfCare.meta",
+        "path": "EpisodeOfCare.meta",
+        "min": 1,
+        "mustSupport": true
+      },
+      {
+        "id": "EpisodeOfCare.meta.profile",
+        "path": "EpisodeOfCare.meta.profile",
+        "short": "Profiles this resource claims to conform to.",
+        "min": 1,
+        "mustSupport": true
+      },
+      {
+        "id": "EpisodeOfCare.status",
+        "path": "EpisodeOfCare.status",
+        "mustSupport": true,
+        "binding": {
+          "strength": "required",
+          "valueSet": "http://hl7.org/fhir/ValueSet/episode-of-care-status"
+        }
+      },
+      {
+        "id": "EpisodeOfCare.type",
+        "path": "EpisodeOfCare.type",
+        "short": "Type of episode of care (e.g. specialist referral, disease management, oncology)",
+        "min": 1,
+        "mustSupport": true,
+        "binding": {
+          "strength": "required",
+          "valueSet": "https://fhir.dha.go.ke/terminology/ValueSet/erx-episode-of-care-type-vs"
+        }
+      },
+      {
+        "id": "EpisodeOfCare.diagnosis",
+        "path": "EpisodeOfCare.diagnosis",
+        "mustSupport": true
+      },
+      {
+        "id": "EpisodeOfCare.diagnosis.condition",
+        "path": "EpisodeOfCare.diagnosis.condition",
+        "short": "Condition(s) this episode of care addresses",
+        "mustSupport": true
+      },
+      {
+        "id": "EpisodeOfCare.patient",
+        "path": "EpisodeOfCare.patient",
+        "mustSupport": true
+      },
+      {
+        "id": "EpisodeOfCare.managingOrganization",
+        "path": "EpisodeOfCare.managingOrganization",
+        "short": "Organization managing this episode",
+        "mustSupport": true
+      },
+      {
+        "id": "EpisodeOfCare.period",
+        "path": "EpisodeOfCare.period",
+        "short": "Interval during which responsibility is assumed",
+        "mustSupport": true
+      },
+      {
+        "id": "EpisodeOfCare.careManager",
+        "path": "EpisodeOfCare.careManager",
+        "mustSupport": true
+      }
+    ]
+  }
+}

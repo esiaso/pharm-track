@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "medication-admin-status-reason",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/medication-admin-status-reason",
+  "name": "MedicationAdminStatusReasonVS",
+  "title": "MedicationAdministration Status Reason ValueSet",
+  "status": "active",
+  "experimental": false,
+  "description": "Reasons for a MedicationAdministration status.",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/medication-admin-status-reason-cs"
+      }
+    ]
+  }
+}

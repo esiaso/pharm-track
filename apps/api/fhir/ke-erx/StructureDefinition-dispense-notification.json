@@ -1,0 +1,127 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "dispense-notification",
+  "url": "https://fhir.dha.go.ke/erx/StructureDefinition/dispense-notification",
+  "name": "DispenseNotificationExtension",
+  "title": "Dispense Notification",
+  "status": "active",
+  "description": "Indicates whether a notification was sent to the prescriber and/or patient following a dispensing event, and the communication channel used.",
+  "fhirVersion": "4.0.1",
+  "kind": "complex-type",
+  "abstract": false,
+  "context": [
+    {
+      "type": "element",
+      "expression": "MedicationDispense"
+    }
+  ],
+  "type": "Extension",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Extension",
+        "path": "Extension",
+        "short": "Dispense Notification",
+        "definition": "Indicates whether a notification was sent to the prescriber and/or patient following a dispensing event, and the communication channel used."
+      },
+      {
+        "id": "Extension.extension",
+        "path": "Extension.extension",
+        "min": 1
+      },
+      {
+        "id": "Extension.extension:notificationSent",
+        "path": "Extension.extension",
+        "sliceName": "notificationSent",
+        "short": "Whether a notification was dispatched",
+        "min": 1,
+        "max": "1"
+      },
+      {
+        "id": "Extension.extension:notificationSent.extension",
+        "path": "Extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:notificationSent.url",
+        "path": "Extension.extension.url",
+        "fixedUri": "notificationSent"
+      },
+      {
+        "id": "Extension.extension:notificationSent.value[x]",
+        "path": "Extension.extension.value[x]",
+        "type": [
+          {
+            "code": "boolean"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:notificationChannel",
+        "path": "Extension.extension",
+        "sliceName": "notificationChannel",
+        "short": "Channel used (SMS, email, HIE message, app push)",
+        "min": 0,
+        "max": "1"
+      },
+      {
+        "id": "Extension.extension:notificationChannel.extension",
+        "path": "Extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:notificationChannel.url",
+        "path": "Extension.extension.url",
+        "fixedUri": "notificationChannel"
+      },
+      {
+        "id": "Extension.extension:notificationChannel.value[x]",
+        "path": "Extension.extension.value[x]",
+        "type": [
+          {
+            "code": "CodeableConcept"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:notifiedOn",
+        "path": "Extension.extension",
+        "sliceName": "notifiedOn",
+        "short": "Date and time the notification was sent",
+        "min": 0,
+        "max": "1"
+      },
+      {
+        "id": "Extension.extension:notifiedOn.extension",
+        "path": "Extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:notifiedOn.url",
+        "path": "Extension.extension.url",
+        "fixedUri": "notifiedOn"
+      },
+      {
+        "id": "Extension.extension:notifiedOn.value[x]",
+        "path": "Extension.extension.value[x]",
+        "type": [
+          {
+            "code": "dateTime"
+          }
+        ]
+      },
+      {
+        "id": "Extension.url",
+        "path": "Extension.url",
+        "fixedUri": "https://fhir.dha.go.ke/erx/StructureDefinition/dispense-notification"
+      },
+      {
+        "id": "Extension.value[x]",
+        "path": "Extension.value[x]",
+        "max": "0"
+      }
+    ]
+  }
+}

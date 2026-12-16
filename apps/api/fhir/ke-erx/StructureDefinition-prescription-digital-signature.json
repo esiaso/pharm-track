@@ -1,0 +1,161 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "prescription-digital-signature",
+  "url": "https://fhir.dha.go.ke/erx/StructureDefinition/prescription-digital-signature",
+  "name": "PrescriptionDigitalSignatureExtension",
+  "title": "Prescription Digital Signature",
+  "status": "active",
+  "description": "A reference to a digital signature or electronic authorization applied to a prescription by the prescribing practitioner, as required under Kenya e-Health regulations.",
+  "fhirVersion": "4.0.1",
+  "kind": "complex-type",
+  "abstract": false,
+  "context": [
+    {
+      "type": "element",
+      "expression": "MedicationRequest"
+    }
+  ],
+  "type": "Extension",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Extension",
+        "path": "Extension",
+        "short": "Prescription Digital Signature",
+        "definition": "A reference to a digital signature or electronic authorization applied to a prescription by the prescribing practitioner, as required under Kenya e-Health regulations."
+      },
+      {
+        "id": "Extension.extension",
+        "path": "Extension.extension",
+        "min": 4
+      },
+      {
+        "id": "Extension.extension:signatureType",
+        "path": "Extension.extension",
+        "sliceName": "signatureType",
+        "short": "Type of digital signature (e.g. author, co-author)",
+        "min": 1,
+        "max": "1"
+      },
+      {
+        "id": "Extension.extension:signatureType.extension",
+        "path": "Extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:signatureType.url",
+        "path": "Extension.extension.url",
+        "fixedUri": "signatureType"
+      },
+      {
+        "id": "Extension.extension:signatureType.value[x]",
+        "path": "Extension.extension.value[x]",
+        "type": [
+          {
+            "code": "Coding"
+          }
+        ],
+        "binding": {
+          "strength": "extensible",
+          "valueSet": "http://hl7.org/fhir/ValueSet/signature-type"
+        }
+      },
+      {
+        "id": "Extension.extension:signatureValue",
+        "path": "Extension.extension",
+        "sliceName": "signatureValue",
+        "short": "Base64-encoded digital signature blob",
+        "min": 1,
+        "max": "1"
+      },
+      {
+        "id": "Extension.extension:signatureValue.extension",
+        "path": "Extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:signatureValue.url",
+        "path": "Extension.extension.url",
+        "fixedUri": "signatureValue"
+      },
+      {
+        "id": "Extension.extension:signatureValue.value[x]",
+        "path": "Extension.extension.value[x]",
+        "type": [
+          {
+            "code": "base64Binary"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:signedBy",
+        "path": "Extension.extension",
+        "sliceName": "signedBy",
+        "short": "Practitioner who applied the signature",
+        "min": 1,
+        "max": "1"
+      },
+      {
+        "id": "Extension.extension:signedBy.extension",
+        "path": "Extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:signedBy.url",
+        "path": "Extension.extension.url",
+        "fixedUri": "signedBy"
+      },
+      {
+        "id": "Extension.extension:signedBy.value[x]",
+        "path": "Extension.extension.value[x]",
+        "type": [
+          {
+            "code": "Reference",
+            "targetProfile": [
+              "http://hl7.org/fhir/StructureDefinition/Practitioner"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:signedOn",
+        "path": "Extension.extension",
+        "sliceName": "signedOn",
+        "short": "Date and time the signature was applied",
+        "min": 1,
+        "max": "1"
+      },
+      {
+        "id": "Extension.extension:signedOn.extension",
+        "path": "Extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:signedOn.url",
+        "path": "Extension.extension.url",
+        "fixedUri": "signedOn"
+      },
+      {
+        "id": "Extension.extension:signedOn.value[x]",
+        "path": "Extension.extension.value[x]",
+        "type": [
+          {
+            "code": "instant"
+          }
+        ]
+      },
+      {
+        "id": "Extension.url",
+        "path": "Extension.url",
+        "fixedUri": "https://fhir.dha.go.ke/erx/StructureDefinition/prescription-digital-signature"
+      },
+      {
+        "id": "Extension.value[x]",
+        "path": "Extension.value[x]",
+        "max": "0"
+      }
+    ]
+  }
+}

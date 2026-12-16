@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "additional-instruction",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/additional-instruction",
+  "name": "AdditionalInstructionVS",
+  "title": "Additional Instruction Codes ValueSet",
+  "status": "active",
+  "experimental": false,
+  "description": "Supplementary instructions for dispensed or administered medication.",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/additional-instruction-cs"
+      }
+    ]
+  }
+}

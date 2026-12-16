@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "care-plan-category",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/care-plan-category",
+  "name": "CarePlanCategoryVS",
+  "title": "Care Plan Category ValueSet",
+  "status": "active",
+  "experimental": false,
+  "description": "Category codes for care plan types.",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/care-plan-category-cs"
+      }
+    ]
+  }
+}

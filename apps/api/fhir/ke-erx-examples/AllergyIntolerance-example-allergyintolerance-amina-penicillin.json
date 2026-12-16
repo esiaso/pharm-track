@@ -1,0 +1,102 @@
+{
+  "resourceType": "AllergyIntolerance",
+  "id": "example-allergyintolerance-amina-penicillin",
+  "meta": {
+    "profile": [
+      "https://fhir.dha.go.ke/erx/StructureDefinition/ke-allergy-intolerance"
+    ]
+  },
+  "identifier": [
+    {
+      "system": "https://ilm-hie.dha.go.ke/fhir/NamingSystem/allergy-identifier",
+      "value": "ALG-2020-00042"
+    }
+  ],
+  "clinicalStatus": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+        "code": "active",
+        "display": "Active"
+      }
+    ]
+  },
+  "verificationStatus": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+        "code": "confirmed",
+        "display": "Confirmed"
+      }
+    ]
+  },
+  "type": "allergy",
+  "category": [
+    "medication"
+  ],
+  "criticality": "high",
+  "code": {
+    "coding": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/active-components-cs",
+        "code": "AC10686",
+        "display": "Penicillin V potassium"
+      }
+    ]
+  },
+  "patient": {
+    "reference": "Patient/example-patient-amina"
+  },
+  "encounter": {
+    "reference": "Encounter/example-encounter-amina-outpatient"
+  },
+  "onsetDateTime": "2020-03-10",
+  "recordedDate": "2020-03-10",
+  "recorder": {
+    "reference": "Practitioner/example-practitioner-njoroge"
+  },
+  "asserter": {
+    "reference": "Patient/example-patient-amina"
+  },
+  "note": [
+    {
+      "text": "Patient reports severe urticarial reaction within 30 minutes of taking oral penicillin. Allergy confirmed and flagged in patient record."
+    }
+  ],
+  "reaction": [
+    {
+      "substance": {
+        "coding": [
+          {
+            "system": "https://fhir.dha.go.ke/terminology/CodeSystem/active-components-cs",
+            "code": "AC10686",
+            "display": "Penicillin V potassium"
+          }
+        ]
+      },
+      "manifestation": [
+        {
+          "coding": [
+            {
+              "system": "https://fhir.dha.go.ke/terminology/CodeSystem/manifestation-cs",
+              "code": "URTICARIA",
+              "display": "Urticaria"
+            }
+          ]
+        }
+      ],
+      "description": "Widespread urticaria over trunk and limbs appearing within 30 minutes of penicillin administration.",
+      "onset": "2020-03-10T14:00:00+03:00",
+      "severity": "moderate",
+      "exposureRoute": {
+        "coding": [
+          {
+            "system": "https://fhir.dha.go.ke/terminology/CodeSystem/route-of-administration-cs",
+            "code": "RT10025",
+            "display": "Oral"
+          }
+        ]
+      }
+    }
+  ]
+}

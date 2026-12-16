@@ -8,6 +8,8 @@ import { Test } from '@nestjs/testing';
 import { PrismaClient } from '@prisma/client';
 import { createServer, Server } from 'node:net';
 import request from 'supertest';
+import { join } from 'node:path';
+import { ConformanceChecker, IgPackage } from '../src/fhir/dha/conformance';
 import { AppModule } from '../src/app.module';
 import { addDays } from '../src/domain/dispensing';
 import { REDACTED_SMS } from '../src/domain/retention';
@@ -128,7 +130,7 @@ run('FHIR facade and data protection end-to-end', () => {
 
     const md = await fhir(`MedicationDispense?prescription=MedicationRequest/${req.id}`).expect(200);
     expect(md.body.total).toBe(1);
-    expect(md.body.entry[0].resource).toMatchObject({ status: 'completed', quantity: { value: 60 }, contained: [{ batch: { lotNumber: 'B1' } }], type: { coding: [{ code: 'FF' }] } });
+    expect(md.body.entry[0].resource).toMatchObject({ status: 'completed', quantity: { value: 60 }, note: expect.arrayContaining([{ text: expect.stringContaining('Batch B1') }]), type: { coding: [{ code: 'FF' }] } });
 
     const ai = await fhir('AllergyIntolerance?patient=PAT-F1&clinical-status=active').expect(200);
     expect(ai.body.entry[0].resource).toMatchObject({ criticality: 'high', code: { text: 'Penicillins' } });
@@ -136,8 +138,10 @@ run('FHIR facade and data protection end-to-end', () => {
     const ae = await fhir('AdverseEvent?subject=Patient/PAT-F1').expect(200);
     expect(ae.body.entry[0].resource.seriousness.coding[0].code).toBe('non-serious');
 
-    const medRef = req.medicationReference.reference as string;
-    const med = await fhir(medRef).expect(200);
+    expect(req.medicationCodeableConcept.coding.map((c: any) => c.code)).toEqual(['GE10002', 'A10BA02']);
+    const meds = await fhir('Medication?code=https://fhir.dha.go.ke/terminology/CodeSystem/generic-products-cs|GE10002').expect(200);
+    expect(meds.body.total).toBe(1);
+    const med = await fhir(`Medication/${meds.body.entry[0].resource.id}`).expect(200);
     expect(med.body.code.coding.map((c: any) => c.code)).toEqual(['GE10002', 'A10BA02']);
 
     const byCode = await fhir('Medication?code=http://www.whocc.no/atc|A10BA02').expect(200);
@@ -145,6 +149,31 @@ run('FHIR facade and data protection end-to-end', () => {
 
     const read = await fhir(`MedicationRequest/${req.id}`, PHARMACIST).expect(200);
     expect(read.body.id).toBe(req.id);
+  });
+
+  it('serves Kenya DHA ePrescription resources that conform to the guide', async () => {
+    const checker = new ConformanceChecker(new IgPackage(join(__dirname, '..', 'fhir', 'ke-erx')));
+    const mr = (await fhir('MedicationRequest?identifier=CT-RX-F1').expect(200)).body;
+    expect(mr.total).toBe(1);
+    const req = mr.entry[0].resource;
+    const md = (await fhir(`MedicationDispense?prescription=${req.id}&status=completed&whenhandedover=ge2020-01-01`).expect(200)).body.entry[0].resource;
+    const med = (await fhir('Medication?code=GE10002').expect(200)).body.entry[0].resource;
+    const prov = (await fhir(`Provenance?target=MedicationRequest/${req.id}`).expect(200)).body.entry[0].resource;
+    const provMd = (await fhir(`Provenance?target=MedicationDispense/${md.id}`).expect(200)).body.entry[0].resource;
+    for (const r of [req, md, med, prov, provMd]) expect({ type: r.resourceType, issues: checker.check(r) }).toEqual({ type: r.resourceType, issues: [] });
+    expect(req.extension.find((e: any) => e.url.endsWith('refill-authorization')).extension).toEqual(
+      expect.arrayContaining([{ url: 'authorizedRefills', valueUnsignedInt: 2 }, { url: 'remainingRefills', valueUnsignedInt: 2 }]),
+    );
+    expect(prov).toMatchObject({ id: `mr-${req.id}`, target: [{ reference: `MedicationRequest/${req.id}` }], agent: [{ who: { identifier: { value: 'DR-1' } } }, {}] });
+    expect((await fhir(`Provenance/md-${md.id}`).expect(200)).body.agent.map((a: any) => a.type.coding[0].code)).toEqual(['performer', 'verifier']);
+    // Searches by the guide's parameters.
+    expect((await fhir(`MedicationRequest?patient=PAT-F1&authoredon=lt2000-01-01`).expect(200)).body.total).toBe(0);
+    expect((await fhir(`MedicationRequest?patient=PAT-F1&medication=http://www.whocc.no/atc|A10BA02`).expect(200)).body.total).toBe(1);
+    expect((await fhir('AllergyIntolerance?patient=PAT-F1&code=http://www.whocc.no/atc|J01C').expect(200)).body.total).toBe(1);
+    await fhir('MedicationRequest?patient=PAT-F1&authoredon=yesterday').expect(400);
+    await fhir('Provenance').expect(400);
+    const cs = (await fhir('metadata').expect(200)).body;
+    expect(cs.implementationGuide).toEqual(['https://fhir.dha.go.ke/erx/ImplementationGuide/ke.fhir.eprescription']);
   });
 
   it('pages search results', async () => {

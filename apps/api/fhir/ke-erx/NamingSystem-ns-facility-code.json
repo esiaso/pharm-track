@@ -1,0 +1,29 @@
+{
+  "resourceType": "NamingSystem",
+  "id": "ns-facility-code",
+  "name": "KenyaFacilityCode",
+  "status": "active",
+  "kind": "identifier",
+  "date": "2025-01-01",
+  "publisher": "Digital Health Agency, Kenya",
+  "responsible": "Kenya Ministry of Health – Master Facility List",
+  "description": "The MFL code provides a unique, government-issued identifier for each licensed health facility. Used as the organization identifier in all ePrescription transactions.",
+  "jurisdiction": [
+    {
+      "coding": [
+        {
+          "system": "urn:iso:std:iso:3166",
+          "code": "KE",
+          "display": "Kenya"
+        }
+      ]
+    }
+  ],
+  "uniqueId": [
+    {
+      "type": "uri",
+      "value": "https://ilm-hie.dha.go.ke/fhir/NamingSystem/facility-code",
+      "preferred": true
+    }
+  ]
+}

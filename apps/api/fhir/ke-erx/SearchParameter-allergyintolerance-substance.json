@@ -1,0 +1,31 @@
+{
+  "resourceType": "SearchParameter",
+  "id": "allergyintolerance-substance",
+  "url": "https://fhir.dha.go.ke/erx/SearchParameter/allergyintolerance-substance",
+  "version": "0.1.0",
+  "name": "AllergyIntoleranceSubstance",
+  "status": "active",
+  "experimental": false,
+  "date": "2025-06-01",
+  "publisher": "Digital Health Agency, Kenya",
+  "description": "Allows querying allergy records by the specific substance code, enabling CDS systems to check for contraindicated drugs before issuing a prescription.",
+  "jurisdiction": [
+    {
+      "coding": [
+        {
+          "system": "urn:iso:std:iso:3166",
+          "code": "KE",
+          "display": "Kenya"
+        }
+      ]
+    }
+  ],
+  "code": "code",
+  "base": [
+    "AllergyIntolerance"
+  ],
+  "type": "token",
+  "expression": "AllergyIntolerance.code | AllergyIntolerance.reaction.substance",
+  "xpath": "f:AllergyIntolerance/f:code | f:AllergyIntolerance/f:reaction/f:substance",
+  "xpathUsage": "normal"
+}

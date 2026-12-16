@@ -1,0 +1,37 @@
+{
+  "resourceType": "SearchParameter",
+  "id": "provenance-target",
+  "url": "https://fhir.dha.go.ke/erx/SearchParameter/provenance-target",
+  "version": "0.1.0",
+  "name": "ProvenanceTarget",
+  "status": "active",
+  "experimental": false,
+  "date": "2025-06-01",
+  "publisher": "Digital Health Agency, Kenya",
+  "description": "Allows retrieval of all audit records linked to a specific prescription, dispense, administration, or medication statement resource.",
+  "jurisdiction": [
+    {
+      "coding": [
+        {
+          "system": "urn:iso:std:iso:3166",
+          "code": "KE",
+          "display": "Kenya"
+        }
+      ]
+    }
+  ],
+  "code": "target",
+  "base": [
+    "Provenance"
+  ],
+  "type": "reference",
+  "expression": "Provenance.target",
+  "xpath": "f:Provenance/f:target",
+  "xpathUsage": "normal",
+  "target": [
+    "MedicationRequest",
+    "MedicationDispense",
+    "MedicationAdministration",
+    "MedicationStatement"
+  ]
+}

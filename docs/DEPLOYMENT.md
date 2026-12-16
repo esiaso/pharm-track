@@ -83,6 +83,7 @@ error stops it, and the log lists every problem at once.
 | `RUN_MIGRATIONS` | no | `true` in the one place that applies migrations. |
 | `TRUST_PROXY` | behind a proxy | `true` or the number of proxy hops. |
 | `FHIR_BASE_URL` | recommended | Public base for FHIR links. |
+| `FHIR_FACILITIES` | recommended | Facility id → Kenya MFL code, e.g. `{"FAC-1":"13023"}`, so FHIR dispenses name the facility as the DHA ePrescription guide asks. See [FHIR.md](FHIR.md#settings). |
 | `RETENTION_ENABLED=true` | yes, for the 7-year policy | See [DATA-PROTECTION.md](DATA-PROTECTION.md). |
 | `LABEL_PRINTERS` | for Zebra printing | See below. |
 | `RATE_LIMIT_PER_MINUTE` | no | Requests per minute per caller, default 600; `0` turns it off. |

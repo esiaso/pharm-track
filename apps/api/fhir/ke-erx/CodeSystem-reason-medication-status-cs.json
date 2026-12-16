@@ -1,0 +1,59 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "reason-medication-status-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/reason-medication-status-cs",
+  "name": "ReasonMedicationStatusCS",
+  "title": "Reason Medication Status CodeSystem",
+  "status": "active",
+  "experimental": false,
+  "description": "Reasons for a MedicationStatement status (e.g. stopped, completed). Source: MOH-KENYA OCL REASON-MEDICATION-STATUS-CODES.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 11,
+  "concept": [
+    {
+      "code": "DRUG-INTERACTION",
+      "display": "Drug interaction"
+    },
+    {
+      "code": "ALLERGY-TO-SUBSTANCE",
+      "display": "Allergy to substance"
+    },
+    {
+      "code": "TREATMENT-NOT-REQUIRED",
+      "display": "Treatment not required"
+    },
+    {
+      "code": "PATIENT-DISCHARGED",
+      "display": "Patient discharged"
+    },
+    {
+      "code": "PATIENT-TRANSFERRED",
+      "display": "Patient transferred"
+    },
+    {
+      "code": "OUT-OF-STOCK",
+      "display": "Out of stock"
+    },
+    {
+      "code": "DRUG-DISCONTINUED",
+      "display": "Drug discontinued"
+    },
+    {
+      "code": "MEDICATION-REFUSED",
+      "display": "Medication refused"
+    },
+    {
+      "code": "ADVERSE-REACTION-TO-DRUG",
+      "display": "Adverse reaction to drug"
+    },
+    {
+      "code": "PATIENT-NON-COMPLIANCE",
+      "display": "Patient non-compliance"
+    },
+    {
+      "code": "TREATMENT-COMPLETED",
+      "display": "Treatment completed"
+    }
+  ]
+}
