@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "route-of-administration-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/route-of-administration-vs",
+  "name": "RouteOfAdministrationVS",
+  "title": "Route of Administration ValueSet",
+  "status": "active",
+  "experimental": false,
+  "description": "Codes for route of administration of medications, drawn from the MOH PPB route of administration code system.",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/route-of-administration-cs"
+      }
+    ]
+  }
+}

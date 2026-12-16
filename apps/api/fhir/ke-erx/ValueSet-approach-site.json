@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "approach-site",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/approach-site",
+  "name": "ApproachSiteVS",
+  "title": "Approach Site Codes ValueSet",
+  "status": "active",
+  "experimental": false,
+  "description": "Body site codes for medication administration site.",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/approach-site-cs"
+      }
+    ]
+  }
+}

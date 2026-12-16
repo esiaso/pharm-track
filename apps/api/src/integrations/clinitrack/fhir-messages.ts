@@ -60,8 +60,17 @@ export interface PlacedOrder {
 }
 
 export const SERVICE_ITEM_SYSTEM = 'https://clinitrack.synergyone.ke/fhir/CodeSystem/service-item';
-/** A coding in this system is read as a PPB HPT code directly. */
-export const HPT_SYSTEMS = ['https://pharmtrack.synergyone.ke/fhir/CodeSystem/ppb-hpt', 'urn:ppb:hpt', 'https://fhir.dha.go.ke/CodeSystem/ppb-hpt'];
+/**
+ * A coding in these systems is read as a PPB HPT code directly. The Kenya DHA
+ * generic products code system (ePrescription guide) uses the PPB generic (GE)
+ * codes, so a CliniTrack order coded with it needs no mapping.
+ */
+export const HPT_SYSTEMS = [
+  'https://pharmtrack.synergyone.ke/fhir/CodeSystem/ppb-hpt',
+  'urn:ppb:hpt',
+  'https://fhir.dha.go.ke/CodeSystem/ppb-hpt',
+  'https://fhir.dha.go.ke/terminology/CodeSystem/generic-products-cs',
+];
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 

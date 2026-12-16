@@ -1,0 +1,32 @@
+{
+  "resourceType": "Medication",
+  "id": "example-medication-invalid",
+  "meta": {
+    "profile": [
+      "https://fhir.dha.go.ke/erx/StructureDefinition/ke-medication"
+    ]
+  },
+  "code": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "372687004",
+        "display": "Amoxicillin"
+      }
+    ]
+  },
+  "status": "active",
+  "ingredient": [
+    {
+      "itemCodeableConcept": {
+        "coding": [
+          {
+            "system": "https://fhir.dha.go.ke/terminology/CodeSystem/active-components-cs",
+            "code": "AC10746",
+            "display": "Azithromycin"
+          }
+        ]
+      }
+    }
+  ]
+}

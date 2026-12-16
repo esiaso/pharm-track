@@ -1,0 +1,33 @@
+{
+  "resourceType": "Patient",
+  "id": "example-patient-amina",
+  "identifier": [
+    {
+      "system": "https://ilm-hie.dha.go.ke/fhir/NamingSystem/national-id",
+      "value": "29834765"
+    }
+  ],
+  "name": [
+    {
+      "use": "official",
+      "family": "Hassan",
+      "given": [
+        "Amina"
+      ]
+    }
+  ],
+  "telecom": [
+    {
+      "system": "phone",
+      "value": "+254711234567"
+    }
+  ],
+  "gender": "female",
+  "birthDate": "1988-04-15",
+  "address": [
+    {
+      "city": "Nairobi",
+      "country": "KE"
+    }
+  ]
+}

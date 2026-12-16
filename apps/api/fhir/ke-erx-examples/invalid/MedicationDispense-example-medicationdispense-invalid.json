@@ -1,0 +1,50 @@
+{
+  "resourceType": "MedicationDispense",
+  "id": "example-medicationdispense-invalid",
+  "meta": {
+    "profile": [
+      "https://fhir.dha.go.ke/erx/StructureDefinition/ke-medication-dispense"
+    ]
+  },
+  "status": "completed",
+  "medicationCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "372687004",
+        "display": "Amoxicillin"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/example-patient-amina"
+  },
+  "performer": [
+    {
+      "actor": {
+        "reference": "Patient/example-patient-amina"
+      }
+    }
+  ],
+  "location": {
+    "reference": "Location/example-location-knh-pharmacy"
+  },
+  "type": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+        "code": "FF",
+        "display": "First Fill"
+      }
+    ]
+  },
+  "quantity": {
+    "value": 3,
+    "unit": "tablet",
+    "system": "http://unitsofmeasure.org",
+    "code": "1"
+  },
+  "substitution": {
+    "wasSubstituted": false
+  }
+}

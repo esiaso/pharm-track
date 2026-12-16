@@ -1,0 +1,67 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "medication-request-status-reason-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/medication-request-status-reason-cs",
+  "name": "MedicationRequestStatusReasonCS",
+  "title": "MedicationRequest Status Reason CodeSystem",
+  "status": "active",
+  "experimental": false,
+  "description": "Reasons for a MedicationRequest status change (e.g. cancelled, on-hold). Source: MOH-KENYA OCL MEDICATIONREQUEST-STATUS-REASON.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 13,
+  "concept": [
+    {
+      "code": "WASHOUT-PERIOD",
+      "display": "Washout period"
+    },
+    {
+      "code": "SURGERY",
+      "display": "Surgery"
+    },
+    {
+      "code": "SIDE-EFFECTS",
+      "display": "Side effects"
+    },
+    {
+      "code": "DUPLICATE-THERAPY",
+      "display": "Duplicate therapy"
+    },
+    {
+      "code": "DRUG-DRUG-INTERACTION",
+      "display": "Drug-drug interaction"
+    },
+    {
+      "code": "PREGNANCY",
+      "display": "Pregnancy"
+    },
+    {
+      "code": "DRUG-NOT-AVAILABLE",
+      "display": "Drug not available"
+    },
+    {
+      "code": "LABORATORY-INTERFERENCE",
+      "display": "Laboratory interference"
+    },
+    {
+      "code": "HOSPITAL-ADMISSION",
+      "display": "Hospital admission"
+    },
+    {
+      "code": "DRUG-LEVEL-TOO-HIGH",
+      "display": "Drug level too high"
+    },
+    {
+      "code": "CLARIFICATION-REQUIRED",
+      "display": "Clarification required"
+    },
+    {
+      "code": "ALTERNATIVE-THERAPY-AVAILABLE",
+      "display": "Alternative therapy available"
+    },
+    {
+      "code": "ALLERGY",
+      "display": "Allergy"
+    }
+  ]
+}

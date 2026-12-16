@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "active-components-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/active-components-vs",
+  "name": "ActiveComponentsVS",
+  "title": "Active Components Value Set",
+  "status": "active",
+  "experimental": false,
+  "description": "Drug/allergen active-component codes used for allergen and medication coding.",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/active-components-cs"
+      }
+    ]
+  }
+}

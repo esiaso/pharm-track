@@ -1,0 +1,1051 @@
+{
+  "resourceType": "ImplementationGuide",
+  "id": "ke.fhir.eprescription",
+  "url": "https://fhir.dha.go.ke/erx/ImplementationGuide/ke.fhir.eprescription",
+  "version": "0.1.0",
+  "name": "KenyaEPrescription",
+  "title": "Kenya ePrescription Implementation Guide",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Digital Health Agency (DHA), Kenya",
+  "contact": [
+    {
+      "name": "Digital Health Agency (DHA), Kenya",
+      "telecom": [
+        {
+          "system": "url",
+          "value": "https://dha.go.ke/"
+        },
+        {
+          "system": "email",
+          "value": "helpdesk@dha.go.ke"
+        }
+      ]
+    },
+    {
+      "name": "Digital Health Agency, Kenya",
+      "telecom": [
+        {
+          "system": "email",
+          "value": "helpdesk@dha.go.ke",
+          "use": "work"
+        },
+        {
+          "system": "url",
+          "value": "https://www.dha.go.ke/"
+        }
+      ]
+    }
+  ],
+  "description": "The Kenya ePrescription Implementation Guide defines FHIR R4 profiles, terminology, and conformance requirements for the electronic prescribing and dispensing of medications across Kenya's national health system, aligned with the Kenya Digital Health Act (2023) and the national Health Information Exchange (HIE).",
+  "jurisdiction": [
+    {
+      "coding": [
+        {
+          "system": "urn:iso:std:iso:3166",
+          "code": "KE",
+          "display": "Kenya"
+        }
+      ]
+    }
+  ],
+  "copyright": "Copyright 2025+ Digital Health Agency, Kenya. This content is licensed under Creative Commons Attribution 4.0 International (CC-BY-4.0). Terminology content from the Kenya Pharmacy and Poisons Board (PPB) via Open Concept Lab (OCL) is subject to separate terms.",
+  "packageId": "ke.fhir.eprescription",
+  "license": "CC-BY-4.0",
+  "fhirVersion": [
+    "4.0.1"
+  ],
+  "definition": {
+    "resource": [
+      {
+        "reference": {
+          "reference": "CodeSystem/active-components-cs"
+        },
+        "name": "Active Components CodeSystem",
+        "description": "Active pharmaceutical ingredient codes from MOH PPB OCL.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/active-components-vs"
+        },
+        "name": "Active Components ValueSet",
+        "description": "Active pharmaceutical ingredient codes drawn from the MOH PPB active components code system.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/additional-instruction-cs"
+        },
+        "name": "Additional Instruction Codes CodeSystem",
+        "description": "Supplementary instructions for dispensed or administered medication. Source: MOH-KENYA OCL ADDITIONAL-INSTRUCTION-CODES.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/additional-instruction"
+        },
+        "name": "Additional Instruction Codes ValueSet",
+        "description": "Supplementary instructions for dispensed or administered medication.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "AllergyIntolerance/example-allergyintolerance-amina-penicillin"
+        },
+        "name": "AllergyIntolerance – Amina Hassan Penicillin Allergy",
+        "description": "Documented high-criticality penicillin allergy for Amina Hassan, confirmed after urticarial reaction following oral exposure.",
+        "exampleCanonical": "https://fhir.dha.go.ke/erx/StructureDefinition/ke-allergy-intolerance"
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/approach-site-cs"
+        },
+        "name": "Approach Site Codes CodeSystem",
+        "description": "Body site codes for site of medication administration. Source: MOH-KENYA OCL APPROACH-SITE-CODES.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/approach-site"
+        },
+        "name": "Approach Site Codes ValueSet",
+        "description": "Body site codes for medication administration site.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/care-plan-category-cs"
+        },
+        "name": "Care Plan Category CodeSystem",
+        "description": "Category codes for care plan types. Source: MOH-KENYA OCL CARE-PLAN-CATEGORY.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/care-plan-category"
+        },
+        "name": "Care Plan Category ValueSet",
+        "description": "Category codes for care plan types.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/condition-category-cs"
+        },
+        "name": "Condition Category CodeSystem",
+        "description": "Category codes for Condition resources. Based on FHIR standard condition-category codes (OCL collection was empty).",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/condition-category"
+        },
+        "name": "Condition Category ValueSet",
+        "description": "Category codes for Condition resources.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/condition-clinical-status-cs"
+        },
+        "name": "Condition Clinical Status CodeSystem",
+        "description": "Clinical status codes for Condition resources. Source: MOH-KENYA OCL CONDITION-CLINICAL-STATUS (supplemented with standard FHIR codes).",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/condition-clinical-status"
+        },
+        "name": "Condition Clinical Status ValueSet",
+        "description": "Clinical status codes for Condition resources.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/condition-codes-vs"
+        },
+        "name": "Condition Codes ValueSet",
+        "description": "Codes for clinical conditions and diagnoses. References ICD-10 pending population of the MOH-KENYA CONDITION-CODES OCL collection.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/condition-severity-cs"
+        },
+        "name": "Condition Severity CodeSystem",
+        "description": "Severity codes for Condition resources. Source: MOH-KENYA OCL CONDITION-SEVERITY.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/condition-severity"
+        },
+        "name": "Condition Severity ValueSet",
+        "description": "Severity codes for Condition resources.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/condition-stage-cs"
+        },
+        "name": "Condition Stage CodeSystem",
+        "description": "Staging codes for oncology and other staged conditions. Source: MOH-KENYA OCL CONDITION-STAGE.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/condition-stage"
+        },
+        "name": "Condition Stage ValueSet",
+        "description": "Staging codes for oncology and staged conditions.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/condition-verification-status-cs"
+        },
+        "name": "Condition Verification Status CodeSystem",
+        "description": "Verification status codes for Condition resources. Source: MOH-KENYA OCL CONDITION-VERIFICATION-STATUS.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/condition-verification-status"
+        },
+        "name": "Condition Verification Status ValueSet",
+        "description": "Verification status codes for Condition resources.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "Condition/example-condition-otieno-lungcancer"
+        },
+        "name": "Condition – James Otieno Lung Cancer",
+        "description": "Lung carcinoma condition for James Otieno, referenced by the oncology episode of care.",
+        "exampleBoolean": true
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/controlled-substance-schedule"
+        },
+        "name": "Controlled Substance Schedule",
+        "description": "Indicates that the medication is a controlled substance under the Kenya Pharmacy and Poisons Act, and specifies its regulatory schedule (I through IV). Required for narcotic, psychotropic, and other scheduled medicines.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/controlled-substance-schedule"
+        },
+        "name": "Controlled Substance Schedule CodeSystem",
+        "description": "Schedules for controlled substances under the Kenya Pharmacy and Poisons Act.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/controlled-substance-schedule"
+        },
+        "name": "Controlled Substance Schedule ValueSet",
+        "description": "Regulatory schedules for controlled substances as defined under the Kenya Pharmacy and Poisons Act, Cap 244.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/dispense-notification"
+        },
+        "name": "Dispense Notification",
+        "description": "Indicates whether a notification was sent to the prescriber and/or patient following a dispensing event, and the communication channel used.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "Encounter/example-encounter-amina-outpatient"
+        },
+        "name": "Encounter – Amina Hassan Outpatient Consultation",
+        "description": "Outpatient consultation at KNH for Amina Hassan, during which a prescription for Azithromycin was issued.",
+        "exampleCanonical": "https://fhir.dha.go.ke/erx/StructureDefinition/ke-encounter"
+      },
+      {
+        "reference": {
+          "reference": "Encounter/example-encounter-invalid"
+        },
+        "name": "Encounter – INVALID: Missing participant/serviceProvider; wrong class code",
+        "description": "INVALID Encounter. Violations: participant (1..*) omitted; serviceProvider (1..1) omitted; class 'WALK-IN' is not in v3-ActEncounterCode (valid: AMB|EMER|FLD|HH|IMP|ACUTE|NONAC|SS|VR).",
+        "exampleCanonical": "https://fhir.dha.go.ke/erx/StructureDefinition/ke-encounter"
+      },
+      {
+        "reference": {
+          "reference": "Encounter/example-encounter-otieno-inpatient"
+        },
+        "name": "Encounter – James Otieno Oncology Inpatient Admission",
+        "description": "Inpatient oncology admission for James Otieno at KNH for cancer evaluation and chemotherapy initiation.",
+        "exampleCanonical": "https://fhir.dha.go.ke/erx/StructureDefinition/ke-encounter"
+      },
+      {
+        "reference": {
+          "reference": "EpisodeOfCare/example-episodeofcare-otieno-oncology"
+        },
+        "name": "EpisodeOfCare – James Otieno Oncology Management",
+        "description": "Active episode of care for James Otieno covering ongoing oncology management at KNH, from initial diagnosis through planned chemotherapy.",
+        "exampleCanonical": "https://fhir.dha.go.ke/erx/StructureDefinition/ke-episode-of-care"
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/formulation-vs"
+        },
+        "name": "Formulation (Dosage Form) ValueSet",
+        "description": "Pharmaceutical formulation/dosage form codes drawn from the MOH PPB formulation code system.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/formulation-cs"
+        },
+        "name": "Formulation CodeSystem",
+        "description": "Pharmaceutical formulation/dosage form codes from MOH PPB OCL.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/generic-products-cs"
+        },
+        "name": "Generic Products CodeSystem",
+        "description": "Generic medicinal product codes from MOH PPB OCL.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/generic-products-vs"
+        },
+        "name": "Generic Products ValueSet",
+        "description": "Generic medicinal product codes drawn from the MOH PPB generic products code system.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/icd11-codes-cs"
+        },
+        "name": "ICD-11 Code System",
+        "description": "ICD-11 codes for mortality and morbidity statistics. Source: MOH-KENYA OCL ICD-11-FOR-MORTALITY-AND-MORBIDITY-STATISTICS.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/icd11"
+        },
+        "name": "ICD-11 Codes ValueSet",
+        "description": "All codes from the WHO International Classification of Diseases, 11th Revision (ICD-11).",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/insurance-pre-authorization"
+        },
+        "name": "Insurance Pre-Authorization",
+        "description": "Captures an insurance pre-authorization number issued by NHIF, SHIF, or a private insurer for a specific medication or treatment, enabling claim adjudication downstream.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/ke-episode-of-care-type-cs"
+        },
+        "name": "Kenya Episode of Care Type CodeSystem",
+        "description": "Clinical programme/episode categories used in the Kenya ePrescription workflow.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/ke-episode-of-care-type-vs"
+        },
+        "name": "Kenya Episode of Care Type ValueSet",
+        "description": "Episode of care type codes for the Kenya ePrescription workflow, sourced from the Kenya Episode of Care Type CodeSystem.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CapabilityStatement/kenya-eprescription-server"
+        },
+        "name": "Kenya ePrescription Server CapabilityStatement",
+        "description": "Declares the FHIR R4 capabilities of the Kenya national ePrescription server. Implementers must support all SHALL interactions and SHOULD support all SHOULD interactions to claim conformance with this IG.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/ke-allergy-intolerance"
+        },
+        "name": "Kenya eRx AllergyIntolerance",
+        "description": "Profile on AllergyIntolerance for the Kenya eRx Implementation Guide.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/ke-encounter"
+        },
+        "name": "Kenya eRx Encounter",
+        "description": "Profile on Encounter for the Kenya eRx Implementation Guide.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/ke-episode-of-care"
+        },
+        "name": "Kenya eRx EpisodeOfCare",
+        "description": "Profile on EpisodeOfCare for the Kenya eRx Implementation Guide.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/ke-medication"
+        },
+        "name": "Kenya eRx Medication",
+        "description": "Profile on Medication for the Kenya eRx Implementation Guide. Represents a drug product from the Kenya MOH PPB product catalogue.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/ke-medication-administration"
+        },
+        "name": "Kenya eRx MedicationAdministration",
+        "description": "Profile on MedicationAdministration for the Kenya eRx Implementation Guide.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/ke-medication-dispense"
+        },
+        "name": "Kenya eRx MedicationDispense",
+        "description": "Profile on MedicationDispense for the Kenya Electronic Prescription (eRx) Implementation Guide.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/ke-medication-request"
+        },
+        "name": "Kenya eRx MedicationRequest",
+        "description": "Profile on MedicationRequest for the Kenya Electronic Prescription (eRx) Implementation Guide.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/ke-medication-statement"
+        },
+        "name": "Kenya eRx MedicationStatement",
+        "description": "Profile on MedicationStatement for the Kenya eRx Implementation Guide. Records medication use history and current medications for a patient.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/ke-provenance"
+        },
+        "name": "Kenya eRx Provenance",
+        "description": "Profile on Provenance for the Kenya eRx Implementation Guide. Captures who created or modified a prescription, dispense, or administration record, when it occurred, and which system was involved.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "Location/example-location-knh-pharmacy"
+        },
+        "name": "Location – KNH Outpatient Pharmacy",
+        "description": "Outpatient pharmacy at Kenyatta National Hospital.",
+        "exampleBoolean": true
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/manifestation-cs"
+        },
+        "name": "Manifestation or Symptom CodeSystem",
+        "description": "Clinical manifestations and symptoms used in allergy reactions, conditions, and observations. Source: MOH-KENYA OCL MANIFESTATION-OR-SYMPTOM.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/manifestation"
+        },
+        "name": "Manifestation or Symptom ValueSet",
+        "description": "Clinical manifestations and symptoms.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/med-admin-route-cs"
+        },
+        "name": "Medication Administration Route CodeSystem",
+        "description": "Route of administration codes used in MedicationAdministration. Source: MOH PPB OCL RouteOfAdministration collection (https://ilm-hie.dha.go.ke/ocl/orgs/MOH-PPB/ValueSet/RouteOfAdministration/$expand).",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/med-admin-route"
+        },
+        "name": "Medication Administration Route ValueSet",
+        "description": "Route of administration codes for MedicationAdministration, sourced from MOH PPB OCL RouteOfAdministration collection. Replaces SNOMED CT route-codes binding from base FHIR R4.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/medication-request-priorityCS"
+        },
+        "name": "Medication Request Priority CodeSystem",
+        "description": "Codes representing priority levels for MedicationRequest.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/medication-request-priority-vs"
+        },
+        "name": "Medication Request Priority ValueSet",
+        "description": "ValueSet for priority levels in the MedicationRequest workflow.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "Medication/example-medication-azithromycin"
+        },
+        "name": "Medication – Azithromycin 500 mg Film-Coated Tablet",
+        "description": "Example Medication resource for Azithromycin 500 mg Film-Coated Tablet as used in the Kenya ePrescription workflow.",
+        "exampleCanonical": "https://fhir.dha.go.ke/erx/StructureDefinition/ke-medication"
+      },
+      {
+        "reference": {
+          "reference": "Medication/example-medication-invalid"
+        },
+        "name": "Medication – INVALID: Missing identifier/form; wrong code binding",
+        "description": "INVALID Medication resource. The declared profile ke-medication requires identifier (1..*), form (1..1), and medicationCodeableConcept from the $KE-GenericProducts value set. All three constraints are violated here.",
+        "exampleCanonical": "https://fhir.dha.go.ke/erx/StructureDefinition/ke-medication"
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/medication-admin-status-reason-cs"
+        },
+        "name": "MedicationAdministration Status Reason CodeSystem",
+        "description": "Reasons for a MedicationAdministration status (e.g. patient refused, not available). Source: MOH-KENYA OCL MEDICATION-ADMIN-STATUS-REASON.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/medication-admin-status-reason"
+        },
+        "name": "MedicationAdministration Status Reason ValueSet",
+        "description": "Reasons for a MedicationAdministration status.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "MedicationAdministration/example-medicationadministration-invalid"
+        },
+        "name": "MedicationAdministration – INVALID: Missing context; wrong route system; wrong subject type",
+        "description": "INVALID MedicationAdministration. Violations: context (Encounter, 1..1) absent; dosage.route coded from RouteOfAdministrationCS instead of the required MedAdminRouteCS ($KE-MedAdminRoute); subject references an Organization not a Patient.",
+        "exampleCanonical": "https://fhir.dha.go.ke/erx/StructureDefinition/ke-medication-administration"
+      },
+      {
+        "reference": {
+          "reference": "MedicationAdministration/example-medicationadministration-otieno-iv"
+        },
+        "name": "MedicationAdministration – James Otieno IV Azithromycin",
+        "description": "Intravenous administration of Azithromycin 500 mg to James Otieno during his oncology inpatient admission, as empirical antibiotic coverage prior to chemotherapy initiation.",
+        "exampleCanonical": "https://fhir.dha.go.ke/erx/StructureDefinition/ke-medication-administration"
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/medication-dispense-status-reason-cs"
+        },
+        "name": "MedicationDispense Status Reason CodeSystem",
+        "description": "Reasons for a MedicationDispense status (e.g. out-of-stock, patient refused). Source: MOH-KENYA OCL MEDICATIONDISPENSE-STATUS-REASON.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/medication-dispense-status-reason"
+        },
+        "name": "MedicationDispense Status Reason ValueSet",
+        "description": "Reasons for a MedicationDispense status.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "MedicationDispense/example-medicationdispense-amina-azithromycin"
+        },
+        "name": "MedicationDispense – Amina Hassan Azithromycin First Fill",
+        "description": "First-fill dispense of Azithromycin 500 mg (3 tablets) at KNH Outpatient Pharmacy against Amina Hassan's prescription.",
+        "exampleCanonical": "https://fhir.dha.go.ke/erx/StructureDefinition/ke-medication-dispense"
+      },
+      {
+        "reference": {
+          "reference": "MedicationDispense/example-medicationdispense-with-notification"
+        },
+        "name": "MedicationDispense – Extension: Dispense Notification",
+        "description": "MedicationDispense demonstrating the DispenseNotification extension, recording that both the prescriber and patient were notified by SMS after Metformin was dispensed at KNH Pharmacy.",
+        "exampleCanonical": "https://fhir.dha.go.ke/erx/StructureDefinition/ke-medication-dispense"
+      },
+      {
+        "reference": {
+          "reference": "MedicationDispense/example-medicationdispense-invalid"
+        },
+        "name": "MedicationDispense – INVALID: Missing authorizingPrescription; wrong performer and medication",
+        "description": "INVALID MedicationDispense. Violations: authorizingPrescription (1..*) absent; performer.actor references a Patient instead of the required Organization|PractitionerRole; medication coded from SNOMED instead of $KE-GenericProducts.",
+        "exampleCanonical": "https://fhir.dha.go.ke/erx/StructureDefinition/ke-medication-dispense"
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/medication-request-status-cs"
+        },
+        "name": "MedicationRequest Status CodeSystem",
+        "description": "Status codes used for MedicationRequest resources.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/medication-request-status-reason-cs"
+        },
+        "name": "MedicationRequest Status Reason CodeSystem",
+        "description": "Reasons for a MedicationRequest status change (e.g. cancelled, on-hold). Source: MOH-KENYA OCL MEDICATIONREQUEST-STATUS-REASON.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/medication-request-status-reason"
+        },
+        "name": "MedicationRequest Status Reason ValueSet",
+        "description": "Reasons for a MedicationRequest status change.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/medication-request-status-vs"
+        },
+        "name": "MedicationRequest Status ValueSet",
+        "description": "ValueSet containing status codes for MedicationRequest.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "MedicationRequest/example-medicationrequest-amina-azithromycin"
+        },
+        "name": "MedicationRequest – Amina Hassan Azithromycin Prescription",
+        "description": "Outpatient prescription for Azithromycin 500 mg once daily for 3 days, issued by Dr. Njoroge at KNH during Amina Hassan's consultation.",
+        "exampleCanonical": "https://fhir.dha.go.ke/erx/StructureDefinition/ke-medication-request"
+      },
+      {
+        "reference": {
+          "reference": "MedicationRequest/example-medicationrequest-with-extensions"
+        },
+        "name": "MedicationRequest – Extensions: Digital Signature, Refill, Controlled Substance, Insurance Auth",
+        "description": "MedicationRequest for Metformin 500 mg demonstrating the PrescriptionDigitalSignature, RefillAuthorization, ControlledSubstanceSchedule, and InsurancePreAuthorization custom extensions defined in the Kenya ePrescription IG.",
+        "exampleCanonical": "https://fhir.dha.go.ke/erx/StructureDefinition/ke-medication-request"
+      },
+      {
+        "reference": {
+          "reference": "MedicationRequest/example-medicationrequest-invalid"
+        },
+        "name": "MedicationRequest – INVALID: Missing dispenseRequest; wrong medication and route bindings",
+        "description": "INVALID MedicationRequest. Violations: dispenseRequest (1..1) omitted; medication coded from ICD-10 instead of $KE-GenericProducts (required binding); dosageInstruction.route uses an unknown system not in $KE-RouteOfAdmin.",
+        "exampleCanonical": "https://fhir.dha.go.ke/erx/StructureDefinition/ke-medication-request"
+      },
+      {
+        "reference": {
+          "reference": "MedicationStatement/example-medicationstatement-amina-azithromycin"
+        },
+        "name": "MedicationStatement – Amina Hassan Completed Azithromycin Course",
+        "description": "Medication statement recording that Amina Hassan completed a 3-day course of Azithromycin 500 mg following her outpatient consultation at KNH.",
+        "exampleCanonical": "https://fhir.dha.go.ke/erx/StructureDefinition/ke-medication-statement"
+      },
+      {
+        "reference": {
+          "reference": "MedicationStatement/example-medicationstatement-invalid"
+        },
+        "name": "MedicationStatement – INVALID: Wrong medication binding, wrong effective type, wrong info source",
+        "description": "INVALID MedicationStatement. Violations: medication coded from ICD-10 instead of $KE-GenericProducts; effective[x] uses dateTime instead of the required Period type; informationSource references an Organization not Patient|Practitioner|RelatedPerson.",
+        "exampleCanonical": "https://fhir.dha.go.ke/erx/StructureDefinition/ke-medication-statement"
+      },
+      {
+        "reference": {
+          "reference": "NamingSystem/ns-administration-identifier"
+        },
+        "name": "NamingSystem – Kenya Administration Identifier",
+        "description": "Unique identifier for each medication administration event recorded in the inpatient or emergency setting.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "NamingSystem/ns-allergy-identifier"
+        },
+        "name": "NamingSystem – Kenya Allergy Identifier",
+        "description": "Unique identifier for allergy and intolerance records documented in the patient's clinical record.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "NamingSystem/ns-careplan-identifier"
+        },
+        "name": "NamingSystem – Kenya CarePlan Identifier",
+        "description": "Unique identifier for oncology and chronic-disease care plan records.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "NamingSystem/ns-condition-identifier"
+        },
+        "name": "NamingSystem – Kenya Condition Identifier",
+        "description": "Unique identifier for problem-list and encounter-diagnosis Condition records.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "NamingSystem/ns-dispense-identifier"
+        },
+        "name": "NamingSystem – Kenya Dispense Identifier",
+        "description": "Unique identifier assigned to each medication dispensing event recorded by a Kenya pharmacy.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "NamingSystem/ns-encounter-identifier"
+        },
+        "name": "NamingSystem – Kenya Encounter Identifier",
+        "description": "Unique identifier assigned to each patient encounter (visit, admission, or consultation) within the Kenya health information system.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "NamingSystem/ns-episode-identifier"
+        },
+        "name": "NamingSystem – Kenya Episode of Care Identifier",
+        "description": "Unique identifier for episodes of care grouping multiple encounters under a single management period.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "NamingSystem/ns-facility-code"
+        },
+        "name": "NamingSystem – Kenya Health Facility Code",
+        "description": "Master Facility List (MFL) code assigned by the Ministry of Health to every registered health facility in Kenya.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "NamingSystem/ns-location-code"
+        },
+        "name": "NamingSystem – Kenya Location Code",
+        "description": "Sub-location identifier used to distinguish specific departments, wings, or service areas within a health facility.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "NamingSystem/ns-medical-licence"
+        },
+        "name": "NamingSystem – Kenya Medical Licence",
+        "description": "Licence number issued by the Kenya Medical Practitioners and Dentists Council (KMPDC) to registered practitioners.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "NamingSystem/ns-medication-identifier"
+        },
+        "name": "NamingSystem – Kenya Medication Identifier",
+        "description": "Product-level identifier for medications registered in the Kenya Pharmacy and Poisons Board (PPB) drug register.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "NamingSystem/ns-medstatement-identifier"
+        },
+        "name": "NamingSystem – Kenya MedicationStatement Identifier",
+        "description": "Unique identifier for medication statement records capturing a patient's current or historical medication use.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "NamingSystem/ns-national-id"
+        },
+        "name": "NamingSystem – Kenya National ID",
+        "description": "Unique national identification number issued by the Kenya National Registration Bureau to Kenyan citizens and residents.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "NamingSystem/ns-observation-identifier"
+        },
+        "name": "NamingSystem – Kenya Observation Identifier",
+        "description": "Unique identifier for clinical observation records, including morphology and diagnostic findings.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "NamingSystem/ns-prescription-identifier"
+        },
+        "name": "NamingSystem – Kenya Prescription Identifier",
+        "description": "Unique identifier assigned to every electronic prescription generated within the Kenya ePrescription system.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/observation-methods-cs"
+        },
+        "name": "Observation Methods CodeSystem",
+        "description": "Methods used to perform clinical observations. Source: MOH-KENYA OCL OBSERVATION-METHODS.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/observation-methods"
+        },
+        "name": "Observation Methods ValueSet",
+        "description": "Methods used to perform clinical observations.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "Organization/example-organization-knh"
+        },
+        "name": "Organization – Kenyatta National Hospital",
+        "description": "Kenyatta National Hospital, Nairobi – used as service provider, dispenser and performer.",
+        "exampleBoolean": true
+      },
+      {
+        "reference": {
+          "reference": "Patient/example-patient-amina"
+        },
+        "name": "Patient – Amina Hassan",
+        "description": "Fictional Kenyan patient used across ePrescription, dispensing and allergy examples.",
+        "exampleBoolean": true
+      },
+      {
+        "reference": {
+          "reference": "Patient/example-patient-otieno"
+        },
+        "name": "Patient – James Otieno",
+        "description": "Fictional Kenyan oncology patient used in morphology, diagnosis, care plan and administration examples.",
+        "exampleBoolean": true
+      },
+      {
+        "reference": {
+          "reference": "Practitioner/example-practitioner-njoroge"
+        },
+        "name": "Practitioner – Dr. Sarah Njoroge",
+        "description": "Fictional Kenyan general-practitioner / oncologist referenced by prescriptions, encounters and observations.",
+        "exampleBoolean": true
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/prescription-digital-signature"
+        },
+        "name": "Prescription Digital Signature",
+        "description": "A reference to a digital signature or electronic authorization applied to a prescription by the prescribing practitioner, as required under Kenya e-Health regulations.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/procedure-code-cs"
+        },
+        "name": "Procedure Code CodeSystem",
+        "description": "Clinical procedure codes used in care plan activities and service requests. Source: MOH-KENYA OCL PROCEDURE-CODE.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/procedure-code"
+        },
+        "name": "Procedure Code ValueSet",
+        "description": "Clinical procedure codes for care plan activities and service requests.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "Provenance/example-provenance-administration-recorded"
+        },
+        "name": "Provenance – Administration Recorded by Dr. Njoroge (VALID)",
+        "description": "Valid provenance record capturing the recording of James Otieno's IV chemotherapy administration by Dr. Sarah Njoroge at KNH, linking back to the originating prescription as a source entity.",
+        "exampleCanonical": "https://fhir.dha.go.ke/erx/StructureDefinition/ke-provenance"
+      },
+      {
+        "reference": {
+          "reference": "Provenance/example-provenance-dispense-verified"
+        },
+        "name": "Provenance – Dispense Verified at KNH Pharmacy (VALID)",
+        "description": "Valid provenance record capturing the verification and completion of Amina Hassan's Azithromycin dispense at KNH Outpatient Pharmacy.",
+        "exampleCanonical": "https://fhir.dha.go.ke/erx/StructureDefinition/ke-provenance"
+      },
+      {
+        "reference": {
+          "reference": "Provenance/example-provenance-statement-recorded"
+        },
+        "name": "Provenance – Medication Statement Asserted by Amina Hassan (VALID)",
+        "description": "Valid provenance record capturing the assertion of Amina Hassan's completed Azithromycin medication statement, as recorded in the patient's longitudinal medication history at KNH.",
+        "exampleCanonical": "https://fhir.dha.go.ke/erx/StructureDefinition/ke-provenance"
+      },
+      {
+        "reference": {
+          "reference": "Provenance/example-provenance-prescription-created"
+        },
+        "name": "Provenance – Prescription Created by Dr. Njoroge (VALID)",
+        "description": "Valid provenance record capturing the creation of Amina Hassan's Azithromycin prescription by Dr. Sarah Njoroge at KNH on 15 June 2025.",
+        "exampleCanonical": "https://fhir.dha.go.ke/erx/StructureDefinition/ke-provenance"
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/reason-medication-status-cs"
+        },
+        "name": "Reason Medication Status CodeSystem",
+        "description": "Reasons for a MedicationStatement status (e.g. stopped, completed). Source: MOH-KENYA OCL REASON-MEDICATION-STATUS-CODES.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/reason-medication-status"
+        },
+        "name": "Reason Medication Status ValueSet",
+        "description": "Reasons for a MedicationStatement status.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/refill-authorization"
+        },
+        "name": "Refill Authorization",
+        "description": "Records the number of refills authorized and remaining, together with the earliest eligible refill date, supporting chronic medication management workflows.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/route-of-administration-cs"
+        },
+        "name": "Route of Administration CodeSystem",
+        "description": "Route of administration codes from MOH PPB OCL.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/route-of-administration-vs"
+        },
+        "name": "Route of Administration ValueSet",
+        "description": "Codes for route of administration of medications, drawn from the MOH PPB route of administration code system.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "SearchParameter/allergyintolerance-substance"
+        },
+        "name": "SearchParameter – AllergyIntolerance Substance Code",
+        "description": "Search AllergyIntolerance resources by the allergen substance code from ActiveComponentsVS, supporting clinical decision support alerts.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "SearchParameter/encounter-service-provider"
+        },
+        "name": "SearchParameter – Encounter ServiceProvider",
+        "description": "Search Encounter resources by the managing organisation (health facility) using the MFL facility code.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "SearchParameter/medicationdispense-prescription"
+        },
+        "name": "SearchParameter – MedicationDispense Prescription",
+        "description": "Search MedicationDispense resources by the authorizing MedicationRequest (prescription) reference.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "SearchParameter/medicationdispense-whenhandedover"
+        },
+        "name": "SearchParameter – MedicationDispense WhenHandedOver",
+        "description": "Search MedicationDispense resources by the date the medication was handed to the patient.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "SearchParameter/medicationrequest-authoredon"
+        },
+        "name": "SearchParameter – MedicationRequest AuthoredOn",
+        "description": "Search MedicationRequest resources by the date the prescription was authored, supporting date range queries.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "SearchParameter/medicationrequest-identifier"
+        },
+        "name": "SearchParameter – MedicationRequest Identifier",
+        "description": "Search MedicationRequest resources by their Kenya prescription identifier (NamingSystem: prescription-identifier).",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "SearchParameter/medicationrequest-medication-code"
+        },
+        "name": "SearchParameter – MedicationRequest Medication Code",
+        "description": "Search MedicationRequest resources by the PPB generic product code in medicationCodeableConcept.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "SearchParameter/provenance-recorded"
+        },
+        "name": "SearchParameter – Provenance Recorded",
+        "description": "Search Provenance records by the instant they were written to the server, supporting time-bounded audit queries.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "SearchParameter/provenance-target"
+        },
+        "name": "SearchParameter – Provenance Target",
+        "description": "Search Provenance records by the medication workflow resource they describe (MedicationRequest, MedicationDispense, MedicationAdministration, or MedicationStatement).",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/unit-of-measure-cs"
+        },
+        "name": "Unit of Measure CodeSystem",
+        "description": "Unit of measure codes from MOH PPB OCL.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/unit-of-measure-vs"
+        },
+        "name": "Unit of Measure ValueSet",
+        "description": "Codes for units of measure used in medication dosing, drawn from the MOH PPB unit of measure code system.",
+        "exampleBoolean": false
+      }
+    ],
+    "page": {
+      "nameUrl": "toc.html",
+      "title": "Table of Contents",
+      "generation": "html",
+      "page": [
+        {
+          "nameUrl": "index.html",
+          "title": "Home",
+          "generation": "markdown"
+        },
+        {
+          "nameUrl": "background.html",
+          "title": "Background",
+          "generation": "markdown"
+        },
+        {
+          "nameUrl": "downloads.html",
+          "title": "Downloads",
+          "generation": "markdown"
+        },
+        {
+          "nameUrl": "use-cases.html",
+          "title": "Use Cases",
+          "generation": "markdown"
+        }
+      ]
+    },
+    "parameter": [
+      {
+        "code": "copyrightyear",
+        "value": "2025+"
+      },
+      {
+        "code": "releaselabel",
+        "value": "ci-build"
+      }
+    ]
+  }
+}

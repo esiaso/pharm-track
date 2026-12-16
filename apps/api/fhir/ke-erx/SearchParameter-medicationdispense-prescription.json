@@ -1,0 +1,34 @@
+{
+  "resourceType": "SearchParameter",
+  "id": "medicationdispense-prescription",
+  "url": "https://fhir.dha.go.ke/erx/SearchParameter/medicationdispense-prescription",
+  "version": "0.1.0",
+  "name": "MedicationDispensePrescription",
+  "status": "active",
+  "experimental": false,
+  "date": "2025-06-01",
+  "publisher": "Digital Health Agency, Kenya",
+  "description": "Allows a pharmacy to find all dispense records linked to a specific prescription, supporting refill tracking and audit.",
+  "jurisdiction": [
+    {
+      "coding": [
+        {
+          "system": "urn:iso:std:iso:3166",
+          "code": "KE",
+          "display": "Kenya"
+        }
+      ]
+    }
+  ],
+  "code": "prescription",
+  "base": [
+    "MedicationDispense"
+  ],
+  "type": "reference",
+  "expression": "MedicationDispense.authorizingPrescription",
+  "xpath": "f:MedicationDispense/f:authorizingPrescription",
+  "xpathUsage": "normal",
+  "target": [
+    "MedicationRequest"
+  ]
+}

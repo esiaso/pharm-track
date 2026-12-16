@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "observation-methods",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/observation-methods",
+  "name": "ObservationMethodsVS",
+  "title": "Observation Methods ValueSet",
+  "status": "active",
+  "experimental": false,
+  "description": "Methods used to perform clinical observations.",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/observation-methods-cs"
+      }
+    ]
+  }
+}

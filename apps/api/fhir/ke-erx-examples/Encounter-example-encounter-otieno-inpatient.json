@@ -1,0 +1,75 @@
+{
+  "resourceType": "Encounter",
+  "id": "example-encounter-otieno-inpatient",
+  "meta": {
+    "profile": [
+      "https://fhir.dha.go.ke/erx/StructureDefinition/ke-encounter"
+    ]
+  },
+  "identifier": [
+    {
+      "system": "https://ilm-hie.dha.go.ke/fhir/NamingSystem/encounter-identifier",
+      "value": "ENC-2025-IPD-00456"
+    }
+  ],
+  "status": "in-progress",
+  "class": {
+    "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+    "code": "IMP",
+    "display": "inpatient encounter"
+  },
+  "serviceType": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/service-type",
+        "code": "501",
+        "display": "Cancer Services"
+      }
+    ]
+  },
+  "priority": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ActPriority",
+        "code": "R",
+        "display": "Routine"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/example-patient-otieno"
+  },
+  "participant": [
+    {
+      "individual": {
+        "reference": "Practitioner/example-practitioner-njoroge"
+      }
+    }
+  ],
+  "period": {
+    "start": "2025-06-10T08:00:00+03:00"
+  },
+  "hospitalization": {
+    "admitSource": {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/admit-source",
+          "code": "outp",
+          "display": "From outpatient department"
+        }
+      ]
+    },
+    "dischargeDisposition": {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/discharge-disposition",
+          "code": "home",
+          "display": "Home"
+        }
+      ]
+    }
+  },
+  "serviceProvider": {
+    "reference": "Organization/example-organization-knh"
+  }
+}

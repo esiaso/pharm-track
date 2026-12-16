@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "condition-stage",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/condition-stage",
+  "name": "ConditionStageVS",
+  "title": "Condition Stage ValueSet",
+  "status": "active",
+  "experimental": false,
+  "description": "Staging codes for oncology and staged conditions.",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/condition-stage-cs"
+      }
+    ]
+  }
+}

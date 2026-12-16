@@ -1,0 +1,29 @@
+{
+  "resourceType": "NamingSystem",
+  "id": "ns-administration-identifier",
+  "name": "KenyaAdministrationIdentifier",
+  "status": "active",
+  "kind": "identifier",
+  "date": "2025-01-01",
+  "publisher": "Digital Health Agency, Kenya",
+  "responsible": "Digital Health Agency, Kenya",
+  "description": "Administration record number used by the Medication Administration Record (MAR) system. Format: ADM-{YYYY}-{SITE}-{SEQ}.",
+  "jurisdiction": [
+    {
+      "coding": [
+        {
+          "system": "urn:iso:std:iso:3166",
+          "code": "KE",
+          "display": "Kenya"
+        }
+      ]
+    }
+  ],
+  "uniqueId": [
+    {
+      "type": "uri",
+      "value": "https://ilm-hie.dha.go.ke/fhir/NamingSystem/administration-identifier",
+      "preferred": true
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "procedure-code",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/procedure-code",
+  "name": "ProcedureCodeVS",
+  "title": "Procedure Code ValueSet",
+  "status": "active",
+  "experimental": false,
+  "description": "Clinical procedure codes for care plan activities and service requests.",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/procedure-code-cs"
+      }
+    ]
+  }
+}

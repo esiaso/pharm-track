@@ -1,6 +1,7 @@
 import { ssoConfigFromEnv } from './sso';
 import { labelSizeFromEnv, printersFromEnv } from '../domain/labels';
 import { retentionFromEnv } from '../domain/retention';
+import { fhirConfigFromEnv } from '../domain/fhir';
 import { clinitrackSettingErrors } from '../integrations/clinitrack/settings';
 import { dssSettingErrors } from '../dss/settings';
 
@@ -82,6 +83,13 @@ export function checkConfig(env: Record<string, string | undefined> = process.en
       errors.push('HPT_CODE_PATTERN is not a valid regular expression.');
     }
   }
+  if (env.FHIR_FACILITIES) {
+    try {
+      fhirConfigFromEnv({ FHIR_FACILITIES: env.FHIR_FACILITIES });
+    } catch (e) {
+      errors.push((e as Error).message);
+    }
+  } else if (prod) warnings.push('FHIR_FACILITIES is not set; FHIR dispenses and provenance name the facility by its PharmTrack id, not its MFL code (Kenya DHA ePrescription guide).');
   if (prod && !env.FHIR_BASE_URL) warnings.push('FHIR_BASE_URL is not set; FHIR links are built from the request host, which may be an internal name behind a proxy.');
   if (prod && env.RETENTION_ENABLED !== 'true') warnings.push('RETENTION_ENABLED is not true; the 7-year retention job will not run.');
   return { errors, warnings };

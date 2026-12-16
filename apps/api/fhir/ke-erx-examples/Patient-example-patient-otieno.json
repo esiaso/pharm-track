@@ -1,0 +1,33 @@
+{
+  "resourceType": "Patient",
+  "id": "example-patient-otieno",
+  "identifier": [
+    {
+      "system": "https://ilm-hie.dha.go.ke/fhir/NamingSystem/national-id",
+      "value": "10293847"
+    }
+  ],
+  "name": [
+    {
+      "use": "official",
+      "family": "Otieno",
+      "given": [
+        "James"
+      ]
+    }
+  ],
+  "telecom": [
+    {
+      "system": "phone",
+      "value": "+254722987654"
+    }
+  ],
+  "gender": "male",
+  "birthDate": "1968-09-20",
+  "address": [
+    {
+      "city": "Kisumu",
+      "country": "KE"
+    }
+  ]
+}

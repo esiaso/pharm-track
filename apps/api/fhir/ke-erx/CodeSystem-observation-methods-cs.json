@@ -1,0 +1,87 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "observation-methods-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/observation-methods-cs",
+  "name": "ObservationMethodsCS",
+  "title": "Observation Methods CodeSystem",
+  "status": "active",
+  "experimental": false,
+  "description": "Methods used to perform clinical observations. Source: MOH-KENYA OCL OBSERVATION-METHODS.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 18,
+  "concept": [
+    {
+      "code": "BLOOD-GLUCOSE-TEST",
+      "display": "Blood glucose test"
+    },
+    {
+      "code": "URINE-TEST-STRIP",
+      "display": "Urine test strip"
+    },
+    {
+      "code": "LABORATORY-TEST",
+      "display": "Laboratory test"
+    },
+    {
+      "code": "MRI-SCAN",
+      "display": "MRI scan"
+    },
+    {
+      "code": "CT-SCAN",
+      "display": "CT scan"
+    },
+    {
+      "code": "X-RAY",
+      "display": "X-ray"
+    },
+    {
+      "code": "ULTRASOUND-IMAGING",
+      "display": "Ultrasound imaging"
+    },
+    {
+      "code": "ELECTROCARDIOGRAM",
+      "display": "Electrocardiogram"
+    },
+    {
+      "code": "SPIROMETRY",
+      "display": "Spirometry"
+    },
+    {
+      "code": "MEASUREMENT",
+      "display": "Measurement"
+    },
+    {
+      "code": "TEMPERATURE-TAKING",
+      "display": "Temperature taking"
+    },
+    {
+      "code": "PULSE-TAKING",
+      "display": "Pulse taking"
+    },
+    {
+      "code": "BLOOD-PRESSURE-TAKING",
+      "display": "Blood pressure taking"
+    },
+    {
+      "code": "MICROSCOPY",
+      "display": "Microscopy"
+    },
+    {
+      "code": "VISUAL-INSPECTION",
+      "display": "Visual inspection"
+    },
+    {
+      "code": "PERCUSSION",
+      "display": "Percussion"
+    },
+    {
+      "code": "PALPATION",
+      "display": "Palpation"
+    },
+    {
+      "code": "AUSCULTATION",
+      "display": "Auscultation"
+    }
+  ]
+}

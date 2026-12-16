@@ -1,13 +1,19 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import {
+  ATC_SYSTEM,
+  DrugRow,
   FhirConfig,
   FhirResource,
   FhirResourceType,
+  NotificationRow,
   fhirConfigFromEnv,
+  parseDateParam,
   parsePatientParam,
+  parseReference,
   parseToken,
-  ATC_SYSTEM,
+  provenanceForDispense,
+  provenanceForRequest,
   toAdverseEvent,
   toAllergyIntolerance,
   toMedication,
@@ -15,12 +21,39 @@ import {
   toMedicationRequest,
 } from '../domain/fhir';
 import { PrismaService } from '../prisma/prisma.service';
+import { activeComponentName, DHA_CS, DHA_NS, isGenericProductCode } from './dha/dha';
 
 export const DEFAULT_COUNT = 50;
 export const MAX_COUNT = 200;
 
 export type SearchParams = Record<string, string | undefined>;
 export type Page = { resources: FhirResource[]; total: number };
+
+const PT_ITEM_SYSTEM = 'urn:synergyone:pharmtrack:prescription-item';
+
+/** What the mappers need of a drug: its PPB and ATC names, and the generic code of its substitution group. */
+const DRUG_INCLUDE = {
+  hpt: { select: { description: true } },
+  atc: { select: { name: true } },
+  substitutionGroup: { select: { drugs: { select: { hptCode: true } } } },
+} satisfies Prisma.DrugInclude;
+type DrugWithIncludes = Prisma.DrugGetPayload<{ include: typeof DRUG_INCLUDE }>;
+
+function drugRow(d: DrugWithIncludes): DrugRow;
+function drugRow(d: DrugWithIncludes | null | undefined): DrugRow | null;
+function drugRow(d: DrugWithIncludes | null | undefined): DrugRow | null {
+  if (!d) return null;
+  const generic = isGenericProductCode(d.hptCode) ? null : (d.substitutionGroup?.drugs.map((x) => x.hptCode).find(isGenericProductCode) ?? null);
+  return { ...d, genericHptCode: generic };
+}
+
+const badRequest = (fn: () => unknown) => {
+  try {
+    return fn();
+  } catch (e) {
+    throw new BadRequestException((e as Error).message);
+  }
+};
 
 /**
  * Read-only FHIR R4 views. Searches on patient data need a patient (or an id),
@@ -50,6 +83,8 @@ export class FhirService {
         return this.allergies(q, count, offset);
       case 'AdverseEvent':
         return this.adverseEvents(q, count, offset);
+      case 'Provenance':
+        return this.provenance(q, count, offset);
     }
   }
 
@@ -61,41 +96,76 @@ export class FhirService {
     return p ? parsePatientParam(p) : undefined;
   }
 
+  /** A medicine code search (DHA generic product, PPB HPT or ATC) as a filter on the stored codes. */
+  private codeFilter(value: string): { hptCode?: string; atcCode?: string; none?: true; either?: string } {
+    const { system, code } = parseToken(value);
+    if (system === ATC_SYSTEM) return { atcCode: code };
+    if (system === this.cfg.hptSystem || system === DHA_CS.genericProducts) return { hptCode: code };
+    if (system) return { none: true };
+    return { either: code };
+  }
+
   private async medications(q: SearchParams, take: number, skip: number): Promise<Page> {
     const and: Prisma.DrugWhereInput[] = [];
     if (q._id) and.push({ id: q._id });
     if (q.code) {
-      const { system, code } = parseToken(q.code);
-      if (system === ATC_SYSTEM) and.push({ atcCode: code });
-      else if (system === this.cfg.hptSystem) and.push({ hptCode: code });
-      else if (system) and.push({ id: '__none__' });
-      else and.push({ OR: [{ hptCode: code }, { atcCode: code }] });
+      const f = this.codeFilter(q.code);
+      if (f.none) and.push({ id: '__none__' });
+      else if (f.either) and.push({ OR: [{ hptCode: f.either }, { atcCode: f.either }] });
+      else and.push({ hptCode: f.hptCode, atcCode: f.atcCode });
     }
     if (q.status === 'inactive') and.push({ formularyStatus: 'DISCONTINUED' });
     else if (q.status === 'active') and.push({ formularyStatus: { not: 'DISCONTINUED' } });
     const where: Prisma.DrugWhereInput = { AND: and };
     const [rows, total] = await Promise.all([
-      this.prisma.drug.findMany({ where, orderBy: { genericName: 'asc' }, take, skip }),
+      this.prisma.drug.findMany({ where, include: DRUG_INCLUDE, orderBy: { genericName: 'asc' }, take, skip }),
       this.prisma.drug.count({ where }),
     ]);
-    return { resources: rows.map((d) => toMedication(this.cfg, d)), total };
+    return { resources: rows.map((d) => toMedication(this.cfg, drugRow(d))), total };
+  }
+
+  private requestRows(where: Prisma.PrescriptionItemWhereInput) {
+    return this.prisma.prescriptionItem.findMany({
+      where,
+      include: {
+        drug: { include: DRUG_INCLUDE },
+        refillSchedule: true,
+        prescription: { include: { dispenseOrders: { where: { kind: 'INITIAL' }, select: { priority: true }, orderBy: { createdAt: 'asc' }, take: 1 } } },
+      },
+      orderBy: [{ prescription: { signedAt: 'desc' } }, { id: 'asc' }],
+    });
+  }
+
+  private toRequest(i: Awaited<ReturnType<FhirService['requestRows']>>[number]) {
+    const rx = { ...i.prescription, priority: i.prescription.dispenseOrders[0]?.priority ?? null };
+    return { rx, item: { ...i, drug: drugRow(i.drug) } };
   }
 
   private async requests(q: SearchParams, take: number, skip: number): Promise<Page> {
-    const patientId = this.requirePatient(q, 'patient', ['_id']);
-    const where: Prisma.PrescriptionItemWhereInput = {
-      ...(q._id ? { id: q._id } : {}),
-      prescription: {
-        ...(patientId ? { patientId } : {}),
-        ...(q.encounter ? { encounterId: parseToken(q.encounter).code.replace(/^Encounter\//, '') } : {}),
-      },
-    };
-    const rows = await this.prisma.prescriptionItem.findMany({
-      where,
-      include: { prescription: true, drug: true },
-      orderBy: [{ prescription: { signedAt: 'desc' } }, { id: 'asc' }],
+    const patientId = this.requirePatient(q, 'patient', ['_id', 'identifier']);
+    const and: Prisma.PrescriptionItemWhereInput[] = [];
+    if (q._id) and.push({ id: q._id });
+    if (q.identifier) {
+      const { system, code } = parseToken(q.identifier);
+      if (system === PT_ITEM_SYSTEM) and.push({ id: code });
+      else if (system === this.cfg.prescriptionSystem || system === DHA_NS.prescription) and.push({ prescription: { externalId: code } });
+      else if (system) and.push({ id: '__none__' });
+      else and.push({ OR: [{ id: code }, { prescription: { externalId: code } }] });
+    }
+    if (patientId) and.push({ prescription: { patientId } });
+    if (q.encounter) and.push({ prescription: { encounterId: parseToken(q.encounter).code.replace(/^Encounter\//, '') } });
+    if (q.authoredon) and.push({ prescription: { signedAt: badRequest(() => parseDateParam(q.authoredon!)) as Prisma.DateTimeFilter } });
+    if (q.medication) {
+      const f = this.codeFilter(q.medication);
+      if (f.none) and.push({ id: '__none__' });
+      else if (f.either) and.push({ OR: [{ hptCode: f.either }, { atcCode: f.either }] });
+      else and.push({ hptCode: f.hptCode, atcCode: f.atcCode });
+    }
+    const rows = await this.requestRows({ AND: and });
+    let resources = rows.map((i) => {
+      const { rx, item } = this.toRequest(i);
+      return toMedicationRequest(this.cfg, rx, item);
     });
-    let resources = rows.map((i) => toMedicationRequest(this.cfg, i.prescription, i));
     // Status is derived (quantities, refills), so it is filtered after mapping.
     if (q.status) {
       const wanted = q.status.split(',');
@@ -104,25 +174,54 @@ export class FhirService {
     return { resources: resources.slice(skip, skip + take), total: resources.length };
   }
 
+  private dispenseRows(where: Prisma.DispenseLineWhereInput, take: number, skip: number) {
+    return this.prisma.dispenseLine.findMany({
+      where,
+      include: { drug: { include: DRUG_INCLUDE }, prescriptionItem: true, dispenseOrder: { include: { prescription: true } } },
+      orderBy: [{ dispensedAt: 'desc' }, { id: 'asc' }],
+      take,
+      skip,
+    });
+  }
+
+  /** The latest "ready for collection" message per fill. */
+  private async collectionNotices(orderIds: string[]): Promise<Map<string, NotificationRow>> {
+    if (!orderIds.length) return new Map();
+    const rows = await this.prisma.notification.findMany({
+      where: { dispenseOrderId: { in: orderIds }, purpose: 'READY_FOR_COLLECTION' },
+      select: { dispenseOrderId: true, channel: true, status: true, sentAt: true, createdAt: true },
+      orderBy: { createdAt: 'asc' },
+    });
+    return new Map(rows.map((n) => [n.dispenseOrderId!, n]));
+  }
+
   private async dispenses(q: SearchParams, take: number, skip: number): Promise<Page> {
     const patientId = this.requirePatient(q, 'patient', ['_id', 'prescription']);
-    const where: Prisma.DispenseLineWhereInput = {
-      ...(q._id ? { id: q._id } : {}),
-      ...(q.prescription ? { prescriptionItemId: q.prescription.replace(/^MedicationRequest\//, '') } : {}),
-      ...(patientId ? { dispenseOrder: { prescription: { patientId } } } : {}),
-    };
-    const [rows, total] = await Promise.all([
-      this.prisma.dispenseLine.findMany({
-        where,
-        include: { drug: true, prescriptionItem: true, dispenseOrder: { include: { prescription: true } } },
-        orderBy: [{ dispensedAt: 'desc' }, { id: 'asc' }],
-        take,
-        skip,
-      }),
-      this.prisma.dispenseLine.count({ where }),
-    ]);
+    const and: Prisma.DispenseLineWhereInput[] = [];
+    if (q._id) and.push({ id: q._id });
+    if (q.prescription) and.push({ prescriptionItemId: parseReference(q.prescription, 'MedicationRequest') });
+    if (patientId) and.push({ dispenseOrder: { prescription: { patientId } } });
+    if (q.whenhandedover) and.push({ dispensedAt: badRequest(() => parseDateParam(q.whenhandedover!)) as Prisma.DateTimeFilter });
+    if (q.status) {
+      const wanted = q.status.split(',');
+      const or: Prisma.DispenseLineWhereInput[] = [];
+      if (wanted.includes('cancelled')) or.push({ dispenseOrder: { status: 'CANCELLED' } });
+      if (wanted.includes('completed')) or.push({ dispenseOrder: { status: { not: 'CANCELLED' } } });
+      and.push(or.length ? { OR: or } : { id: '__none__' });
+    }
+    const where: Prisma.DispenseLineWhereInput = { AND: and };
+    const [rows, total] = await Promise.all([this.dispenseRows(where, take, skip), this.prisma.dispenseLine.count({ where })]);
+    const notices = await this.collectionNotices([...new Set(rows.map((l) => l.dispenseOrderId))]);
     return {
-      resources: rows.map((l) => toMedicationDispense(this.cfg, l.dispenseOrder.prescription, l.dispenseOrder, l, l.prescriptionItem)),
+      resources: rows.map((l) =>
+        toMedicationDispense(
+          this.cfg,
+          l.dispenseOrder.prescription,
+          { ...l.dispenseOrder, collectionNotice: notices.get(l.dispenseOrderId) },
+          { ...l, drug: drugRow(l.drug) },
+          l.prescriptionItem,
+        ),
+      ),
       total,
     };
   }
@@ -130,16 +229,25 @@ export class FhirService {
   private async allergies(q: SearchParams, take: number, skip: number): Promise<Page> {
     const patientId = this.requirePatient(q, 'patient', ['_id']);
     const cs = q['clinical-status'];
-    const where: Prisma.AllergyWhereInput = {
-      ...(q._id ? { id: q._id } : {}),
-      ...(patientId ? { patientId } : {}),
-      ...(cs ? { status: { in: cs.split(',').map((s) => (s === 'inactive' ? 'INACTIVE' : 'ACTIVE')) } } : {}),
-    };
+    const and: Prisma.AllergyWhereInput[] = [];
+    if (q._id) and.push({ id: q._id });
+    if (patientId) and.push({ patientId });
+    if (cs) and.push({ status: { in: cs.split(',').map((s) => (s === 'inactive' ? 'INACTIVE' : 'ACTIVE')) } });
+    if (q.code) {
+      const { system, code } = parseToken(q.code);
+      const ingredient = (!system || system === DHA_CS.activeComponents) && activeComponentName(code);
+      const or: Prisma.AllergyWhereInput[] = [];
+      if (ingredient) or.push({ drug: { genericName: { equals: ingredient, mode: 'insensitive' } } }, { agentText: { equals: ingredient, mode: 'insensitive' } });
+      if (!system || system === ATC_SYSTEM) or.push({ atcPrefix: code }, { drug: { atcCode: code } });
+      if (!system || system === this.cfg.hptSystem || system === DHA_CS.genericProducts) or.push({ drug: { hptCode: code } });
+      and.push(or.length ? { OR: or } : { id: '__none__' });
+    }
+    const where: Prisma.AllergyWhereInput = { AND: and };
     const [rows, total] = await Promise.all([
-      this.prisma.allergy.findMany({ where, include: { drug: true }, orderBy: [{ recordedAt: 'desc' }, { id: 'asc' }], take, skip }),
+      this.prisma.allergy.findMany({ where, include: { drug: { include: DRUG_INCLUDE } }, orderBy: [{ recordedAt: 'desc' }, { id: 'asc' }], take, skip }),
       this.prisma.allergy.count({ where }),
     ]);
-    return { resources: rows.map((a) => toAllergyIntolerance(this.cfg, a)), total };
+    return { resources: rows.map((a) => toAllergyIntolerance(this.cfg, { ...a, drug: drugRow(a.drug) })), total };
   }
 
   private async adverseEvents(q: SearchParams, take: number, skip: number): Promise<Page> {
@@ -153,5 +261,39 @@ export class FhirService {
       this.prisma.adverseDrugReaction.count({ where }),
     ]);
     return { resources: rows.map((r) => toAdverseEvent(this.cfg, r)), total };
+  }
+
+  /**
+   * Provenance is derived: one for each prescription line (who prescribed it)
+   * and one for each dispense line (who dispensed and verified it). A search
+   * names its target, so it never lists every patient's records.
+   */
+  private async provenance(q: SearchParams, take: number, skip: number): Promise<Page> {
+    let requestId: string | undefined;
+    let dispenseId: string | undefined;
+    if (q._id) {
+      const m = /^(mr|md)-(.+)$/.exec(q._id);
+      if (!m) return { resources: [], total: 0 };
+      if (m[1] === 'mr') requestId = m[2];
+      else dispenseId = m[2];
+    } else if (q.target) {
+      const t = q.target.trim();
+      if (/(?:^|\/)MedicationRequest\//.test(t)) requestId = parseReference(t, 'MedicationRequest');
+      else if (/(?:^|\/)MedicationDispense\//.test(t)) dispenseId = parseReference(t, 'MedicationDispense');
+      else throw new BadRequestException('target must be MedicationRequest/<id> or MedicationDispense/<id>.');
+    } else {
+      throw new BadRequestException('Search needs target or _id. Searching across all patients is not allowed.');
+    }
+    const resources: FhirResource[] = [];
+    if (requestId) {
+      for (const i of await this.requestRows({ id: requestId })) {
+        const { rx, item } = this.toRequest(i);
+        resources.push(provenanceForRequest(this.cfg, rx, item));
+      }
+    }
+    if (dispenseId) {
+      for (const l of await this.dispenseRows({ id: dispenseId }, 1, 0)) resources.push(provenanceForDispense(this.cfg, l.dispenseOrder.prescription, l.dispenseOrder, l));
+    }
+    return { resources: resources.slice(skip, skip + take), total: resources.length };
   }
 }

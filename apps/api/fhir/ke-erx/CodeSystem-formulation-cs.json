@@ -1,0 +1,2383 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "formulation-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/formulation-cs",
+  "name": "FormulationCS",
+  "title": "Formulation CodeSystem",
+  "status": "active",
+  "experimental": false,
+  "description": "Pharmaceutical formulation/dosage form codes from MOH PPB OCL.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 592,
+  "concept": [
+    {
+      "code": "DF10001",
+      "display": "Adhesive Patch, Medicated"
+    },
+    {
+      "code": "DF10002",
+      "display": "Aerosol"
+    },
+    {
+      "code": "DF10003",
+      "display": "Aerosol Mist"
+    },
+    {
+      "code": "DF10004",
+      "display": "Aerosol Powder"
+    },
+    {
+      "code": "DF10005",
+      "display": "Aerosol Powder, Breath Activ.With Sensor"
+    },
+    {
+      "code": "DF10006",
+      "display": "Aerosol Powder, Breath Activated"
+    },
+    {
+      "code": "DF10007",
+      "display": "Aerosol Refill"
+    },
+    {
+      "code": "DF10008",
+      "display": "Aerosol Solution"
+    },
+    {
+      "code": "DF10009",
+      "display": "Aerosol With Adapter"
+    },
+    {
+      "code": "DF10010",
+      "display": "Aerosol, Breath Activated"
+    },
+    {
+      "code": "DF10011",
+      "display": "Aerosol, Foam With Applicator"
+    },
+    {
+      "code": "DF10012",
+      "display": "Aerosol, Metered Spray"
+    },
+    {
+      "code": "DF10013",
+      "display": "Aerosol, Spray"
+    },
+    {
+      "code": "DF10014",
+      "display": "Aerosol, Spray With Pump"
+    },
+    {
+      "code": "DF10015",
+      "display": "Allergen"
+    },
+    {
+      "code": "DF10016",
+      "display": "Ampul"
+    },
+    {
+      "code": "DF10017",
+      "display": "Ampul For Nebulization"
+    },
+    {
+      "code": "DF10018",
+      "display": "Ampul With Device"
+    },
+    {
+      "code": "DF10019",
+      "display": "Ampul With Pump Spray Device"
+    },
+    {
+      "code": "DF10020",
+      "display": "Ampul, Luer Tip"
+    },
+    {
+      "code": "DF10021",
+      "display": "Auto-Injector"
+    },
+    {
+      "code": "DF10022",
+      "display": "Auto-Injector, Kit"
+    },
+    {
+      "code": "DF10023",
+      "display": "Bandage"
+    },
+    {
+      "code": "DF10024",
+      "display": "Bar"
+    },
+    {
+      "code": "DF10025",
+      "display": "Bath"
+    },
+    {
+      "code": "DF10026",
+      "display": "Bath Packet"
+    },
+    {
+      "code": "DF10027",
+      "display": "Beads"
+    },
+    {
+      "code": "DF10028",
+      "display": "Blister, With Inhalation Device"
+    },
+    {
+      "code": "DF10029",
+      "display": "Blood Administration Set"
+    },
+    {
+      "code": "DF10030",
+      "display": "Bottle"
+    },
+    {
+      "code": "DF10031",
+      "display": "Bottle, Infusion"
+    },
+    {
+      "code": "DF10032",
+      "display": "Box"
+    },
+    {
+      "code": "DF10033",
+      "display": "Bulk"
+    },
+    {
+      "code": "DF10034",
+      "display": "Bulk Bag, Injection"
+    },
+    {
+      "code": "DF10035",
+      "display": "Cake"
+    },
+    {
+      "code": "DF10036",
+      "display": "Caplet"
+    },
+    {
+      "code": "DF10037",
+      "display": "cap"
+    },
+    {
+      "code": "DF10038",
+      "display": "Capsule (Abuse-Resistant)"
+    },
+    {
+      "code": "DF10039",
+      "display": "Capsule (With Delayed Release Tablets)"
+    },
+    {
+      "code": "DF10040",
+      "display": "Capsule Sprinkle, Extended Release"
+    },
+    {
+      "code": "DF10041",
+      "display": "Capsule Sprinkle, Extended Release 24 Hr"
+    },
+    {
+      "code": "DF10042",
+      "display": "Capsule Sprinkle,Er 12 Hr (Don'T Crush)"
+    },
+    {
+      "code": "DF10043",
+      "display": "Capsule, 24Hr Extended Release Pellet Ct"
+    },
+    {
+      "code": "DF10044",
+      "display": "Capsule, Chewable"
+    },
+    {
+      "code": "DF10045",
+      "display": "Capsule, Delayed And Extended Release"
+    },
+    {
+      "code": "DF10046",
+      "display": "Capsule, Delayed Release Particles(E.C.)"
+    },
+    {
+      "code": "DF10047",
+      "display": "Capsule, Delayed Release Sprinkle"
+    },
+    {
+      "code": "DF10048",
+      "display": "Capsule, Dose Pack"
+    },
+    {
+      "code": "DF10049",
+      "display": "Capsule, Dr Pellets And Tablet"
+    },
+    {
+      "code": "DF10050",
+      "display": "Capsule, Er 12 Hr"
+    },
+    {
+      "code": "DF10051",
+      "display": "Capsule, Er 24 Hr"
+    },
+    {
+      "code": "DF10052",
+      "display": "Capsule, Er Biphasic 20-80"
+    },
+    {
+      "code": "DF10053",
+      "display": "Capsule, Er Biphasic 30-70"
+    },
+    {
+      "code": "DF10054",
+      "display": "Capsule, Er Biphasic 50-50"
+    },
+    {
+      "code": "DF10055",
+      "display": "Capsule, Er Degradable"
+    },
+    {
+      "code": "DF10056",
+      "display": "Capsule, Er Multiphase"
+    },
+    {
+      "code": "DF10057",
+      "display": "Capsule, Er Multiphase 12 Hr"
+    },
+    {
+      "code": "DF10058",
+      "display": "Capsule, Er Multiphase 24 Hr"
+    },
+    {
+      "code": "DF10059",
+      "display": "Capsule, Er Pellets"
+    },
+    {
+      "code": "DF10060",
+      "display": "Capsule, Er Pellets 12 Hr"
+    },
+    {
+      "code": "DF10061",
+      "display": "Capsule, Er Pellets 24 Hr"
+    },
+    {
+      "code": "DF10062",
+      "display": "Capsule, Er Sprinkle, Biphasic 40-60"
+    },
+    {
+      "code": "DF10063",
+      "display": "Capsule, Er Triphasic 24 Hr"
+    },
+    {
+      "code": "DF10064",
+      "display": "Capsule, Extended Release"
+    },
+    {
+      "code": "DF10065",
+      "display": "Capsule, Extended Release 24Hr Dose Pack"
+    },
+    {
+      "code": "DF10066",
+      "display": "Capsule, Liquid-Filled, Rapid Release"
+    },
+    {
+      "code": "DF10067",
+      "display": "Capsule, Sequential"
+    },
+    {
+      "code": "DF10068",
+      "display": "Capsule, Soft Chewable"
+    },
+    {
+      "code": "DF10069",
+      "display": "Capsule, Solid Dispersion"
+    },
+    {
+      "code": "DF10070",
+      "display": "Capsule, Sprinkle"
+    },
+    {
+      "code": "DF10071",
+      "display": "Capsule, Sprinkle Ext Rel 24Hr Dose Pack"
+    },
+    {
+      "code": "DF10072",
+      "display": "Capsule, Sprinkle Only, Delayed Release"
+    },
+    {
+      "code": "DF10073",
+      "display": "Capsule, With Inhalation Device"
+    },
+    {
+      "code": "DF10074",
+      "display": "Capsule,Del Release,Ext Release Sprinkle"
+    },
+    {
+      "code": "DF10075",
+      "display": "Capsule,Delayed Release (E.C.)"
+    },
+    {
+      "code": "DF10076",
+      "display": "Capsule,Delayed Release,Biphasic"
+    },
+    {
+      "code": "DF10077",
+      "display": "Capsule,Ext.Release Biphasic 24 Hr 17-83"
+    },
+    {
+      "code": "DF10078",
+      "display": "Capsule,Ext.Release Biphasic 24 Hr 25-75"
+    },
+    {
+      "code": "DF10079",
+      "display": "Capsule,Ir & Delayed Release, Biphasic"
+    },
+    {
+      "code": "DF10080",
+      "display": "Capsule,Ir And Extended Release, Biphase"
+    },
+    {
+      "code": "DF10081",
+      "display": "Carton"
+    },
+    {
+      "code": "DF10082",
+      "display": "Cartridge"
+    },
+    {
+      "code": "DF10083",
+      "display": "Cartridge Kit"
+    },
+    {
+      "code": "DF10084",
+      "display": "Cartridge With Inhaler"
+    },
+    {
+      "code": "DF10085",
+      "display": "Cartridge, Dialysis Powdr, Recon"
+    },
+    {
+      "code": "DF10086",
+      "display": "Cement"
+    },
+    {
+      "code": "DF10087",
+      "display": "Cigarette"
+    },
+    {
+      "code": "DF10088",
+      "display": "Cleanser"
+    },
+    {
+      "code": "DF10089",
+      "display": "Cleanser, Extended Release"
+    },
+    {
+      "code": "DF10090",
+      "display": "Cleanser, Gel"
+    },
+    {
+      "code": "DF10091",
+      "display": "Cleanser, Gel Extended Release"
+    },
+    {
+      "code": "DF10092",
+      "display": "Comb. Package, Capsule 12 Hr And Lozenge"
+    },
+    {
+      "code": "DF10093",
+      "display": "Comb. Package, Capsule And Pad"
+    },
+    {
+      "code": "DF10094",
+      "display": "Comb. Package, Capsule And Patch"
+    },
+    {
+      "code": "DF10095",
+      "display": "Comb. Package, Cleanser And Cream"
+    },
+    {
+      "code": "DF10096",
+      "display": "Comb. Package, Cleanser And Lotion"
+    },
+    {
+      "code": "DF10097",
+      "display": "Comb. Package, Cream & Gel"
+    },
+    {
+      "code": "DF10098",
+      "display": "Comb. Package, Cream And Gel Er"
+    },
+    {
+      "code": "DF10100",
+      "display": "Comb. Package, Gel And Foam"
+    },
+    {
+      "code": "DF10101",
+      "display": "Comb. Package, Gel And Lotion"
+    },
+    {
+      "code": "DF10102",
+      "display": "Comb. Package, Gel And Powder"
+    },
+    {
+      "code": "DF10103",
+      "display": "Comb. Package, Gel And Spray"
+    },
+    {
+      "code": "DF10104",
+      "display": "Comb. Package, Ointment And Cream"
+    },
+    {
+      "code": "DF10105",
+      "display": "Comb. Package, Ointment And Foam"
+    },
+    {
+      "code": "DF10106",
+      "display": "Comb. Package, Ointment And Lotion"
+    },
+    {
+      "code": "DF10107",
+      "display": "Comb. Package, Shampoo And Sponge"
+    },
+    {
+      "code": "DF10108",
+      "display": "Comb. Package, Solution And Cream"
+    },
+    {
+      "code": "DF10109",
+      "display": "Comb. Package, Tab 12 Hr And Lozenge"
+    },
+    {
+      "code": "DF10110",
+      "display": "Comb. Package, Tab Osm 24 Hr & Tab Dr"
+    },
+    {
+      "code": "DF10111",
+      "display": "Comb. Package, Tablet & Packet"
+    },
+    {
+      "code": "DF10112",
+      "display": "Comb. Package, Tablet & Pad"
+    },
+    {
+      "code": "DF10113",
+      "display": "Comb. Package, Tablet & Strip"
+    },
+    {
+      "code": "DF10114",
+      "display": "Comb. Package, Tablet & Tab Dr"
+    },
+    {
+      "code": "DF10115",
+      "display": "Comb. Package, Tablet & Tab Er"
+    },
+    {
+      "code": "DF10116",
+      "display": "Comb. Package, Tablet & Vaginal Tablet"
+    },
+    {
+      "code": "DF10117",
+      "display": "Comb. Package, Tablet And Buccal Tablet"
+    },
+    {
+      "code": "DF10118",
+      "display": "Comb. Package, Tablet And Dr Cap"
+    },
+    {
+      "code": "DF10119",
+      "display": "Comb. Package, Tablet And Patch"
+    },
+    {
+      "code": "DF10120",
+      "display": "Comb. Package, Tablet Chew And Ampul"
+    },
+    {
+      "code": "DF10121",
+      "display": "Comb. Package, Tablet Chew And Capsule"
+    },
+    {
+      "code": "DF10122",
+      "display": "Comb. Package, Tablet Chew And Tablet"
+    },
+    {
+      "code": "DF10123",
+      "display": "Comb. Package, Tablet Dr & Packet"
+    },
+    {
+      "code": "DF10124",
+      "display": "Comb. Package, Tablet Dr And Capsule Dr"
+    },
+    {
+      "code": "DF10125",
+      "display": "Comb. Packets, Gel & Lotion"
+    },
+    {
+      "code": "DF10126",
+      "display": "Comb.Pack,Prefilled Applicator And Cream"
+    },
+    {
+      "code": "DF10127",
+      "display": "Comb.Pack,Tablet And Soft Chew Capsule"
+    },
+    {
+      "code": "DF10128",
+      "display": "Comb.Package,Tablet Mphase 24 Hr And Cap"
+    },
+    {
+      "code": "DF10129",
+      "display": "Combination Pack,Drops And Drops Viscous"
+    },
+    {
+      "code": "DF10130",
+      "display": "Combination Package"
+    },
+    {
+      "code": "DF10131",
+      "display": "Combination Package, Capsule And Lozenge"
+    },
+    {
+      "code": "DF10132",
+      "display": "Combination Package, Capsule And Packet"
+    },
+    {
+      "code": "DF10133",
+      "display": "Combination Package, Gel And Liquid"
+    },
+    {
+      "code": "DF10134",
+      "display": "Combination Package,Drops And Syringe"
+    },
+    {
+      "code": "DF10135",
+      "display": "Concentrate"
+    },
+    {
+      "code": "DF10136",
+      "display": "Concentrate, Oral"
+    },
+    {
+      "code": "DF10137",
+      "display": "Concentrated Solution In A Packet"
+    },
+    {
+      "code": "DF10138",
+      "display": "Cone, Dental"
+    },
+    {
+      "code": "DF10139",
+      "display": "Cone, Medicated"
+    },
+    {
+      "code": "DF10140",
+      "display": "Contraceptive Sponge"
+    },
+    {
+      "code": "DF10141",
+      "display": "Cream"
+    },
+    {
+      "code": "DF10142",
+      "display": "Cream In Metered-Dose Applicator"
+    },
+    {
+      "code": "DF10143",
+      "display": "Cream In Metered-Dose Pump"
+    },
+    {
+      "code": "DF10144",
+      "display": "Cream In Packet"
+    },
+    {
+      "code": "DF10145",
+      "display": "Cream Roll-On"
+    },
+    {
+      "code": "DF10146",
+      "display": "Cream With Applicator"
+    },
+    {
+      "code": "DF10147",
+      "display": "Cream With Perineal Applicator"
+    },
+    {
+      "code": "DF10148",
+      "display": "Cream With Prefilled Applicator"
+    },
+    {
+      "code": "DF10149",
+      "display": "Cream With Pump"
+    },
+    {
+      "code": "DF10150",
+      "display": "Cream, Er Multiphase In Pump"
+    },
+    {
+      "code": "DF10151",
+      "display": "Cream, Extended Release"
+    },
+    {
+      "code": "DF10152",
+      "display": "Cream, Rapid Release"
+    },
+    {
+      "code": "DF10153",
+      "display": "Creme Rinse"
+    },
+    {
+      "code": "DF10154",
+      "display": "Crystalline Powder"
+    },
+    {
+      "code": "DF10155",
+      "display": "Crystals"
+    },
+    {
+      "code": "DF10156",
+      "display": "Dehp-Free Bag, Injection"
+    },
+    {
+      "code": "DF10157",
+      "display": "Delayed And Extended Rel Granules,Packet"
+    },
+    {
+      "code": "DF10158",
+      "display": "Device"
+    },
+    {
+      "code": "DF10159",
+      "display": "Diagnostic Test"
+    },
+    {
+      "code": "DF10160",
+      "display": "Diaphragm"
+    },
+    {
+      "code": "DF10161",
+      "display": "Disk"
+    },
+    {
+      "code": "DF10162",
+      "display": "Disk With Device"
+    },
+    {
+      "code": "DF10163",
+      "display": "Dispersion"
+    },
+    {
+      "code": "DF10164",
+      "display": "Douche"
+    },
+    {
+      "code": "DF10165",
+      "display": "Dropperette"
+    },
+    {
+      "code": "DF10166",
+      "display": "Dropperette, Gel"
+    },
+    {
+      "code": "DF10167",
+      "display": "Dropperette, Hyperviscous"
+    },
+    {
+      "code": "DF10168",
+      "display": "Dropperette, Once Daily"
+    },
+    {
+      "code": "DF10169",
+      "display": "Dropperette, Single Use Dropper"
+    },
+    {
+      "code": "DF10170",
+      "display": "Dropperette, Suspension"
+    },
+    {
+      "code": "DF10171",
+      "display": "Dropperette, Viscous"
+    },
+    {
+      "code": "DF10172",
+      "display": "Drops"
+    },
+    {
+      "code": "DF10173",
+      "display": "Drops, Emulsion"
+    },
+    {
+      "code": "DF10174",
+      "display": "Drops, Gel"
+    },
+    {
+      "code": "DF10175",
+      "display": "Drops, Hyperviscous"
+    },
+    {
+      "code": "DF10176",
+      "display": "Drops, Liquid Gel"
+    },
+    {
+      "code": "DF10177",
+      "display": "Drops, Once Daily"
+    },
+    {
+      "code": "DF10178",
+      "display": "Drops, Reconstituted, Oral"
+    },
+    {
+      "code": "DF10179",
+      "display": "Drops, Suspension"
+    },
+    {
+      "code": "DF10180",
+      "display": "Drops, Suspension Biphasic"
+    },
+    {
+      "code": "DF10181",
+      "display": "Drops, Viscous"
+    },
+    {
+      "code": "DF10182",
+      "display": "Drops, With Applicator"
+    },
+    {
+      "code": "DF10183",
+      "display": "Duodenal Pump Gel"
+    },
+    {
+      "code": "DF10184",
+      "display": "Each"
+    },
+    {
+      "code": "DF10185",
+      "display": "Effervescent Powder In Packet"
+    },
+    {
+      "code": "DF10186",
+      "display": "Elastomeric Pump, Fixed Rate"
+    },
+    {
+      "code": "DF10187",
+      "display": "Elastomeric Pump, Fixed Rate, Pca"
+    },
+    {
+      "code": "DF10188",
+      "display": "Elastomeric Pump, Hi Variable Rate"
+    },
+    {
+      "code": "DF10189",
+      "display": "Elastomeric Pump, Hi Variable Rate, Pca"
+    },
+    {
+      "code": "DF10190",
+      "display": "Elastomeric Pump, Lo Variable Rate"
+    },
+    {
+      "code": "DF10191",
+      "display": "Elastomeric Pump, Lo Variable Rate, Pca"
+    },
+    {
+      "code": "DF10192",
+      "display": "Elixir"
+    },
+    {
+      "code": "DF10193",
+      "display": "Emulsion"
+    },
+    {
+      "code": "DF10194",
+      "display": "Emulsion In Metered-Dose Pump"
+    },
+    {
+      "code": "DF10195",
+      "display": "Emulsion In Packet"
+    },
+    {
+      "code": "DF10196",
+      "display": "Emulsion, Adhesive"
+    },
+    {
+      "code": "DF10197",
+      "display": "Emulsion, Extended Release"
+    },
+    {
+      "code": "DF10198",
+      "display": "Enema"
+    },
+    {
+      "code": "DF10199",
+      "display": "Enema Kit"
+    },
+    {
+      "code": "DF10200",
+      "display": "Expectorant"
+    },
+    {
+      "code": "DF10201",
+      "display": "Fatty Ointment"
+    },
+    {
+      "code": "DF10202",
+      "display": "Film"
+    },
+    {
+      "code": "DF10203",
+      "display": "Film-Forming Liquid With Applicator"
+    },
+    {
+      "code": "DF10204",
+      "display": "Film-Forming Solution"
+    },
+    {
+      "code": "DF10205",
+      "display": "Film-Forming Solution Er With Applicator"
+    },
+    {
+      "code": "DF10206",
+      "display": "Film, Medicated"
+    },
+    {
+      "code": "DF10207",
+      "display": "Flakes"
+    },
+    {
+      "code": "DF10208",
+      "display": "Flask For Liquids"
+    },
+    {
+      "code": "DF10209",
+      "display": "Flask For Solids"
+    },
+    {
+      "code": "DF10210",
+      "display": "Fluid Extract"
+    },
+    {
+      "code": "DF10211",
+      "display": "Foam"
+    },
+    {
+      "code": "DF10212",
+      "display": "Gas"
+    },
+    {
+      "code": "DF10213",
+      "display": "Gel"
+    },
+    {
+      "code": "DF10214",
+      "display": "Gel For Implant In Syringe"
+    },
+    {
+      "code": "DF10215",
+      "display": "Gel In Metered-Dose Pump"
+    },
+    {
+      "code": "DF10216",
+      "display": "Gel In Packet"
+    },
+    {
+      "code": "DF10217",
+      "display": "Gel In Syringe"
+    },
+    {
+      "code": "DF10218",
+      "display": "Gel With Applicator"
+    },
+    {
+      "code": "DF10219",
+      "display": "Gel With Perineal Applicator"
+    },
+    {
+      "code": "DF10220",
+      "display": "Gel With Prefilled Applicator"
+    },
+    {
+      "code": "DF10221",
+      "display": "Gel With Pump"
+    },
+    {
+      "code": "DF10222",
+      "display": "Gel-Forming Solution"
+    },
+    {
+      "code": "DF10223",
+      "display": "Gel, Alcohol Based"
+    },
+    {
+      "code": "DF10224",
+      "display": "Gel, Extended Release"
+    },
+    {
+      "code": "DF10225",
+      "display": "Gel, Once Daily"
+    },
+    {
+      "code": "DF10226",
+      "display": "Gelcap"
+    },
+    {
+      "code": "DF10227",
+      "display": "Geltab"
+    },
+    {
+      "code": "DF10228",
+      "display": "Globule"
+    },
+    {
+      "code": "DF10229",
+      "display": "Granules"
+    },
+    {
+      "code": "DF10230",
+      "display": "Granules Delayed Release For Susp Packet"
+    },
+    {
+      "code": "DF10231",
+      "display": "Granules For Suspension In Packet"
+    },
+    {
+      "code": "DF10232",
+      "display": "Granules In Packet"
+    },
+    {
+      "code": "DF10233",
+      "display": "Granules In Straw"
+    },
+    {
+      "code": "DF10234",
+      "display": "Granules, Delayed Release"
+    },
+    {
+      "code": "DF10235",
+      "display": "Granules, Delayed Release, In Packet"
+    },
+    {
+      "code": "DF10236",
+      "display": "Granules, Effervescent"
+    },
+    {
+      "code": "DF10237",
+      "display": "Granules, Effervescent In Packet"
+    },
+    {
+      "code": "DF10238",
+      "display": "Granules, Extended Release"
+    },
+    {
+      "code": "DF10239",
+      "display": "Granules, Powder-Like, Non-Effervescent"
+    },
+    {
+      "code": "DF10240",
+      "display": "Gum"
+    },
+    {
+      "code": "DF10241",
+      "display": "Gummie"
+    },
+    {
+      "code": "DF10242",
+      "display": "Hfa Aerosol Inhaler"
+    },
+    {
+      "code": "DF10243",
+      "display": "Hfa Aerosol With Adapter"
+    },
+    {
+      "code": "DF10244",
+      "display": "Hfa Aerosol, Breath Activated"
+    },
+    {
+      "code": "DF10245",
+      "display": "Implant"
+    },
+    {
+      "code": "DF10246",
+      "display": "Infusion Set"
+    },
+    {
+      "code": "DF10247",
+      "display": "Infusion Sets-Paraphernalia"
+    },
+    {
+      "code": "DF10248",
+      "display": "Inhaler"
+    },
+    {
+      "code": "DF10249",
+      "display": "Inhaler Kit"
+    },
+    {
+      "code": "DF10250",
+      "display": "Injectable"
+    },
+    {
+      "code": "DF10251",
+      "display": "Insert"
+    },
+    {
+      "code": "DF10252",
+      "display": "Insert, Dose Pack"
+    },
+    {
+      "code": "DF10253",
+      "display": "Insert, Extended Release"
+    },
+    {
+      "code": "DF10254",
+      "display": "Insulin Pen"
+    },
+    {
+      "code": "DF10255",
+      "display": "Insulin Pen, Half-Unit"
+    },
+    {
+      "code": "DF10256",
+      "display": "Intestinal Pump Suspension"
+    },
+    {
+      "code": "DF10257",
+      "display": "Intraperitoneal Administration Sets"
+    },
+    {
+      "code": "DF10258",
+      "display": "Intrauterine Device"
+    },
+    {
+      "code": "DF10259",
+      "display": "Ip Admin.Sets-Paraphernalia"
+    },
+    {
+      "code": "DF10260",
+      "display": "Irrigation Set"
+    },
+    {
+      "code": "DF10261",
+      "display": "Irrigation Solution"
+    },
+    {
+      "code": "DF10262",
+      "display": "Iv Admixture Accessories"
+    },
+    {
+      "code": "DF10263",
+      "display": "Jel"
+    },
+    {
+      "code": "DF10264",
+      "display": "Jelly"
+    },
+    {
+      "code": "DF10265",
+      "display": "Jelly With Applicator"
+    },
+    {
+      "code": "DF10266",
+      "display": "Jelly With Prefilled Applicator"
+    },
+    {
+      "code": "DF10267",
+      "display": "Kit"
+    },
+    {
+      "code": "DF10268",
+      "display": "Kit, Capsule Dr And Spray"
+    },
+    {
+      "code": "DF10269",
+      "display": "Kit, Cleanser And Cream"
+    },
+    {
+      "code": "DF10270",
+      "display": "Kit, Cleanser And Cream Er"
+    },
+    {
+      "code": "DF10271",
+      "display": "Kit, Cleanser And Gel"
+    },
+    {
+      "code": "DF10272",
+      "display": "Kit, Cleanser Er And Tablet"
+    },
+    {
+      "code": "DF10273",
+      "display": "Kit, Cream & Capsule"
+    },
+    {
+      "code": "DF10274",
+      "display": "Kit, Cream & Gel"
+    },
+    {
+      "code": "DF10275",
+      "display": "Kit, Cream & Solution"
+    },
+    {
+      "code": "DF10276",
+      "display": "Kit, Cream And Liquid"
+    },
+    {
+      "code": "DF10277",
+      "display": "Kit, Cream And Lotion, Emollient"
+    },
+    {
+      "code": "DF10278",
+      "display": "Kit, Cream And Tablet Dr"
+    },
+    {
+      "code": "DF10279",
+      "display": "Kit, Cream And Towelette"
+    },
+    {
+      "code": "DF10280",
+      "display": "Kit, Gel & Foam"
+    },
+    {
+      "code": "DF10281",
+      "display": "Kit, Gel And Capsule"
+    },
+    {
+      "code": "DF10282",
+      "display": "Kit, Gel And Lotion"
+    },
+    {
+      "code": "DF10283",
+      "display": "Kit, Gel And Tablet"
+    },
+    {
+      "code": "DF10284",
+      "display": "Kit, Gel And Tablet Delayed Release"
+    },
+    {
+      "code": "DF10285",
+      "display": "Kit, Gel And Towelette"
+    },
+    {
+      "code": "DF10286",
+      "display": "Kit, Liquid And Capsule"
+    },
+    {
+      "code": "DF10287",
+      "display": "Kit, Liquid And Tablet"
+    },
+    {
+      "code": "DF10288",
+      "display": "Kit, Liquid And Tablet Delayed Release"
+    },
+    {
+      "code": "DF10289",
+      "display": "Kit, Liquid Cleanser And Bar"
+    },
+    {
+      "code": "DF10290",
+      "display": "Kit, Lotion And Cream, Emollient"
+    },
+    {
+      "code": "DF10291",
+      "display": "Kit, Ointment And Cream"
+    },
+    {
+      "code": "DF10292",
+      "display": "Kit, Ointment And Liquid"
+    },
+    {
+      "code": "DF10293",
+      "display": "Kit, Ointment And Lotion, Emollient"
+    },
+    {
+      "code": "DF10294",
+      "display": "Kit, Ointment And Sheet"
+    },
+    {
+      "code": "DF10295",
+      "display": "Kit, Ointment And Spray"
+    },
+    {
+      "code": "DF10296",
+      "display": "Kit, Ointment And Tape"
+    },
+    {
+      "code": "DF10297",
+      "display": "Kit, Patch, Medicated And Cream"
+    },
+    {
+      "code": "DF10298",
+      "display": "Kit, Patch, Medicated And Solution Drops"
+    },
+    {
+      "code": "DF10299",
+      "display": "Kit, Prefilled Applicator And Cream"
+    },
+    {
+      "code": "DF10300",
+      "display": "Kit, Refill"
+    },
+    {
+      "code": "DF10301",
+      "display": "Kit, Shampoo And Cleanser"
+    },
+    {
+      "code": "DF10302",
+      "display": "Kit, Shampoo And Gel"
+    },
+    {
+      "code": "DF10303",
+      "display": "Kit, Spray Suspension And Spray"
+    },
+    {
+      "code": "DF10304",
+      "display": "Kit, Suspension And Cleanser"
+    },
+    {
+      "code": "DF10305",
+      "display": "Kit, Suspension And Cream"
+    },
+    {
+      "code": "DF10306",
+      "display": "Kit, Syringe And Tablet"
+    },
+    {
+      "code": "DF10307",
+      "display": "Leaves"
+    },
+    {
+      "code": "DF10308",
+      "display": "Lens"
+    },
+    {
+      "code": "DF10309",
+      "display": "Liniment"
+    },
+    {
+      "code": "DF10310",
+      "display": "Liquid"
+    },
+    {
+      "code": "DF10311",
+      "display": "Liquid Capsule"
+    },
+    {
+      "code": "DF10312",
+      "display": "Liquid Extended Release"
+    },
+    {
+      "code": "DF10313",
+      "display": "Liquid In Bag, Enfit"
+    },
+    {
+      "code": "DF10314",
+      "display": "Liquid In Capsule Container"
+    },
+    {
+      "code": "DF10315",
+      "display": "Liquid In Metered-Dose Pump"
+    },
+    {
+      "code": "DF10316",
+      "display": "Liquid In Packet"
+    },
+    {
+      "code": "DF10317",
+      "display": "Liquid Roll-On"
+    },
+    {
+      "code": "DF10318",
+      "display": "Liquid, Extended Release Syringe"
+    },
+    {
+      "code": "DF10319",
+      "display": "Liquid, Sequential"
+    },
+    {
+      "code": "DF10320",
+      "display": "Liquid, With Inhalation Device"
+    },
+    {
+      "code": "DF10321",
+      "display": "Lotion"
+    },
+    {
+      "code": "DF10322",
+      "display": "Lotion In Packet"
+    },
+    {
+      "code": "DF10323",
+      "display": "Lotion With Applicator"
+    },
+    {
+      "code": "DF10324",
+      "display": "Lotion, Extended Release"
+    },
+    {
+      "code": "DF10325",
+      "display": "troche"
+    },
+    {
+      "code": "DF10326",
+      "display": "Lozenge On A Handle"
+    },
+    {
+      "code": "DF10327",
+      "display": "Lozenge, Extended Release"
+    },
+    {
+      "code": "DF10328",
+      "display": "Lubricant"
+    },
+    {
+      "code": "DF10329",
+      "display": "Lump"
+    },
+    {
+      "code": "DF10330",
+      "display": "Medicated Shaving Cream"
+    },
+    {
+      "code": "DF10331",
+      "display": "Meltaway"
+    },
+    {
+      "code": "DF10332",
+      "display": "Mini Lozenge"
+    },
+    {
+      "code": "DF10333",
+      "display": "Miscellaneous"
+    },
+    {
+      "code": "DF10334",
+      "display": "Mist"
+    },
+    {
+      "code": "DF10335",
+      "display": "Mist Inhaler"
+    },
+    {
+      "code": "DF10336",
+      "display": "Mouthwash"
+    },
+    {
+      "code": "DF10337",
+      "display": "Mucoadhesive System, Er 12 Hr"
+    },
+    {
+      "code": "DF10338",
+      "display": "Nail Film Solution"
+    },
+    {
+      "code": "DF10339",
+      "display": "Nail Film Susp, Pen Applicator"
+    },
+    {
+      "code": "DF10340",
+      "display": "Nail Film Suspension"
+    },
+    {
+      "code": "DF10341",
+      "display": "Nasal Spray Syringe"
+    },
+    {
+      "code": "DF10342",
+      "display": "Needle"
+    },
+    {
+      "code": "DF10343",
+      "display": "Needle-Free Injector"
+    },
+    {
+      "code": "DF10344",
+      "display": "Needle, Reusable"
+    },
+    {
+      "code": "DF10345",
+      "display": "Oil"
+    },
+    {
+      "code": "DF10346",
+      "display": "Oil In Straw"
+    },
+    {
+      "code": "DF10347",
+      "display": "Oily Cream"
+    },
+    {
+      "code": "DF10348",
+      "display": "Ointment"
+    },
+    {
+      "code": "DF10349",
+      "display": "Ointment Drops"
+    },
+    {
+      "code": "DF10350",
+      "display": "Ointment In Packet"
+    },
+    {
+      "code": "DF10351",
+      "display": "Ointment Kit"
+    },
+    {
+      "code": "DF10352",
+      "display": "Ointment Roll-On"
+    },
+    {
+      "code": "DF10353",
+      "display": "Ointment With Applicator"
+    },
+    {
+      "code": "DF10354",
+      "display": "Ointment With Prefilled Applicator"
+    },
+    {
+      "code": "DF10355",
+      "display": "Ophthalmic Insert"
+    },
+    {
+      "code": "DF10356",
+      "display": "Package"
+    },
+    {
+      "code": "DF10357",
+      "display": "Packet"
+    },
+    {
+      "code": "DF10358",
+      "display": "Packet For Nebulization"
+    },
+    {
+      "code": "DF10359",
+      "display": "Packet, Extended Release Granules"
+    },
+    {
+      "code": "DF10360",
+      "display": "Packet, With Rinse Device"
+    },
+    {
+      "code": "DF10361",
+      "display": "Pad"
+    },
+    {
+      "code": "DF10362",
+      "display": "Pads, Medicated"
+    },
+    {
+      "code": "DF10363",
+      "display": "Parenteral Solution"
+    },
+    {
+      "code": "DF10364",
+      "display": "Paste"
+    },
+    {
+      "code": "DF10365",
+      "display": "Pastille"
+    },
+    {
+      "code": "DF10366",
+      "display": "Patch"
+    },
+    {
+      "code": "DF10367",
+      "display": "Patch, Iontophoretic"
+    },
+    {
+      "code": "DF10368",
+      "display": "Patch, Medicated Self-Heating"
+    },
+    {
+      "code": "DF10369",
+      "display": "Patch, Self-Heating"
+    },
+    {
+      "code": "DF10370",
+      "display": "Patch, Transdermal 12 Hours"
+    },
+    {
+      "code": "DF10371",
+      "display": "Patch, Transdermal 24 Hours"
+    },
+    {
+      "code": "DF10372",
+      "display": "Patch, Transdermal 72 Hours"
+    },
+    {
+      "code": "DF10373",
+      "display": "Patch, Transdermal Daily, Sequential"
+    },
+    {
+      "code": "DF10374",
+      "display": "Patch, Transdermal Pca"
+    },
+    {
+      "code": "DF10375",
+      "display": "Patch, Transdermal Semiweekly"
+    },
+    {
+      "code": "DF10376",
+      "display": "Patch, Transdermal Semiweekly,Sequential"
+    },
+    {
+      "code": "DF10377",
+      "display": "Patch, Transdermal Weekly"
+    },
+    {
+      "code": "DF10378",
+      "display": "Patch, Transdermal Weekly, Sequential"
+    },
+    {
+      "code": "DF10379",
+      "display": "Patch,Transdermal 3 Day"
+    },
+    {
+      "code": "DF10380",
+      "display": "Patch,Transdermal 4 Day"
+    },
+    {
+      "code": "DF10381",
+      "display": "Patient Controlled Analgesia Solution"
+    },
+    {
+      "code": "DF10382",
+      "display": "Patient Controlled Analgesia Syringe"
+    },
+    {
+      "code": "DF10383",
+      "display": "Patient Controlled Analgesia Vial"
+    },
+    {
+      "code": "DF10384",
+      "display": "Pellet"
+    },
+    {
+      "code": "DF10385",
+      "display": "Pellets In Dispensing Capsule"
+    },
+    {
+      "code": "DF10386",
+      "display": "Pen Injector"
+    },
+    {
+      "code": "DF10387",
+      "display": "Pen Injector Kit"
+    },
+    {
+      "code": "DF10388",
+      "display": "Piggyback"
+    },
+    {
+      "code": "DF10389",
+      "display": "Piggyback With Threaded Vial Port"
+    },
+    {
+      "code": "DF10390",
+      "display": "Piggyback With Vial Port"
+    },
+    {
+      "code": "DF10391",
+      "display": "Pill"
+    },
+    {
+      "code": "DF10392",
+      "display": "Pipette"
+    },
+    {
+      "code": "DF10393",
+      "display": "Plaster"
+    },
+    {
+      "code": "DF10394",
+      "display": "Plastic Bag, Injection"
+    },
+    {
+      "code": "DF10395",
+      "display": "Plastic Bag, Perfusion"
+    },
+    {
+      "code": "DF10396",
+      "display": "Plastic Bag, Powder For Reconstitution"
+    },
+    {
+      "code": "DF10397",
+      "display": "Pledget"
+    },
+    {
+      "code": "DF10398",
+      "display": "Pouch, Concentrated Solution"
+    },
+    {
+      "code": "DF10399",
+      "display": "Pouch, Powder For Reconstitution"
+    },
+    {
+      "code": "DF10400",
+      "display": "Poultice"
+    },
+    {
+      "code": "DF10401",
+      "display": "Powder"
+    },
+    {
+      "code": "DF10402",
+      "display": "Powder In Packet"
+    },
+    {
+      "code": "DF10403",
+      "display": "Powder In Packet, Sequential"
+    },
+    {
+      "code": "DF10404",
+      "display": "Powder, Delayed Release, In A Packet"
+    },
+    {
+      "code": "DF10405",
+      "display": "Powder, Effervescent"
+    },
+    {
+      "code": "DF10406",
+      "display": "Prefilled Pump Reservoir"
+    },
+    {
+      "code": "DF10407",
+      "display": "Prefilled Spoon"
+    },
+    {
+      "code": "DF10408",
+      "display": "Pudding"
+    },
+    {
+      "code": "DF10409",
+      "display": "Pump"
+    },
+    {
+      "code": "DF10410",
+      "display": "Recon Soln"
+    },
+    {
+      "code": "DF10411",
+      "display": "Ring, Vaginal"
+    },
+    {
+      "code": "DF10412",
+      "display": "Sachet"
+    },
+    {
+      "code": "DF10413",
+      "display": "Semisolid"
+    },
+    {
+      "code": "DF10414",
+      "display": "Shampoo"
+    },
+    {
+      "code": "DF10415",
+      "display": "Shampoo Cream"
+    },
+    {
+      "code": "DF10416",
+      "display": "Sheet"
+    },
+    {
+      "code": "DF10417",
+      "display": "Skin Test"
+    },
+    {
+      "code": "DF10418",
+      "display": "Soap"
+    },
+    {
+      "code": "DF10419",
+      "display": "Soap, Liquid"
+    },
+    {
+      "code": "DF10420",
+      "display": "Soap, Medicated"
+    },
+    {
+      "code": "DF10421",
+      "display": "Soft Chew"
+    },
+    {
+      "code": "DF10422",
+      "display": "Softgel"
+    },
+    {
+      "code": "DF10423",
+      "display": "Softgel, Chewable"
+    },
+    {
+      "code": "DF10424",
+      "display": "soln"
+    },
+    {
+      "code": "DF10427",
+      "display": "Solution In Metered-Dose Pump"
+    },
+    {
+      "code": "DF10428",
+      "display": "Solution In Metered-Dose Pump With Appl."
+    },
+    {
+      "code": "DF10429",
+      "display": "Solution In Packet"
+    },
+    {
+      "code": "DF10430",
+      "display": "Solution Roll-On"
+    },
+    {
+      "code": "DF10431",
+      "display": "Solution With Applicator"
+    },
+    {
+      "code": "DF10432",
+      "display": "Solution With Prefilled Applicator"
+    },
+    {
+      "code": "DF10433",
+      "display": "Solution, Extended Release Syringe"
+    },
+    {
+      "code": "DF10434",
+      "display": "Solution, Intraperitoneal"
+    },
+    {
+      "code": "DF10435",
+      "display": "Solution, Intravenous"
+    },
+    {
+      "code": "DF10436",
+      "display": "Solution, Intravenous Piggyback"
+    },
+    {
+      "code": "DF10437",
+      "display": "Solution, Irrigation"
+    },
+    {
+      "code": "DF10438",
+      "display": "Solution, Non-Oral"
+    },
+    {
+      "code": "DF10439",
+      "display": "Solution, Oral"
+    },
+    {
+      "code": "DF10440",
+      "display": "Solution, Piggyback Premix Frozen"
+    },
+    {
+      "code": "DF10441",
+      "display": "Solution, Piggyback, Bottle"
+    },
+    {
+      "code": "DF10442",
+      "display": "Solution, Reconstituted, Non-Oral"
+    },
+    {
+      "code": "DF10443",
+      "display": "Solution, Reconstituted, Oral"
+    },
+    {
+      "code": "DF10444",
+      "display": "Solution, Sequential"
+    },
+    {
+      "code": "DF10445",
+      "display": "Solution, With Rinse Device"
+    },
+    {
+      "code": "DF10446",
+      "display": "Spacer"
+    },
+    {
+      "code": "DF10447",
+      "display": "Spirit"
+    },
+    {
+      "code": "DF10448",
+      "display": "Sponge"
+    },
+    {
+      "code": "DF10449",
+      "display": "Spray"
+    },
+    {
+      "code": "DF10450",
+      "display": "Spray Gel"
+    },
+    {
+      "code": "DF10451",
+      "display": "Spray Syringe"
+    },
+    {
+      "code": "DF10452",
+      "display": "Spray, Metered, Non-Aerosol"
+    },
+    {
+      "code": "DF10453",
+      "display": "Spray, Non-Aerosol"
+    },
+    {
+      "code": "DF10454",
+      "display": "Spray, Non-Aerosol Refill"
+    },
+    {
+      "code": "DF10455",
+      "display": "Spray, Suspension"
+    },
+    {
+      "code": "DF10456",
+      "display": "Stick"
+    },
+    {
+      "code": "DF10457",
+      "display": "Strip"
+    },
+    {
+      "code": "DF10458",
+      "display": "Suppository"
+    },
+    {
+      "code": "DF10459",
+      "display": "Suppository, Rectal"
+    },
+    {
+      "code": "DF10460",
+      "display": "Suppository, Urethral"
+    },
+    {
+      "code": "DF10461",
+      "display": "Suppository, Vaginal"
+    },
+    {
+      "code": "DF10462",
+      "display": "Suppository, Vaginal Extended Release"
+    },
+    {
+      "code": "DF10463",
+      "display": "Susp For Recon, Delayed Rel. In A Packet"
+    },
+    {
+      "code": "DF10464",
+      "display": "Suspension"
+    },
+    {
+      "code": "DF10465",
+      "display": "Suspension For Nebulization"
+    },
+    {
+      "code": "DF10466",
+      "display": "Suspension For Reconstitution"
+    },
+    {
+      "code": "DF10467",
+      "display": "Suspension In Packet"
+    },
+    {
+      "code": "DF10468",
+      "display": "Suspension With Prefilled Applicator"
+    },
+    {
+      "code": "DF10469",
+      "display": "Suspension, Adhesive"
+    },
+    {
+      "code": "DF10470",
+      "display": "Suspension, Delayed Release, Reconstitut"
+    },
+    {
+      "code": "DF10471",
+      "display": "Suspension, Drops (Final Dose Form)"
+    },
+    {
+      "code": "DF10472",
+      "display": "Suspension, Er 24 Hr, Reconstituted"
+    },
+    {
+      "code": "DF10473",
+      "display": "Suspension, Er, Reconstituted"
+    },
+    {
+      "code": "DF10474",
+      "display": "Suspension, Extended Release"
+    },
+    {
+      "code": "DF10475",
+      "display": "Suspension, Extended Release 12 Hr"
+    },
+    {
+      "code": "DF10476",
+      "display": "Suspension, Extended Release 24 Hr"
+    },
+    {
+      "code": "DF10477",
+      "display": "Suspension, Microcapsule Reconstituted"
+    },
+    {
+      "code": "DF10478",
+      "display": "Suspension, Oral (Final Dose Form)"
+    },
+    {
+      "code": "DF10479",
+      "display": "Suspension, Reconstituted, Oral"
+    },
+    {
+      "code": "DF10480",
+      "display": "Suspension, Topical"
+    },
+    {
+      "code": "DF10481",
+      "display": "Suspension,Extended Release Syringe"
+    },
+    {
+      "code": "DF10482",
+      "display": "Suspension,Extended Release Syringe Kit"
+    },
+    {
+      "code": "DF10483",
+      "display": "Suspension,Extended Release Vial"
+    },
+    {
+      "code": "DF10484",
+      "display": "Suspension,Immed,Exten Rel,Biphasic 24Hr"
+    },
+    {
+      "code": "DF10485",
+      "display": "Suture"
+    },
+    {
+      "code": "DF10486",
+      "display": "Swab"
+    },
+    {
+      "code": "DF10487",
+      "display": "Swab, Medicated"
+    },
+    {
+      "code": "DF10488",
+      "display": "Swab, Non-Medicated"
+    },
+    {
+      "code": "DF10489",
+      "display": "Syringe"
+    },
+    {
+      "code": "DF10490",
+      "display": "Syringe Kit"
+    },
+    {
+      "code": "DF10491",
+      "display": "Syringe, Additive"
+    },
+    {
+      "code": "DF10492",
+      "display": "Syringe, Cornwall"
+    },
+    {
+      "code": "DF10493",
+      "display": "Syringe, Dose Pack"
+    },
+    {
+      "code": "DF10494",
+      "display": "Syringe, Empty Disposable"
+    },
+    {
+      "code": "DF10495",
+      "display": "Syringe, Reusable"
+    },
+    {
+      "code": "DF10496",
+      "display": "Syringe, With Swab Cap"
+    },
+    {
+      "code": "DF10497",
+      "display": "Syringe, With Wearable Injector"
+    },
+    {
+      "code": "DF10498",
+      "display": "Syrup"
+    },
+    {
+      "code": "DF10499",
+      "display": "Syrup, Extended Release 12 Hr"
+    },
+    {
+      "code": "DF10500",
+      "display": "System, Iontophoretic Pca"
+    },
+    {
+      "code": "DF10501",
+      "display": "Tab"
+    },
+    {
+      "code": "DF10502",
+      "display": "Tablet (Abuse-Resistant)"
+    },
+    {
+      "code": "DF10503",
+      "display": "Tablet And Capsule, Dose Pack"
+    },
+    {
+      "code": "DF10504",
+      "display": "Tablet And Capsule, Sequential"
+    },
+    {
+      "code": "DF10505",
+      "display": "Tablet Chew,Immed,And Delay Rel, Biphase"
+    },
+    {
+      "code": "DF10506",
+      "display": "Tablet Dr And Tablet, Dose Pack"
+    },
+    {
+      "code": "DF10507",
+      "display": "Tablet For Suspension"
+    },
+    {
+      "code": "DF10509",
+      "display": "Tablet With Sensor And Patch"
+    },
+    {
+      "code": "DF10510",
+      "display": "Tablet With Sensor And Strip"
+    },
+    {
+      "code": "DF10511",
+      "display": "Tablet, Buccal"
+    },
+    {
+      "code": "DF10512",
+      "display": "Tablet, Buccal Sustained Action"
+    },
+    {
+      "code": "DF10513",
+      "display": "Tablet, Buccal, Muco-Adhesive"
+    },
+    {
+      "code": "DF10514",
+      "display": "Tablet, Chewable Dispersible"
+    },
+    {
+      "code": "DF10515",
+      "display": "Tablet, Chewable Sequential"
+    },
+    {
+      "code": "DF10516",
+      "display": "Tablet, Delayed And Extended Release"
+    },
+    {
+      "code": "DF10517",
+      "display": "Tablet, Delayed Release (Enteric Coated)"
+    },
+    {
+      "code": "DF10518",
+      "display": "Tablet, Disintegrating Dispersible"
+    },
+    {
+      "code": "DF10519",
+      "display": "Tablet, Dispersible"
+    },
+    {
+      "code": "DF10520",
+      "display": "Tablet, Dispersible, Delayed Release"
+    },
+    {
+      "code": "DF10521",
+      "display": "Tablet, Dose Pack"
+    },
+    {
+      "code": "DF10522",
+      "display": "Tablet, Dose Pack, 3 Months"
+    },
+    {
+      "code": "DF10523",
+      "display": "Tablet, Effervescent"
+    },
+    {
+      "code": "DF10524",
+      "display": "Tablet, Effervescent Sequential"
+    },
+    {
+      "code": "DF10525",
+      "display": "Tablet, Er Biphasic 24 Hr, Dose Pack"
+    },
+    {
+      "code": "DF10526",
+      "display": "Tablet, Er Gastric Retention 24 Hr"
+    },
+    {
+      "code": "DF10527",
+      "display": "Tablet, Er Multiphase"
+    },
+    {
+      "code": "DF10528",
+      "display": "Tablet, Er Multiphase 12 Hr"
+    },
+    {
+      "code": "DF10529",
+      "display": "Tablet, Er Multiphase 24 Hr"
+    },
+    {
+      "code": "DF10530",
+      "display": "Tablet, Er Osmotic Push"
+    },
+    {
+      "code": "DF10531",
+      "display": "Tablet, Er Osmotic Push 12Hr"
+    },
+    {
+      "code": "DF10532",
+      "display": "Tablet, Er Osmotic Push 24 Hr"
+    },
+    {
+      "code": "DF10533",
+      "display": "Tablet, Er Particles/Crystals"
+    },
+    {
+      "code": "DF10534",
+      "display": "Tablet, Er Sequential"
+    },
+    {
+      "code": "DF10535",
+      "display": "Tablet, Er, Dose Pack"
+    },
+    {
+      "code": "DF10536",
+      "display": "Tablet, Extended Release"
+    },
+    {
+      "code": "DF10537",
+      "display": "Tablet, Extended Release 12 Hr"
+    },
+    {
+      "code": "DF10538",
+      "display": "Tablet, Extended Release 12Hr Sequential"
+    },
+    {
+      "code": "DF10539",
+      "display": "Tablet, Extended Release 24 Hr"
+    },
+    {
+      "code": "DF10540",
+      "display": "Tablet, Extended Release 24Hr Dose Pack"
+    },
+    {
+      "code": "DF10541",
+      "display": "Tablet, Extended Release 8 Hr"
+    },
+    {
+      "code": "DF10542",
+      "display": "Tablet, Granule-Like Or Packets"
+    },
+    {
+      "code": "DF10543",
+      "display": "Tablet, Hypodermic"
+    },
+    {
+      "code": "DF10544",
+      "display": "Tablet, Immed & Extend Release, Biphasic"
+    },
+    {
+      "code": "DF10545",
+      "display": "Tablet, Oral Only"
+    },
+    {
+      "code": "DF10546",
+      "display": "Tablet, Particles/Crystals In"
+    },
+    {
+      "code": "DF10547",
+      "display": "Tablet, Sequential"
+    },
+    {
+      "code": "DF10548",
+      "display": "Tablet, Soluble"
+    },
+    {
+      "code": "DF10549",
+      "display": "Tablet, Sublingual"
+    },
+    {
+      "code": "DF10550",
+      "display": "Tablet, Sustained-Release 12 Hr"
+    },
+    {
+      "code": "DF10551",
+      "display": "Tablet,Chew,Immed-Exten.Rel.Biphase 24Hr"
+    },
+    {
+      "code": "DF10552",
+      "display": "Tablet,Chewable"
+    },
+    {
+      "code": "DF10553",
+      "display": "Tablet,Disintegrating"
+    },
+    {
+      "code": "DF10554",
+      "display": "Tablet,Disintegrating, Dose Pack"
+    },
+    {
+      "code": "DF10555",
+      "display": "Tablet,Disintegrating,Delayed Release"
+    },
+    {
+      "code": "DF10556",
+      "display": "Tablet,Disintegrating,Er Biphasic 24 Hr"
+    },
+    {
+      "code": "DF10557",
+      "display": "Tablet,Disintegrating,Extend Rel 24 Hr"
+    },
+    {
+      "code": "DF10558",
+      "display": "Tablet,Er Biphasic 12 Hr"
+    },
+    {
+      "code": "DF10559",
+      "display": "Tablet,Extended Release 12 Hr"
+    },
+    {
+      "code": "DF10560",
+      "display": "Tablet,Immed & Ext Release,Biphasic 24Hr"
+    },
+    {
+      "code": "DF10561",
+      "display": "Tablet,Ir & Delayed Release,Biphasic"
+    },
+    {
+      "code": "DF10562",
+      "display": "Tampon"
+    },
+    {
+      "code": "DF10563",
+      "display": "Tape"
+    },
+    {
+      "code": "DF10564",
+      "display": "Tape, Medicated"
+    },
+    {
+      "code": "DF10565",
+      "display": "Tape, Non-Medicated"
+    },
+    {
+      "code": "DF10566",
+      "display": "Tar"
+    },
+    {
+      "code": "DF10567",
+      "display": "Tea"
+    },
+    {
+      "code": "DF10568",
+      "display": "Tincture"
+    },
+    {
+      "code": "DF10569",
+      "display": "Tine, Suspension"
+    },
+    {
+      "code": "DF10570",
+      "display": "Tooth Powder"
+    },
+    {
+      "code": "DF10571",
+      "display": "Toothpaste"
+    },
+    {
+      "code": "DF10572",
+      "display": "Towelette"
+    },
+    {
+      "code": "DF10573",
+      "display": "Transdermal System"
+    },
+    {
+      "code": "DF10574",
+      "display": "Tray"
+    },
+    {
+      "code": "DF10575",
+      "display": "Troche"
+    },
+    {
+      "code": "DF10576",
+      "display": "Tube, Single-Use, Plastic"
+    },
+    {
+      "code": "DF10577",
+      "display": "Unit"
+    },
+    {
+      "code": "DF10578",
+      "display": "Vaginal Insert"
+    },
+    {
+      "code": "DF10579",
+      "display": "Vial"
+    },
+    {
+      "code": "DF10580",
+      "display": "Vial For Nebulizer"
+    },
+    {
+      "code": "DF10581",
+      "display": "Vial With Threaded Port"
+    },
+    {
+      "code": "DF10582",
+      "display": "Vial,Solution"
+    },
+    {
+      "code": "DF10583",
+      "display": "Wafer"
+    },
+    {
+      "code": "DF10584",
+      "display": "Wax"
+    },
+    {
+      "code": "DF10585",
+      "display": "Wearable Injector"
+    },
+    {
+      "code": "DF10586",
+      "display": "Wire"
+    },
+    {
+      "code": "DF10587",
+      "display": "Powder for Suspension"
+    },
+    {
+      "code": "DF10588",
+      "display": "Tablet, Slow Release"
+    },
+    {
+      "code": "DF10589",
+      "display": "Powder for Solution"
+    },
+    {
+      "code": "DF10590",
+      "display": "Tablet, Sustained Release"
+    },
+    {
+      "code": "DF10591",
+      "display": "Capsule, Sustained Release"
+    },
+    {
+      "code": "DF10592",
+      "display": "Inhalation"
+    },
+    {
+      "code": "DF10593",
+      "display": "lyophilizates"
+    },
+    {
+      "code": "DF10594",
+      "display": "Tablet, Film-Coated"
+    },
+    {
+      "code": "DF10595",
+      "display": "injection"
+    },
+    {
+      "code": "DF10596",
+      "display": "Pessary"
+    }
+  ]
+}

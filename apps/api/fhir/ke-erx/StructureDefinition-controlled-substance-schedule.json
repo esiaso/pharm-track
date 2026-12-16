@@ -1,0 +1,108 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "controlled-substance-schedule",
+  "url": "https://fhir.dha.go.ke/erx/StructureDefinition/controlled-substance-schedule",
+  "name": "ControlledSubstanceScheduleExtension",
+  "title": "Controlled Substance Schedule",
+  "status": "active",
+  "description": "Indicates that the medication is a controlled substance under the Kenya Pharmacy and Poisons Act, and specifies its regulatory schedule (I through IV). Required for narcotic, psychotropic, and other scheduled medicines.",
+  "fhirVersion": "4.0.1",
+  "kind": "complex-type",
+  "abstract": false,
+  "context": [
+    {
+      "type": "element",
+      "expression": "MedicationRequest"
+    },
+    {
+      "type": "element",
+      "expression": "Medication"
+    }
+  ],
+  "type": "Extension",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Extension",
+        "path": "Extension",
+        "short": "Controlled Substance Schedule",
+        "definition": "Indicates that the medication is a controlled substance under the Kenya Pharmacy and Poisons Act, and specifies its regulatory schedule (I through IV). Required for narcotic, psychotropic, and other scheduled medicines."
+      },
+      {
+        "id": "Extension.extension",
+        "path": "Extension.extension",
+        "min": 1
+      },
+      {
+        "id": "Extension.extension:isControlled",
+        "path": "Extension.extension",
+        "sliceName": "isControlled",
+        "short": "True if the medication is a controlled substance",
+        "min": 1,
+        "max": "1"
+      },
+      {
+        "id": "Extension.extension:isControlled.extension",
+        "path": "Extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:isControlled.url",
+        "path": "Extension.extension.url",
+        "fixedUri": "isControlled"
+      },
+      {
+        "id": "Extension.extension:isControlled.value[x]",
+        "path": "Extension.extension.value[x]",
+        "type": [
+          {
+            "code": "boolean"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:schedule",
+        "path": "Extension.extension",
+        "sliceName": "schedule",
+        "short": "Regulatory schedule under the Kenya Pharmacy and Poisons Act",
+        "min": 0,
+        "max": "1"
+      },
+      {
+        "id": "Extension.extension:schedule.extension",
+        "path": "Extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:schedule.url",
+        "path": "Extension.extension.url",
+        "fixedUri": "schedule"
+      },
+      {
+        "id": "Extension.extension:schedule.value[x]",
+        "path": "Extension.extension.value[x]",
+        "type": [
+          {
+            "code": "CodeableConcept"
+          }
+        ],
+        "binding": {
+          "strength": "required",
+          "valueSet": "https://fhir.dha.go.ke/terminology/ValueSet/controlled-substance-schedule"
+        }
+      },
+      {
+        "id": "Extension.url",
+        "path": "Extension.url",
+        "fixedUri": "https://fhir.dha.go.ke/erx/StructureDefinition/controlled-substance-schedule"
+      },
+      {
+        "id": "Extension.value[x]",
+        "path": "Extension.value[x]",
+        "max": "0"
+      }
+    ]
+  }
+}

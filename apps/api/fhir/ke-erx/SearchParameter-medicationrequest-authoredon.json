@@ -1,0 +1,38 @@
+{
+  "resourceType": "SearchParameter",
+  "id": "medicationrequest-authoredon",
+  "url": "https://fhir.dha.go.ke/erx/SearchParameter/medicationrequest-authoredon",
+  "version": "0.1.0",
+  "name": "MedicationRequestAuthoredOn",
+  "status": "active",
+  "experimental": false,
+  "date": "2025-06-01",
+  "publisher": "Digital Health Agency, Kenya",
+  "description": "Allows date-range queries on prescription creation date (e.g. authored between two dates for reporting and audit).",
+  "jurisdiction": [
+    {
+      "coding": [
+        {
+          "system": "urn:iso:std:iso:3166",
+          "code": "KE",
+          "display": "Kenya"
+        }
+      ]
+    }
+  ],
+  "code": "authoredon",
+  "base": [
+    "MedicationRequest"
+  ],
+  "type": "date",
+  "expression": "MedicationRequest.authoredOn",
+  "xpath": "f:MedicationRequest/f:authoredOn",
+  "xpathUsage": "normal",
+  "comparator": [
+    "eq",
+    "ge",
+    "le",
+    "gt",
+    "lt"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "ke-episode-of-care-type-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/ke-episode-of-care-type-vs",
+  "name": "KEEpisodeOfCareTypeVS",
+  "title": "Kenya Episode of Care Type ValueSet",
+  "status": "active",
+  "experimental": false,
+  "description": "Episode of care type codes for the Kenya ePrescription workflow, sourced from the Kenya Episode of Care Type CodeSystem.",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/ke-episode-of-care-type-cs"
+      }
+    ]
+  }
+}

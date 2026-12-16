@@ -1,0 +1,35 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "controlled-substance-schedule",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/controlled-substance-schedule",
+  "name": "ControlledSubstanceScheduleCS",
+  "title": "Controlled Substance Schedule CodeSystem",
+  "status": "active",
+  "experimental": false,
+  "description": "Schedules for controlled substances under the Kenya Pharmacy and Poisons Act.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 4,
+  "concept": [
+    {
+      "code": "schedule-I",
+      "display": "Schedule I",
+      "definition": "Substances with high abuse potential and no accepted medical use (e.g. heroin)."
+    },
+    {
+      "code": "schedule-II",
+      "display": "Schedule II",
+      "definition": "High abuse potential with severe dependence liability; accepted medical use with restrictions (e.g. morphine, fentanyl)."
+    },
+    {
+      "code": "schedule-III",
+      "display": "Schedule III",
+      "definition": "Moderate-to-low physical dependence and high psychological dependence potential (e.g. codeine combinations)."
+    },
+    {
+      "code": "schedule-IV",
+      "display": "Schedule IV",
+      "definition": "Lower abuse potential relative to schedule III (e.g. benzodiazepines, tramadol)."
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "medication-dispense-status-reason",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/medication-dispense-status-reason",
+  "name": "MedicationDispenseStatusReasonVS",
+  "title": "MedicationDispense Status Reason ValueSet",
+  "status": "active",
+  "experimental": false,
+  "description": "Reasons for a MedicationDispense status.",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/medication-dispense-status-reason-cs"
+      }
+    ]
+  }
+}

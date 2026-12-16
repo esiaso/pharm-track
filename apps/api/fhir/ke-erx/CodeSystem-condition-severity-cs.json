@@ -1,0 +1,30 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "condition-severity-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/condition-severity-cs",
+  "name": "ConditionSeverityCS",
+  "title": "Condition Severity CodeSystem",
+  "status": "active",
+  "experimental": false,
+  "description": "Severity codes for Condition resources. Source: MOH-KENYA OCL CONDITION-SEVERITY.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 3,
+  "concept": [
+    {
+      "code": "mild",
+      "display": "Mild",
+      "definition": "The condition causes minimal symptoms or functional impairment."
+    },
+    {
+      "code": "moderate",
+      "display": "Moderate",
+      "definition": "The condition causes notable symptoms or functional impairment."
+    },
+    {
+      "code": "severe",
+      "display": "Severe",
+      "definition": "The condition causes significant symptoms or functional impairment."
+    }
+  ]
+}

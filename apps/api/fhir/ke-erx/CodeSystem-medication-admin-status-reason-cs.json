@@ -1,0 +1,43 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "medication-admin-status-reason-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/medication-admin-status-reason-cs",
+  "name": "MedicationAdminStatusReasonCS",
+  "title": "MedicationAdministration Status Reason CodeSystem",
+  "status": "active",
+  "experimental": false,
+  "description": "Reasons for a MedicationAdministration status (e.g. patient refused, not available). Source: MOH-KENYA OCL MEDICATION-ADMIN-STATUS-REASON.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 7,
+  "concept": [
+    {
+      "code": "ALLERGY-TO-MEDICATION",
+      "display": "Allergy to medication"
+    },
+    {
+      "code": "MEDICATION-DOSE-OMITTED",
+      "display": "Medication dose omitted"
+    },
+    {
+      "code": "ADVERSE-DRUG-REACTION",
+      "display": "Adverse drug reaction"
+    },
+    {
+      "code": "CLINICAL-HOLD",
+      "display": "Clinical hold"
+    },
+    {
+      "code": "PATIENT-UNCONSCIOUS",
+      "display": "Patient unconscious"
+    },
+    {
+      "code": "MEDICATION-NOT-AVAILABLE",
+      "display": "Medication not available"
+    },
+    {
+      "code": "PATIENT-REFUSED-MEDICATION",
+      "display": "Patient refused medication"
+    }
+  ]
+}

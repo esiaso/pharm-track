@@ -1,0 +1,179 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "route-of-administration-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/route-of-administration-cs",
+  "name": "RouteOfAdministrationCS",
+  "title": "Route of Administration CodeSystem",
+  "status": "active",
+  "experimental": false,
+  "description": "Route of administration codes from MOH PPB OCL.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 41,
+  "concept": [
+    {
+      "code": "Pharmaceuticals",
+      "display": "Pharmaceuticals"
+    },
+    {
+      "code": "Routes",
+      "display": "Route of Administration"
+    },
+    {
+      "code": "RT10001",
+      "display": "Buccal"
+    },
+    {
+      "code": "RT10002",
+      "display": "Dental"
+    },
+    {
+      "code": "RT10003",
+      "display": "Epidural"
+    },
+    {
+      "code": "RT10004",
+      "display": "Hemodialysis"
+    },
+    {
+      "code": "RT10005",
+      "display": "Implantation"
+    },
+    {
+      "code": "RT10006",
+      "display": "In Vitro"
+    },
+    {
+      "code": "RT10008",
+      "display": "Injection"
+    },
+    {
+      "code": "RT10007",
+      "display": "Inhalation"
+    },
+    {
+      "code": "RT10009",
+      "display": "Intraarterial"
+    },
+    {
+      "code": "RT10010",
+      "display": "Intraarticular"
+    },
+    {
+      "code": "RT10011",
+      "display": "Intracavernosal"
+    },
+    {
+      "code": "RT10012",
+      "display": "Intradermal"
+    },
+    {
+      "code": "RT10013",
+      "display": "Intramuscular"
+    },
+    {
+      "code": "RT10014",
+      "display": "Intraocular"
+    },
+    {
+      "code": "RT10016",
+      "display": "Intrapleural"
+    },
+    {
+      "code": "RT10015",
+      "display": "Intraperitoneal"
+    },
+    {
+      "code": "RT10017",
+      "display": "Intrathecal"
+    },
+    {
+      "code": "RT10018",
+      "display": "Intrauterine"
+    },
+    {
+      "code": "RT10019",
+      "display": "Intravesical"
+    },
+    {
+      "code": "RT10020",
+      "display": "Irrigation"
+    },
+    {
+      "code": "RT10021",
+      "display": "Miscellaneous"
+    },
+    {
+      "code": "RT10022",
+      "display": "Mucous Membrane"
+    },
+    {
+      "code": "RT10023",
+      "display": "Nasal"
+    },
+    {
+      "code": "RT10024",
+      "display": "Ophthalmic"
+    },
+    {
+      "code": "RT10025",
+      "display": "Oral"
+    },
+    {
+      "code": "RT10026",
+      "display": "Otic"
+    },
+    {
+      "code": "RT10027",
+      "display": "Perfusion"
+    },
+    {
+      "code": "RT10028",
+      "display": "Rectal"
+    },
+    {
+      "code": "RT10029",
+      "display": "Subcutaneous"
+    },
+    {
+      "code": "RT10030",
+      "display": "Sublingual"
+    },
+    {
+      "code": "RT10031",
+      "display": "Topical"
+    },
+    {
+      "code": "RT10032",
+      "display": "Transdermal"
+    },
+    {
+      "code": "RT10033",
+      "display": "Translingual"
+    },
+    {
+      "code": "RT10034",
+      "display": "Urethral"
+    },
+    {
+      "code": "RT10035",
+      "display": "Vaginal"
+    },
+    {
+      "code": "RT10036",
+      "display": "Intravenous"
+    },
+    {
+      "code": "RT10037",
+      "display": "Intravitreal"
+    },
+    {
+      "code": "RT10038",
+      "display": "Intrapulmonary"
+    },
+    {
+      "code": "RT10039",
+      "display": "Nebuliser"
+    }
+  ]
+}

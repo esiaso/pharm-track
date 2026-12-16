@@ -1,0 +1,43 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "medication-dispense-status-reason-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/medication-dispense-status-reason-cs",
+  "name": "MedicationDispenseStatusReasonCS",
+  "title": "MedicationDispense Status Reason CodeSystem",
+  "status": "active",
+  "experimental": false,
+  "description": "Reasons for a MedicationDispense status (e.g. out-of-stock, patient refused). Source: MOH-KENYA OCL MEDICATIONDISPENSE-STATUS-REASON.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 7,
+  "concept": [
+    {
+      "code": "FRAUD",
+      "display": "Fraud"
+    },
+    {
+      "code": "FORMULARY-RESTRICTION",
+      "display": "Formulary restriction"
+    },
+    {
+      "code": "PRESCRIPTION-INCOMPLETE",
+      "display": "Prescription incomplete"
+    },
+    {
+      "code": "PATIENT-REFUSED",
+      "display": "Patient refused"
+    },
+    {
+      "code": "DRUG-NOT-AVAILABLE",
+      "display": "Drug not available"
+    },
+    {
+      "code": "CLARIFICATION-REQUIRED",
+      "display": "Clarification required"
+    },
+    {
+      "code": "OUT-OF-STOCK",
+      "display": "Out of stock"
+    }
+  ]
+}

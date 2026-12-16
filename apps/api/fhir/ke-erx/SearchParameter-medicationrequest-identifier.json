@@ -1,0 +1,31 @@
+{
+  "resourceType": "SearchParameter",
+  "id": "medicationrequest-identifier",
+  "url": "https://fhir.dha.go.ke/erx/SearchParameter/medicationrequest-identifier",
+  "version": "0.1.0",
+  "name": "MedicationRequestIdentifier",
+  "status": "active",
+  "experimental": false,
+  "date": "2025-06-01",
+  "publisher": "Digital Health Agency, Kenya",
+  "description": "Enables lookup of a prescription by its unique Kenya prescription number (e.g. RX-2025-OPD-00789).",
+  "jurisdiction": [
+    {
+      "coding": [
+        {
+          "system": "urn:iso:std:iso:3166",
+          "code": "KE",
+          "display": "Kenya"
+        }
+      ]
+    }
+  ],
+  "code": "identifier",
+  "base": [
+    "MedicationRequest"
+  ],
+  "type": "token",
+  "expression": "MedicationRequest.identifier",
+  "xpath": "f:MedicationRequest/f:identifier",
+  "xpathUsage": "normal"
+}

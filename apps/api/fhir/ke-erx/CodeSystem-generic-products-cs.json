@@ -1,0 +1,12 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "generic-products-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/generic-products-cs",
+  "name": "GenericProductsCS",
+  "title": "Generic Products Code System",
+  "status": "active",
+  "experimental": false,
+  "description": "Codes for generic pharmaceutical products used in Kenya dispensing (MOH-Kenya: GenericProducts)",
+  "caseSensitive": true,
+  "content": "not-present"
+}

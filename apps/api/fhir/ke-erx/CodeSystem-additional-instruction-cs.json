@@ -1,0 +1,115 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "additional-instruction-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/additional-instruction-cs",
+  "name": "AdditionalInstructionCS",
+  "title": "Additional Instruction Codes CodeSystem",
+  "status": "active",
+  "experimental": false,
+  "description": "Supplementary instructions for dispensed or administered medication. Source: MOH-KENYA OCL ADDITIONAL-INSTRUCTION-CODES.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 25,
+  "concept": [
+    {
+      "code": "TAKE-AT-BEDTIME",
+      "display": "Take at bedtime"
+    },
+    {
+      "code": "TAKE-IN-THE-MORNING",
+      "display": "Take in the morning"
+    },
+    {
+      "code": "TAKE-IN-THE-EVENING",
+      "display": "Take in the evening"
+    },
+    {
+      "code": "TAKE-WITH-OR-AFTER-FOOD",
+      "display": "Take with or after food"
+    },
+    {
+      "code": "TAKE-WITH-OR-BEFORE-FOOD",
+      "display": "Take with or before food"
+    },
+    {
+      "code": "HALF-TO-ONE-HOUR-BEFORE-FOOD",
+      "display": "Half to one hour before food"
+    },
+    {
+      "code": "TAKE-BEFORE-BREAKFAST",
+      "display": "Take before breakfast"
+    },
+    {
+      "code": "TAKE-AFTER-BREAKFAST",
+      "display": "Take after breakfast"
+    },
+    {
+      "code": "TAKE-BEFORE-LUNCH",
+      "display": "Take before lunch"
+    },
+    {
+      "code": "TAKE-AFTER-LUNCH",
+      "display": "Take after lunch"
+    },
+    {
+      "code": "TAKE-BEFORE-DINNER",
+      "display": "Take before dinner"
+    },
+    {
+      "code": "TAKE-AFTER-DINNER",
+      "display": "Take after dinner"
+    },
+    {
+      "code": "DISSOLVE-OR-MIX-IN-WATER",
+      "display": "Dissolve or mix in water"
+    },
+    {
+      "code": "SWALLOW-WHOLE",
+      "display": "Swallow whole"
+    },
+    {
+      "code": "DO-NOT-CHEW",
+      "display": "Do not chew"
+    },
+    {
+      "code": "CHEW-BEFORE-SWALLOWING",
+      "display": "Chew before swallowing"
+    },
+    {
+      "code": "ALLOW-TO-DISSOLVE-UNDER-TONGUE",
+      "display": "Allow to dissolve under tongue"
+    },
+    {
+      "code": "DO-NOT-TAKE-WITH-ALCOHOL",
+      "display": "Do not take with alcohol"
+    },
+    {
+      "code": "DO-NOT-TAKE-WITH-DAIRY-PRODUCTS",
+      "display": "Do not take with dairy products"
+    },
+    {
+      "code": "MAY-CAUSE-DROWSINESS",
+      "display": "May cause drowsiness"
+    },
+    {
+      "code": "MAY-CAUSE-DROWSINESS-IF-COMBINED-WITH-ALCOHOL",
+      "display": "May cause drowsiness if combined with alcohol"
+    },
+    {
+      "code": "AVOID-PROLONGED-EXPOSURE-TO-SUNLIGHT",
+      "display": "Avoid prolonged exposure to sunlight"
+    },
+    {
+      "code": "KEEP-REFRIGERATED",
+      "display": "Keep refrigerated"
+    },
+    {
+      "code": "SHAKE-WELL-BEFORE-USE",
+      "display": "Shake well before use"
+    },
+    {
+      "code": "WARNING-MAY-CAUSE-DROWSINESS",
+      "display": "Warning — may cause drowsiness"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "resourceType": "SearchParameter",
+  "id": "encounter-service-provider",
+  "url": "https://fhir.dha.go.ke/erx/SearchParameter/encounter-service-provider",
+  "version": "0.1.0",
+  "name": "EncounterServiceProvider",
+  "status": "active",
+  "experimental": false,
+  "date": "2025-06-01",
+  "publisher": "Digital Health Agency, Kenya",
+  "description": "Enables facility-level reporting of encounters; useful for facility managers generating service utilization dashboards.",
+  "jurisdiction": [
+    {
+      "coding": [
+        {
+          "system": "urn:iso:std:iso:3166",
+          "code": "KE",
+          "display": "Kenya"
+        }
+      ]
+    }
+  ],
+  "code": "service-provider",
+  "base": [
+    "Encounter"
+  ],
+  "type": "reference",
+  "expression": "Encounter.serviceProvider",
+  "xpath": "f:Encounter/f:serviceProvider",
+  "xpathUsage": "normal",
+  "target": [
+    "Organization"
+  ]
+}

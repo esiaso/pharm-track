@@ -1,0 +1,32 @@
+{
+  "resourceType": "Location",
+  "id": "example-location-knh-pharmacy",
+  "identifier": [
+    {
+      "system": "https://ilm-hie.dha.go.ke/fhir/NamingSystem/location-code",
+      "value": "KNH-PHARM-01"
+    }
+  ],
+  "name": "KNH Outpatient Pharmacy",
+  "type": [
+    {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+          "code": "PHARM",
+          "display": "Pharmacy"
+        }
+      ]
+    }
+  ],
+  "address": {
+    "line": [
+      "Ground Floor, Main Block"
+    ],
+    "city": "Nairobi",
+    "country": "KE"
+  },
+  "managingOrganization": {
+    "reference": "Organization/example-organization-knh"
+  }
+}
