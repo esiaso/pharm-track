@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "condition-category-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/condition-category-vs",
+  "name": "ConditionCategoryVS",
+  "title": "Condition Category Value Set",
+  "status": "active",
+  "experimental": false,
+  "description": "A value set that includes categories for conditions.",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/condition-category-cs"
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "organization-type-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/organization-type-vs",
+  "name": "OrganizationTypeVS",
+  "title": "Organization Type Value Set",
+  "status": "active",
+  "experimental": false,
+  "description": "Value set for organization types in Kenya Core FHIR IG",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/organization-type-cs"
+      }
+    ]
+  }
+}

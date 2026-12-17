@@ -1,0 +1,27 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "referral-source-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/referral-source-cs",
+  "name": "ReferralSourceCS",
+  "title": "Referral Source Code System",
+  "status": "active",
+  "experimental": false,
+  "description": "Codes for the source from which a client was referred (community, health provider, or self-referral).",
+  "caseSensitive": false,
+  "content": "complete",
+  "count": 3,
+  "concept": [
+    {
+      "code": "community",
+      "display": "Community"
+    },
+    {
+      "code": "health-provider",
+      "display": "Health Provider"
+    },
+    {
+      "code": "self-referral",
+      "display": "Self"
+    }
+  ]
+}

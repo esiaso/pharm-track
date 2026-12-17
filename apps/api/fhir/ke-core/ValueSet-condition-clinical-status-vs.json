@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "condition-clinical-status-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/condition-clinical-status-vs",
+  "name": "ConditionClinicalStatusVS",
+  "title": "Condition Clinical Status Value Set",
+  "status": "active",
+  "experimental": false,
+  "description": "A value set that includes clinical status codes for conditions.",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/condition-clinical-status-cs"
+      }
+    ]
+  }
+}

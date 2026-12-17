@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "eclaim-status-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/eclaim-status-vs",
+  "name": "ClaimStatusVS",
+  "title": "Claim Status ValueSet",
+  "status": "active",
+  "experimental": false,
+  "description": "ValueSet for claim status codes (MOH-Kenya OCL: CLAIM-STATUS)",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/claim-status-cs"
+      }
+    ]
+  }
+}

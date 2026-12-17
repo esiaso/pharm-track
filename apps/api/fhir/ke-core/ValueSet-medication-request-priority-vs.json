@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "medication-request-priority-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/medication-request-priority-vs",
+  "name": "MedicationRequestPriorityVS",
+  "title": "Medication Request Priority ValueSet",
+  "status": "active",
+  "experimental": false,
+  "description": "ValueSet for priority levels in the MedicationRequest workflow.",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/medication-request-priority-cs"
+      }
+    ]
+  }
+}

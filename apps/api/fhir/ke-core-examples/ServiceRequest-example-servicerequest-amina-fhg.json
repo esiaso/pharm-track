@@ -1,0 +1,80 @@
+{
+  "resourceType": "ServiceRequest",
+  "id": "example-servicerequest-amina-fhg",
+  "meta": {
+    "profile": [
+      "https://fhir.dha.go.ke/core/StructureDefinition/kenya-core-servicerequest|1.0.0"
+    ]
+  },
+  "identifier": [
+    {
+      "use": "official",
+      "type": {
+        "coding": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+            "code": "PLAC"
+          }
+        ]
+      },
+      "system": "https://fhir.sha.go.ke/fhir/identifier/servicerequest",
+      "value": "SR-2026-OPD-00456"
+    }
+  ],
+  "status": "active",
+  "intent": "order",
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://snomed.info/sct",
+          "code": "108252007",
+          "display": "Laboratory procedure"
+        }
+      ]
+    }
+  ],
+  "priority": "routine",
+  "code": {
+    "coding": [
+      {
+        "system": "http://loinc.org",
+        "code": "58410-2",
+        "display": "CBC panel"
+      }
+    ],
+    "text": "Full haemogram"
+  },
+  "subject": {
+    "reference": "Patient/example-patient-amina"
+  },
+  "encounter": {
+    "reference": "Encounter/example-encounter-amina-outpatient"
+  },
+  "occurrenceDateTime": "2026-08-01T09:00:00+03:00",
+  "authoredOn": "2026-08-01T08:45:00+03:00",
+  "requester": {
+    "reference": "Practitioner/example-practitioner-njoroge"
+  },
+  "performer": [
+    {
+      "reference": "Organization/example-organization-knh"
+    }
+  ],
+  "reasonCode": [
+    {
+      "coding": [
+        {
+          "system": "http://id.who.int/icd/release/11-mms",
+          "code": "MG30",
+          "display": "Anaemia, unspecified"
+        }
+      ]
+    }
+  ],
+  "note": [
+    {
+      "text": "Patient presenting with fatigue; rule out anaemia."
+    }
+  ]
+}

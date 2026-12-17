@@ -1,0 +1,16 @@
+{
+  "resourceType": "ValueSet",
+  "id": "national-id-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/national-id-vs",
+  "name": "NationalIDVS",
+  "title": "National ID Value Set",
+  "status": "active",
+  "description": "National ID Value Set",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.sha.go.ke/fhir/Practitioner/National_ID"
+      }
+    ]
+  }
+}

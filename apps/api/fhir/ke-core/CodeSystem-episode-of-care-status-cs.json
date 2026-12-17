@@ -1,0 +1,50 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "episode-of-care-status-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/episode-of-care-status-cs",
+  "name": "EpisodeOfCareStatusCS",
+  "title": "Episode of Care Status Code System",
+  "status": "active",
+  "experimental": false,
+  "description": "A code system that defines the status of an episode of care.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 7,
+  "concept": [
+    {
+      "code": "planned",
+      "display": "Planned",
+      "definition": "The episode of care is planned."
+    },
+    {
+      "code": "active",
+      "display": "Active",
+      "definition": "The episode of care is currently active."
+    },
+    {
+      "code": "onhold",
+      "display": "On Hold",
+      "definition": "The episode of care is on hold."
+    },
+    {
+      "code": "finished",
+      "display": "Finished",
+      "definition": "The episode of care has been finished."
+    },
+    {
+      "code": "waitlist",
+      "display": "Waitlist",
+      "definition": "The patient is on a waitlist for the episode of care."
+    },
+    {
+      "code": "cancelled",
+      "display": "Cancelled",
+      "definition": "The episode of care has been cancelled."
+    },
+    {
+      "code": "entered-in-error",
+      "display": "Entered in Error",
+      "definition": "The episode of care was entered in error."
+    }
+  ]
+}

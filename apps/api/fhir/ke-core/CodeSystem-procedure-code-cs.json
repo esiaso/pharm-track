@@ -1,0 +1,95 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "procedure-code-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/procedure-code-cs",
+  "name": "ProcedureCodeCS",
+  "title": "Procedure Code CodeSystem",
+  "status": "active",
+  "experimental": false,
+  "description": "Clinical procedure codes used in care plan activities and service requests. Source: MOH-KENYA OCL PROCEDURE-CODE.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 20,
+  "concept": [
+    {
+      "code": "SURGICAL-PROCEDURE",
+      "display": "Surgical procedure"
+    },
+    {
+      "code": "DIAGNOSTIC-PROCEDURE",
+      "display": "Diagnostic procedure"
+    },
+    {
+      "code": "THERAPEUTIC-PROCEDURE",
+      "display": "Therapeutic procedure"
+    },
+    {
+      "code": "ADMINISTRATION-OF-SUBSTANCE",
+      "display": "Administration of substance"
+    },
+    {
+      "code": "LABORATORY-PROCEDURE",
+      "display": "Laboratory procedure"
+    },
+    {
+      "code": "IMAGING-PROCEDURE",
+      "display": "Imaging procedure"
+    },
+    {
+      "code": "PHYSIOTHERAPY",
+      "display": "Physiotherapy"
+    },
+    {
+      "code": "CHEMOTHERAPY",
+      "display": "Chemotherapy"
+    },
+    {
+      "code": "RADIOTHERAPY",
+      "display": "Radiotherapy"
+    },
+    {
+      "code": "BLOOD-TRANSFUSION",
+      "display": "Blood transfusion"
+    },
+    {
+      "code": "VACCINATION",
+      "display": "Vaccination"
+    },
+    {
+      "code": "BIOPSY",
+      "display": "Biopsy"
+    },
+    {
+      "code": "ENDOSCOPY",
+      "display": "Endoscopy"
+    },
+    {
+      "code": "HAEMODIALYSIS",
+      "display": "Haemodialysis"
+    },
+    {
+      "code": "INCISION-AND-DRAINAGE",
+      "display": "Incision and drainage"
+    },
+    {
+      "code": "SUTURE-OF-WOUND",
+      "display": "Suture of wound"
+    },
+    {
+      "code": "DRESSING-OF-WOUND",
+      "display": "Dressing of wound"
+    },
+    {
+      "code": "FRACTURE-REDUCTION",
+      "display": "Fracture reduction"
+    },
+    {
+      "code": "INTUBATION",
+      "display": "Intubation"
+    },
+    {
+      "code": "COUNSELLING",
+      "display": "Counselling"
+    }
+  ]
+}

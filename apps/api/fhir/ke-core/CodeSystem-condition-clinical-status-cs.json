@@ -1,0 +1,30 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "condition-clinical-status-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/condition-clinical-status-cs",
+  "name": "ConditionClinicalStatusCS",
+  "title": "Condition Clinical Status Code System",
+  "status": "active",
+  "experimental": false,
+  "description": "A code system that defines clinical status for conditions.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 3,
+  "concept": [
+    {
+      "code": "ACTIVE",
+      "display": "Active",
+      "definition": "Active"
+    },
+    {
+      "code": "RESOLVED",
+      "display": "Resolved",
+      "definition": "Resolved"
+    },
+    {
+      "code": "INACTIVE",
+      "display": "Inactive",
+      "definition": "Inactive"
+    }
+  ]
+}

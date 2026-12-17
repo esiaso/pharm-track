@@ -2,6 +2,7 @@
  * Reporting (phase 5) against a real PostgreSQL database. Opt-in like the other
  * e2e suites: runs only with E2E_DATABASE_URL and TRUNCATES that database.
  */
+import { join } from 'node:path';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { PrismaClient } from '@prisma/client';
@@ -12,6 +13,7 @@ import { ClinitrackClient } from '../src/integrations/clinitrack.client';
 import { OutboxService } from '../src/integrations/outbox.service';
 import { SupplyTrackClient } from '../src/integrations/supplytrack.client';
 import { seedSampleData } from '../src/seed/sample-data';
+import { ConformanceChecker, IgPackage } from '../src/fhir/dha/conformance';
 import { contractErrors } from './contracts';
 
 const run = process.env.E2E_DATABASE_URL ? describe : describe.skip;
@@ -153,6 +155,10 @@ run('Reporting end-to-end', () => {
     expect(sent).toHaveLength(1);
     expect(contractErrors('report.submitted', sent[0]!.payload)).toEqual([]);
     expect(sent[0]!.payload).toMatchObject({ reportType: 'PHARMACY_RETURN', facilityId: 'FAC-1', period, version: 1, amendsReportId: null });
+    // The same return as a Kenya Core MeasureReport, for CliniTrack to forward as FHIR.
+    const fhirReturn = (sent[0]!.payload as any).fhir;
+    expect(fhirReturn).toMatchObject({ resourceType: 'MeasureReport', id: v1.body.id, status: 'complete', type: 'summary' });
+    expect(new ConformanceChecker(new IgPackage([join(__dirname, '..', 'fhir', 'ke-core'), join(__dirname, '..', 'fhir', 'ke-erx')])).check(fhirReturn)).toEqual([]);
     expect((await prisma.reportRun.findUniqueOrThrow({ where: { id: v1.body.id } })).externalRef).toBe(`CT-RPT-${clinitrack.events.indexOf(sent[0]!) + 1}`);
 
     // Billing fixed; an amended return replaces the first.

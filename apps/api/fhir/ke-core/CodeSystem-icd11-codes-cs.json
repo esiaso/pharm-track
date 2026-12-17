@@ -1,0 +1,4015 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "icd11-codes-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/icd11-codes-cs",
+  "name": "ICD11CodesCS",
+  "title": "ICD-11 Code System",
+  "status": "active",
+  "experimental": false,
+  "description": "ICD-11 codes for mortality and morbidity statistics. Source: MOH-KENYA OCL ICD-11-FOR-MORTALITY-AND-MORBIDITY-STATISTICS.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 1000,
+  "concept": [
+    {
+      "code": "mms",
+      "display": "ICD-11 for Mortality and Morbidity Statistics"
+    },
+    {
+      "code": "1630407678",
+      "display": "Neoplasms"
+    },
+    {
+      "code": "1766440644",
+      "display": "Diseases of the blood or blood-forming organs"
+    },
+    {
+      "code": "1954798891",
+      "display": "Diseases of the immune system"
+    },
+    {
+      "code": "1435254666",
+      "display": "Certain infectious or parasitic diseases"
+    },
+    {
+      "code": "21500692",
+      "display": "Endocrine, nutritional or metabolic diseases"
+    },
+    {
+      "code": "2A00-2A0Z",
+      "display": "Neoplasms of central nervous system or related structures"
+    },
+    {
+      "code": "2B50-2E2Z",
+      "display": "Malignant neoplasms, except primary neoplasms of lymphoid, haematopoietic, central nervous system or related tissues"
+    },
+    {
+      "code": "2A20-2B3Z",
+      "display": "Neoplasms of haematopoietic or lymphoid tissues"
+    },
+    {
+      "code": "2E60-2E6Z",
+      "display": "In situ neoplasms, except of lymphoid, haematopoietic, central nervous system or related tissues"
+    },
+    {
+      "code": "2E80-2F3Z",
+      "display": "Benign neoplasms, except of lymphoid, haematopoietic, central nervous system or related tissues"
+    },
+    {
+      "code": "2E62",
+      "display": "Carcinoma in situ of middle ear or respiratory system"
+    },
+    {
+      "code": "2E61",
+      "display": "Carcinoma in situ of other or unspecified digestive organs"
+    },
+    {
+      "code": "2E60",
+      "display": "Carcinoma in situ of oral cavity, oesophagus or stomach"
+    },
+    {
+      "code": "2E90-2F3Z",
+      "display": "Benign neoplasms except of mesenchymal origin"
+    },
+    {
+      "code": "2E80-2E8Z",
+      "display": "Benign mesenchymal neoplasms"
+    },
+    {
+      "code": "1B70-1B7Z",
+      "display": "Pyogenic bacterial infections of the skin or subcutaneous tissues"
+    },
+    {
+      "code": "1B10-1B2Z",
+      "display": "Mycobacterial diseases"
+    },
+    {
+      "code": "1A60-1A9Z",
+      "display": "Predominantly sexually transmitted infections"
+    },
+    {
+      "code": "1A00-1A40.Z",
+      "display": "Gastroenteritis or colitis of infectious origin"
+    },
+    {
+      "code": "2E64",
+      "display": "Carcinoma in situ of skin"
+    },
+    {
+      "code": "2E63",
+      "display": "Melanoma in situ neoplasms"
+    },
+    {
+      "code": "1B40-1B5Z",
+      "display": "Certain staphylococcal or streptococcal diseases"
+    },
+    {
+      "code": "5B50-5C3Z",
+      "display": "Nutritional disorders"
+    },
+    {
+      "code": "5C50-5D2Z",
+      "display": "Metabolic disorders"
+    },
+    {
+      "code": "5D40-5D46",
+      "display": "Postprocedural endocrine or metabolic disorders"
+    },
+    {
+      "code": "5A00-5B3Z",
+      "display": "Endocrine diseases"
+    },
+    {
+      "code": "2E81",
+      "display": "Benign vascular neoplasms"
+    },
+    {
+      "code": "2E84",
+      "display": "Benign fibrogenic or myofibrogenic tumour"
+    },
+    {
+      "code": "2E80",
+      "display": "Benign lipomatous neoplasm"
+    },
+    {
+      "code": "2E92",
+      "display": "Benign neoplasm of digestive organs"
+    },
+    {
+      "code": "2E90",
+      "display": "Benign neoplasm of lip, oral cavity or pharynx"
+    },
+    {
+      "code": "2F00-2F01",
+      "display": "Benign neoplasm of middle ear, respiratory or intrathoracic organs"
+    },
+    {
+      "code": "2E91",
+      "display": "Benign neoplasm of major salivary glands"
+    },
+    {
+      "code": "1B10-1B1Z",
+      "display": "Tuberculosis"
+    },
+    {
+      "code": "2F10",
+      "display": "Fibrous benign mesothelioma of omentum"
+    },
+    {
+      "code": "2E83",
+      "display": "Benign osteogenic tumours"
+    },
+    {
+      "code": "1B74",
+      "display": "Superficial bacterial folliculitis"
+    },
+    {
+      "code": "2D50-2E2Z",
+      "display": "Malignant neoplasm metastases"
+    },
+    {
+      "code": "1B70",
+      "display": "Bacterial cellulitis, erysipelas or lymphangitis"
+    },
+    {
+      "code": "1B71",
+      "display": "Necrotising fasciitis"
+    },
+    {
+      "code": "1A20-1A2Z",
+      "display": "Viral intestinal infections"
+    },
+    {
+      "code": "1A30-1A3Z",
+      "display": "Protozoal intestinal infections"
+    },
+    {
+      "code": "1B72",
+      "display": "Impetigo"
+    },
+    {
+      "code": "1B73",
+      "display": "Ecthyma"
+    },
+    {
+      "code": "2E82",
+      "display": "Benign chondrogenic tumours"
+    },
+    {
+      "code": "2D40-2D4Z",
+      "display": "Malignant neoplasms of ill-defined or unspecified primary sites"
+    },
+    {
+      "code": "2B50-2D3Z",
+      "display": "Malignant neoplasms, stated or presumed to be primary, of specified sites, except of lymphoid, haematopoietic, central nervous system or related tissues"
+    },
+    {
+      "code": "1B21",
+      "display": "Infections due to non-tuberculous mycobacteria"
+    },
+    {
+      "code": "1B20",
+      "display": "Leprosy"
+    },
+    {
+      "code": "2E63.0",
+      "display": "Melanoma in situ of skin"
+    },
+    {
+      "code": "1B2Y",
+      "display": "Other specified mycobacterial diseases"
+    },
+    {
+      "code": "1B54",
+      "display": "Staphylococcal spinal meningitis"
+    },
+    {
+      "code": "1B50",
+      "display": "Otitis media in scarlet fever"
+    },
+    {
+      "code": "1B53",
+      "display": "Meningitis due to Streptococcus agalactiae"
+    },
+    {
+      "code": "1B40-1B42",
+      "display": "Acute rheumatic fever"
+    },
+    {
+      "code": "1B51",
+      "display": "acute streptococcal ulcerated sore throat"
+    },
+    {
+      "code": "1A00-1A0Z",
+      "display": "Bacterial intestinal infections"
+    },
+    {
+      "code": "1A10-1A1Z",
+      "display": "Bacterial foodborne intoxications"
+    },
+    {
+      "code": "2E63.1",
+      "display": "Melanoma in situ of conjunctiva"
+    },
+    {
+      "code": "2E63.Y",
+      "display": "Melanoma in situ neoplasms, other specified site"
+    },
+    {
+      "code": "1B2Z",
+      "display": "Mycobacterial diseases, unspecified"
+    },
+    {
+      "code": "2E63.Z",
+      "display": "precancerous melanosis of unspecified site"
+    },
+    {
+      "code": "1A40",
+      "display": "Gastroenteritis or colitis without specification of infectious agent"
+    },
+    {
+      "code": "4A60-4A6Z",
+      "display": "Autoinflammatory disorders"
+    },
+    {
+      "code": "4A20",
+      "display": "Acquired immunodeficiencies"
+    },
+    {
+      "code": "4A80-4A8Z",
+      "display": "Allergic or hypersensitivity conditions"
+    },
+    {
+      "code": "4A40-4A4Z",
+      "display": "Nonorgan specific systemic autoimmune disorders"
+    },
+    {
+      "code": "4A00-4A0Z",
+      "display": "Primary immunodeficiencies"
+    },
+    {
+      "code": "2E61.3",
+      "display": "gallbladder carcinoma in situ"
+    },
+    {
+      "code": "2E60.2",
+      "display": "Carcinoma in situ of intraepithelium of stomach"
+    },
+    {
+      "code": "2E60.1",
+      "display": "Glandular intraepithelial neoplasia of oesophagus, high grade"
+    },
+    {
+      "code": "2E61.0",
+      "display": "Carcinoma in situ of rectosigmoid junction"
+    },
+    {
+      "code": "2E61.2",
+      "display": "AIN - [anal intraepithelial neoplasia] high grade"
+    },
+    {
+      "code": "2E61.1",
+      "display": "Intraepithelial neoplasia (dysplasia) of rectum, high grade"
+    },
+    {
+      "code": "2E61.Y",
+      "display": "Carcinoma in situ of tail of pancreas"
+    },
+    {
+      "code": "2E62.2",
+      "display": "pulmonary carcinoma in situ"
+    },
+    {
+      "code": "2E62.Z",
+      "display": "Carcinoma in situ of middle ear or respiratory system"
+    },
+    {
+      "code": "2E62.Y",
+      "display": "Carcinoma in situ of vestibule of nose"
+    },
+    {
+      "code": "2E62.0",
+      "display": "Carcinoma in situ of thyroid cartilage"
+    },
+    {
+      "code": "2E60.0",
+      "display": "Carcinoma in situ upper labial sulcus"
+    },
+    {
+      "code": "2E62.1",
+      "display": "Intraepithelial neoplasia (dysplasia) of trachea, high grade"
+    },
+    {
+      "code": "2A00",
+      "display": "Primary neoplasms of brain"
+    },
+    {
+      "code": "2A02",
+      "display": "Primary neoplasm of spinal cord, cranial nerves, paraspinal nerves or remaining parts of central nervous system"
+    },
+    {
+      "code": "2A0Z",
+      "display": "Nonpolyposis Turcot syndrome"
+    },
+    {
+      "code": "2A01",
+      "display": "primary neoplasm of spinal meninges"
+    },
+    {
+      "code": "5B50-5B7Z",
+      "display": "Undernutrition"
+    },
+    {
+      "code": "5C3Y",
+      "display": "Skin disorder attributable to food fads or unhealthy diet"
+    },
+    {
+      "code": "5C3Z",
+      "display": "Nutritional liver disease, not elsewhere classified"
+    },
+    {
+      "code": "2E64.0",
+      "display": "Intraepidermal squamous cell carcinoma"
+    },
+    {
+      "code": "5B80-5C1Z",
+      "display": "Overweight, obesity or specific nutrient excesses"
+    },
+    {
+      "code": "2E64.Z",
+      "display": "skin carcinoma in situ"
+    },
+    {
+      "code": "2E64.1",
+      "display": "Extramammary Paget disease of anogenital skin"
+    },
+    {
+      "code": "2E64.Y",
+      "display": "Apocrine adenocarcinoma in situ of unspecified site"
+    },
+    {
+      "code": "2E64.2",
+      "display": "High grade squamous intraepithelial lesion of anal margin or perianal skin"
+    },
+    {
+      "code": "5D40",
+      "display": "Postprocedural hypothyroidism"
+    },
+    {
+      "code": "5D41",
+      "display": "Postpancreatectomy hyperglycaemia"
+    },
+    {
+      "code": "5A50-5A5Z",
+      "display": "Disorders of the parathyroids or parathyroid hormone system"
+    },
+    {
+      "code": "5D42",
+      "display": "Parathyroprival tetany"
+    },
+    {
+      "code": "5D43",
+      "display": "Postirradiation hypopituitarism"
+    },
+    {
+      "code": "5D44",
+      "display": "iatrogenic ovarian failure"
+    },
+    {
+      "code": "5A40-5A4Z",
+      "display": "Other disorders of glucose regulation or pancreatic internal secretion"
+    },
+    {
+      "code": "5A10-5A2Y",
+      "display": "Diabetes mellitus"
+    },
+    {
+      "code": "5A60-5A6Z",
+      "display": "Disorders of the pituitary hormone system"
+    },
+    {
+      "code": "5A00-5A0Z",
+      "display": "Disorders of the thyroid gland or thyroid hormones system"
+    },
+    {
+      "code": "2E84.0",
+      "display": "Benign fibrogenic or myofibrogenic tumour of skin"
+    },
+    {
+      "code": "2E84.Z",
+      "display": "Myxoma of unspecified site"
+    },
+    {
+      "code": "2E84.Y",
+      "display": "Benign fibrogenic or myofibrogenic tumour of other specified sites"
+    },
+    {
+      "code": "2E80.Y",
+      "display": "Other specified benign lipomatous neoplasm"
+    },
+    {
+      "code": "2E80.1",
+      "display": "Lipoblastoma"
+    },
+    {
+      "code": "2E80.0",
+      "display": "Lipoma"
+    },
+    {
+      "code": "2E80.Z",
+      "display": "Benign adipocytic tumour"
+    },
+    {
+      "code": "2E92.4",
+      "display": "Benign neoplasm of the large intestine"
+    },
+    {
+      "code": "2E92.2",
+      "display": "Other benign neoplasm of duodenum"
+    },
+    {
+      "code": "2E92.1",
+      "display": "benign tumour of pylorus"
+    },
+    {
+      "code": "2F00",
+      "display": "Benign neoplasm of middle ear or respiratory system"
+    },
+    {
+      "code": "2E90.3",
+      "display": "Benign tumour of internal cheek"
+    },
+    {
+      "code": "2E92.0",
+      "display": "benign tumour of upper third of oesophagus"
+    },
+    {
+      "code": "2E92.3",
+      "display": "benign tumour of ileal diverticulum"
+    },
+    {
+      "code": "2E83.2",
+      "display": "benign neoplasm of vertebra"
+    },
+    {
+      "code": "2E90.2",
+      "display": "benign tumour of floor of mouth"
+    },
+    {
+      "code": "2E83.3",
+      "display": "benign neoplasm of clavicle"
+    },
+    {
+      "code": "2E90.1",
+      "display": "Granular cell myoblastoma of tongue"
+    },
+    {
+      "code": "2E90.4",
+      "display": "benign tumour of tonsil"
+    },
+    {
+      "code": "1B71.0",
+      "display": "Necrotising fasciitis type 2"
+    },
+    {
+      "code": "2E90.0",
+      "display": "Benign tumour of upper labial mucosa"
+    },
+    {
+      "code": "2F01",
+      "display": "Benign neoplasm of visceral pleura"
+    },
+    {
+      "code": "2E83.0",
+      "display": "Upper jaw dentinoma"
+    },
+    {
+      "code": "2F20-2F2Z",
+      "display": "Benign cutaneous neoplasms"
+    },
+    {
+      "code": "2E83.1",
+      "display": "Periradicular cemental dysplasia of lower jaw"
+    },
+    {
+      "code": "2E83.4",
+      "display": "Benign neoplasm of sacrum"
+    },
+    {
+      "code": "2D70-2D7Z",
+      "display": "Malignant neoplasm metastasis in thoracic or respiratory organs"
+    },
+    {
+      "code": "1B74.Z",
+      "display": "Superficial folliculitis"
+    },
+    {
+      "code": "1B74.0",
+      "display": "Follicular impetigo of Bockhart"
+    },
+    {
+      "code": "1B71.1",
+      "display": "Progressive bacterial synergistic gangrene"
+    },
+    {
+      "code": "1B71.2",
+      "display": "Neonatal streptococcal necrotising fasciitis"
+    },
+    {
+      "code": "2D52",
+      "display": "Malignant neoplasm metastasis in epidural space"
+    },
+    {
+      "code": "2D60-2D6Z",
+      "display": "Malignant neoplasm metastasis in lymph nodes"
+    },
+    {
+      "code": "2D50",
+      "display": "Malignant neoplasm metastasis in choroid plexus"
+    },
+    {
+      "code": "1B71.Z",
+      "display": "necrotizing fasciitis"
+    },
+    {
+      "code": "2D51",
+      "display": "spinal arachnoid metastasis"
+    },
+    {
+      "code": "1B71.Y",
+      "display": "Necrotising fasciitis, trunk"
+    },
+    {
+      "code": "1A31",
+      "display": "Colitis due to Giardia lamblia"
+    },
+    {
+      "code": "1A33",
+      "display": "Cystoisosporiasis"
+    },
+    {
+      "code": "1B74.Y",
+      "display": "Hot tub folliculitis"
+    },
+    {
+      "code": "1A34",
+      "display": "sarcosporidiasis"
+    },
+    {
+      "code": "2E82.0",
+      "display": "Benign chondrogenic tumours of bone or articular cartilage of limbs"
+    },
+    {
+      "code": "1A32",
+      "display": "Cryptosporidial colitis"
+    },
+    {
+      "code": "1A30",
+      "display": "Balantidium coli anaemia"
+    },
+    {
+      "code": "2E82.Z",
+      "display": "giant cell chondromatous tumour of unspecified site"
+    },
+    {
+      "code": "2C30-2C3Z",
+      "display": "Malignant neoplasms of skin"
+    },
+    {
+      "code": "2B70-2C1Z",
+      "display": "Malignant neoplasms of digestive organs"
+    },
+    {
+      "code": "2E82.1",
+      "display": "Benign chondrogenic tumours of bone or articular cartilage of other specified sites"
+    },
+    {
+      "code": "1B73.Z",
+      "display": "Ecthyma"
+    },
+    {
+      "code": "1B73.2",
+      "display": "Ecthyma gangrenosum"
+    },
+    {
+      "code": "1B73.1",
+      "display": "Staphylococcal ecthyma"
+    },
+    {
+      "code": "1B73.0",
+      "display": "Streptococcal ecthyma"
+    },
+    {
+      "code": "2B60-2B6Y",
+      "display": "Malignant neoplasms of lip, oral cavity or pharynx"
+    },
+    {
+      "code": "2C20-2C2Z",
+      "display": "Malignant neoplasms of middle ear, respiratory or intrathoracic organs"
+    },
+    {
+      "code": "1B73.Y",
+      "display": "Other specified ecthyma"
+    },
+    {
+      "code": "2B50-2B5Z",
+      "display": "Malignant mesenchymal neoplasms"
+    },
+    {
+      "code": "1B20.2",
+      "display": "Leprosy reactions"
+    },
+    {
+      "code": "1B20.3",
+      "display": "Mycobacterium leprae dacryoadenitis"
+    },
+    {
+      "code": "1B20.Z",
+      "display": "leprosy unspecified"
+    },
+    {
+      "code": "1B20.1",
+      "display": "Hansen disease, diffuse lepromatous"
+    },
+    {
+      "code": "2E63.00",
+      "display": "Hutchinson melanotic freckle"
+    },
+    {
+      "code": "2E63.0Z",
+      "display": "Radial growth phase malignant melanoma"
+    },
+    {
+      "code": "1B5Y",
+      "display": "Staphylococcal pericarditis"
+    },
+    {
+      "code": "1B20.0",
+      "display": "BT - [borderline tuberculoid] leprosy"
+    },
+    {
+      "code": "1B40",
+      "display": "Acute rheumatic fever without mention of heart involvement"
+    },
+    {
+      "code": "1B41",
+      "display": "Acute rheumatic fever with heart involvement"
+    },
+    {
+      "code": "1B42",
+      "display": "ST Vitus dance"
+    },
+    {
+      "code": "1B5Z",
+      "display": "sepsis due to group B Strep without mention of septic shock"
+    },
+    {
+      "code": "4A61",
+      "display": "SAPHO - [synovitis, acne, pustulosis, hyperostosis, osteitis] syndrome"
+    },
+    {
+      "code": "4A6Z",
+      "display": "Autoinflammatory disorders, unspecified"
+    },
+    {
+      "code": "4A6Y",
+      "display": "Juvenile chronic recurrent multifocal osteomyelitis"
+    },
+    {
+      "code": "4A60",
+      "display": "Monogenic autoinflammatory syndromes"
+    },
+    {
+      "code": "4A20.1",
+      "display": "Acquired immunodeficiency due to protein loss"
+    },
+    {
+      "code": "4A62",
+      "display": "Neurological complications of Behçet disease"
+    },
+    {
+      "code": "4A20.Z",
+      "display": "Acquired immunodeficiencies"
+    },
+    {
+      "code": "4A20.Y",
+      "display": "Other specified acquired immunodeficiencies"
+    },
+    {
+      "code": "4A84",
+      "display": "Anaphylaxis"
+    },
+    {
+      "code": "4A80",
+      "display": "Allergic or hypersensitivity disorders involving the respiratory tract"
+    },
+    {
+      "code": "4A20.0",
+      "display": "Adult-onset immunodeficiency"
+    },
+    {
+      "code": "4A83",
+      "display": "Allergic or hypersensitivity disorders involving the gastrointestinal tract"
+    },
+    {
+      "code": "4A82",
+      "display": "Arthus phenomenon"
+    },
+    {
+      "code": "4A81",
+      "display": "Ocular allergy"
+    },
+    {
+      "code": "4A41",
+      "display": "Idiopathic inflammatory myopathy"
+    },
+    {
+      "code": "4A43",
+      "display": "Overlap or undifferentiated nonorgan specific systemic autoimmune disease"
+    },
+    {
+      "code": "4A42",
+      "display": "Systemic sclerosis"
+    },
+    {
+      "code": "4A44",
+      "display": "Vasculitis"
+    },
+    {
+      "code": "4A40",
+      "display": "Lupus erythematosus"
+    },
+    {
+      "code": "2E61.Z",
+      "display": "Carcinoma in situ of other or unspecified digestive organs"
+    },
+    {
+      "code": "4A0Y",
+      "display": "Lymphocyte function antigen-1 [LFA-1] defect"
+    },
+    {
+      "code": "4A0Z",
+      "display": "Primary immunodeficiencies, unspecified"
+    },
+    {
+      "code": "4A01",
+      "display": "Primary immunodeficiencies due to disorders of adaptive immunity"
+    },
+    {
+      "code": "4A00",
+      "display": "Primary immunodeficiencies due to disorders of innate immunity"
+    },
+    {
+      "code": "1A90",
+      "display": "Chancroidal lymphadenitis"
+    },
+    {
+      "code": "1A91",
+      "display": "Osteomyelitis due to Klebsiella granuloma inguinale"
+    },
+    {
+      "code": "1A70-1A7Z",
+      "display": "Gonococcal infection"
+    },
+    {
+      "code": "1A60-1A6Z",
+      "display": "Syphilis"
+    },
+    {
+      "code": "1A80-1A8Z",
+      "display": "Sexually transmissible infections due to chlamydia"
+    },
+    {
+      "code": "2A00.3",
+      "display": "Central neurocytoma of brain"
+    },
+    {
+      "code": "2A00.4",
+      "display": "astroblastoma of unspecified site"
+    },
+    {
+      "code": "2A00.2",
+      "display": "Tumours of neuroepithelial tissue of brain"
+    },
+    {
+      "code": "2A00.1",
+      "display": "Embryonal tumours of brain"
+    },
+    {
+      "code": "2A00.0",
+      "display": "Gliomas of brain"
+    },
+    {
+      "code": "2A02.4",
+      "display": "Benign neoplasm of cauda equina"
+    },
+    {
+      "code": "2A02.0",
+      "display": "Gliomas of spinal cord, cranial or paraspinal nerves"
+    },
+    {
+      "code": "2A02.2",
+      "display": "primary malignant neoplasm of cauda equina"
+    },
+    {
+      "code": "2A01.0",
+      "display": "Meningiomas"
+    },
+    {
+      "code": "2A02.1",
+      "display": "Tumours of cranial or paraspinal nerves"
+    },
+    {
+      "code": "2A02.3",
+      "display": "acoustic neurinoma"
+    },
+    {
+      "code": "2A01.2",
+      "display": "Neoplasm of uncertain or unknown behaviour of spinal meninges"
+    },
+    {
+      "code": "2A01.1",
+      "display": "Mesenchymal tumours of meninges"
+    },
+    {
+      "code": "2A20-2A2Z",
+      "display": "Myeloproliferative neoplasms"
+    },
+    {
+      "code": "2A40-2A4Z",
+      "display": "Myelodysplastic and myeloproliferative neoplasms"
+    },
+    {
+      "code": "2A60",
+      "display": "Acute myeloid leukaemias and related precursor neoplasms"
+    },
+    {
+      "code": "2A30-2A3Z",
+      "display": "Myelodysplastic syndromes"
+    },
+    {
+      "code": "2A50-2A5Z",
+      "display": "Myeloid and lymphoid neoplasms with eosinophilia and abnormalities of PDGFRA, PDGFRB or FGFR1"
+    },
+    {
+      "code": "2E91.0",
+      "display": "benign tumour of parotid gland"
+    },
+    {
+      "code": "2E91.Z",
+      "display": "Warthin tumour of unspecified site"
+    },
+    {
+      "code": "1B12",
+      "display": "Tuberculosis of other systems and organs"
+    },
+    {
+      "code": "1B13",
+      "display": "Miliary tuberculosis"
+    },
+    {
+      "code": "1B11",
+      "display": "Tuberculosis of the nervous system"
+    },
+    {
+      "code": "2E91.1",
+      "display": "Benign neoplasm of submaxillary gland"
+    },
+    {
+      "code": "1B14",
+      "display": "Carrier of Mycobacterium tuberculosis"
+    },
+    {
+      "code": "1B10",
+      "display": "Tuberculosis of the respiratory system"
+    },
+    {
+      "code": "1B70.0",
+      "display": "Erysipelas"
+    },
+    {
+      "code": "1B70.2",
+      "display": "Staphylococcal cellulitis of skin"
+    },
+    {
+      "code": "1B70.3",
+      "display": "Ascending bacterial lymphangitis due to Staphylococcus aureus"
+    },
+    {
+      "code": "1B70.Y",
+      "display": "Bacterial cellulitis or lymphangitis due to other specified bacterium"
+    },
+    {
+      "code": "1B70.1",
+      "display": "Streptococcal cellulitis of the vulva and vagina"
+    },
+    {
+      "code": "1A22",
+      "display": "rotaviral enteritis"
+    },
+    {
+      "code": "1A20",
+      "display": "Adenoviral enteritis"
+    },
+    {
+      "code": "1A24",
+      "display": "Gastroenteritis due to Cytomegalovirus"
+    },
+    {
+      "code": "1A21",
+      "display": "infections due to Astrovirus"
+    },
+    {
+      "code": "2D44",
+      "display": "metastatic cancer, unknown origin, so stated"
+    },
+    {
+      "code": "2D41",
+      "display": "Metastatic carcinoma [primary carcinoma spreading elsewhere]"
+    },
+    {
+      "code": "1A23",
+      "display": "Noroviral enteritis"
+    },
+    {
+      "code": "2D43",
+      "display": "Malignant neoplasms of independent, multiple primary sites"
+    },
+    {
+      "code": "2D40",
+      "display": "Villous adenocarcinoma in adenoma of unspecified site"
+    },
+    {
+      "code": "2D42",
+      "display": "calf cancer"
+    },
+    {
+      "code": "2E64.00",
+      "display": "Bowen type intraepidermal squamous cell carcinoma"
+    },
+    {
+      "code": "2E64.0Y",
+      "display": "Other specified intraepidermal squamous cell carcinoma"
+    },
+    {
+      "code": "2E64.01",
+      "display": "Intraepidermal squamous cell carcinoma arising from actinic keratosis"
+    },
+    {
+      "code": "2E64.0Z",
+      "display": "IEC - [intraepidermal carcinoma]"
+    },
+    {
+      "code": "5B90-5B9Z",
+      "display": "Certain specified nutrient excesses"
+    },
+    {
+      "code": "5B80-5B81.Z",
+      "display": "Overweight or obesity"
+    },
+    {
+      "code": "5C1Z",
+      "display": "Overweight, obesity or specific nutrient excesses, unspecified"
+    },
+    {
+      "code": "5C1Y",
+      "display": "late effect of hyperalimentation"
+    },
+    {
+      "code": "5D40.Y",
+      "display": "Other specified postprocedural hypothyroidism"
+    },
+    {
+      "code": "5D40.0",
+      "display": "Postirridation hypothyroidism"
+    },
+    {
+      "code": "5D40.Z",
+      "display": "hypothyroidism due to absence of thyroid"
+    },
+    {
+      "code": "5D45",
+      "display": "Postprocedural testicular hypofunction"
+    },
+    {
+      "code": "5D46",
+      "display": "adrenalectomy status"
+    },
+    {
+      "code": "5A60",
+      "display": "Hyperfunction of pituitary gland"
+    },
+    {
+      "code": "5A61",
+      "display": "hypothalamic lesion"
+    },
+    {
+      "code": "5A6Z",
+      "display": "Disorders of the pituitary hormone system, unspecified"
+    },
+    {
+      "code": "5A11",
+      "display": "insulin resistant diabetes"
+    },
+    {
+      "code": "5A10",
+      "display": "SPIDDM - [Slowly progressive insulin-dependent diabetes mellitus]"
+    },
+    {
+      "code": "5A13",
+      "display": "Other specified Diabetes mellitus, not Type 1 and not Type 2"
+    },
+    {
+      "code": "5A14",
+      "display": "Diabetes without mention of type of diabetes mellitus"
+    },
+    {
+      "code": "5A00",
+      "display": "Hypothyroidism"
+    },
+    {
+      "code": "5A02",
+      "display": "Thyrotoxicosis"
+    },
+    {
+      "code": "5A12",
+      "display": "malnutrition-related diabetes mellitus without complications"
+    },
+    {
+      "code": "5A04",
+      "display": "C-cell hyperplasia of thyroid"
+    },
+    {
+      "code": "5A03",
+      "display": "Thyroiditis"
+    },
+    {
+      "code": "5A01",
+      "display": "Nontoxic goitre"
+    },
+    {
+      "code": "2E85",
+      "display": "Benign fibrohistiocytic tumour"
+    },
+    {
+      "code": "2E80.00",
+      "display": "Superficial subcutaneous lipoma"
+    },
+    {
+      "code": "2E80.0Y",
+      "display": "Lipoma, other specified site"
+    },
+    {
+      "code": "2E80.01",
+      "display": "Benign lipoma of spermatic cord"
+    },
+    {
+      "code": "2E80.02",
+      "display": "Deep internal benign lipoma of retroperitoneum"
+    },
+    {
+      "code": "2E80.0Z",
+      "display": "Spindle cell lipoma of unspecified site"
+    },
+    {
+      "code": "2E92.4Z",
+      "display": "benign tumor of large intestine"
+    },
+    {
+      "code": "2E92.40",
+      "display": "HMPS - [hereditary mixed polyposis syndrome]"
+    },
+    {
+      "code": "2E92.4Y",
+      "display": "Tubular adenoma of sigmoid"
+    },
+    {
+      "code": "2F00.Z",
+      "display": "Benign neoplasm of middle ear or respiratory system"
+    },
+    {
+      "code": "2F00.0",
+      "display": "Middle ear neuroendocrine tumour"
+    },
+    {
+      "code": "2F00.1",
+      "display": "Recurrent respiratory papillomatosis"
+    },
+    {
+      "code": "2E92.5",
+      "display": "Benign anorectal neoplasm"
+    },
+    {
+      "code": "2E92.6",
+      "display": "Other benign neoplasms of gallbladder, extrahepatic bile duct or ampulla of Vater"
+    },
+    {
+      "code": "2F00.2",
+      "display": "Laryngeal neuroendocrine tumour"
+    },
+    {
+      "code": "2E92.7",
+      "display": "biliary ductal cystadenoma"
+    },
+    {
+      "code": "2F00.Y",
+      "display": "Diffuse idiopathic pulmonary neuroendocrine cell hyperplasia"
+    },
+    {
+      "code": "2E90.5",
+      "display": "Benign tumour of mesopharynx"
+    },
+    {
+      "code": "2E83.5",
+      "display": "Benign neoplasm of patella"
+    },
+    {
+      "code": "2E90.6",
+      "display": "Benign neoplasm of the pharyngeal tonsil"
+    },
+    {
+      "code": "2F21",
+      "display": "Benign keratinocytic acanthomas"
+    },
+    {
+      "code": "2F20",
+      "display": "Benign cutaneous melanocytic neoplasms"
+    },
+    {
+      "code": "2F23",
+      "display": "Benign dermal fibrous or fibrohistiocytic neoplasms"
+    },
+    {
+      "code": "2F24",
+      "display": "Cellular neurothekeoma"
+    },
+    {
+      "code": "2E83.Y",
+      "display": "Benign osteogenic tumour of other specified site"
+    },
+    {
+      "code": "2D71",
+      "display": "mediastinum metastasis"
+    },
+    {
+      "code": "2D72",
+      "display": "pleural metastasis"
+    },
+    {
+      "code": "2D7Y",
+      "display": "tracheal cartilage metastasis"
+    },
+    {
+      "code": "2F22",
+      "display": "Tubular papillary adenoma"
+    },
+    {
+      "code": "2D70",
+      "display": "Metastatic carcinoma in lung"
+    },
+    {
+      "code": "2D73",
+      "display": "Malignant neoplasm metastasis in false vocal cord"
+    },
+    {
+      "code": "2E83.Z",
+      "display": "Osteoma of unspecified site"
+    },
+    {
+      "code": "2D90-2D91",
+      "display": "Malignant neoplasm metastasis in retroperitoneum or peritoneum"
+    },
+    {
+      "code": "2D80-2D8Z",
+      "display": "Malignant neoplasm metastasis in digestive system"
+    },
+    {
+      "code": "2E00-2E0Y",
+      "display": "Malignant neoplasm metastasis in other specified sites"
+    },
+    {
+      "code": "1A33.0",
+      "display": "Infection due to Isopora belli"
+    },
+    {
+      "code": "1A33.1",
+      "display": "coccidial colitis"
+    },
+    {
+      "code": "1B75",
+      "display": "Deep bacterial folliculitis or pyogenic abscess of the skin"
+    },
+    {
+      "code": "1A35",
+      "display": "Blastocystosis"
+    },
+    {
+      "code": "1A33.Y",
+      "display": "Other specified cystoisosporiasis"
+    },
+    {
+      "code": "1A36",
+      "display": "Amoebiasis"
+    },
+    {
+      "code": "1A33.Z",
+      "display": "Isosporiasis"
+    },
+    {
+      "code": "1A3Z",
+      "display": "Protozoal intestinal infections, unspecified"
+    },
+    {
+      "code": "1A3Y",
+      "display": "embadomonas dysentery"
+    },
+    {
+      "code": "2E86",
+      "display": "Benign smooth muscle or skeletal muscle tumour"
+    },
+    {
+      "code": "1B7Y",
+      "display": "Skin infection classified elsewhere due to hospital-acquired MRSA"
+    },
+    {
+      "code": "1B20.20",
+      "display": "Leprosy upgrading reaction"
+    },
+    {
+      "code": "1B20.21",
+      "display": "Lucio phenomenon"
+    },
+    {
+      "code": "2E65",
+      "display": "Carcinoma in situ of breast"
+    },
+    {
+      "code": "1B40.0",
+      "display": "acute articular rheumatism"
+    },
+    {
+      "code": "1B40.Z",
+      "display": "subacute rheumatic fever"
+    },
+    {
+      "code": "1B40.Y",
+      "display": "rheumatic pneumonitis"
+    },
+    {
+      "code": "2E81.Y",
+      "display": "Other specified benign vascular neoplasms"
+    },
+    {
+      "code": "2E81.2",
+      "display": "Benign vascular neoplasms of infancy or childhood"
+    },
+    {
+      "code": "2E81.0",
+      "display": "Neoplastic haemangioma"
+    },
+    {
+      "code": "2E81.Z",
+      "display": "Benign vascular neoplasms"
+    },
+    {
+      "code": "2E81.1",
+      "display": "Benign lymphatic neoplasms"
+    },
+    {
+      "code": "4A60.2",
+      "display": "Tumour necrosis factor receptor 1 associated periodic syndrome with amyloidosis"
+    },
+    {
+      "code": "4A60.1",
+      "display": "Muckle Wells Syndrome with neurosensorial hearing loss"
+    },
+    {
+      "code": "4A60.0",
+      "display": "Familial Mediterranean fever with amyloidosis"
+    },
+    {
+      "code": "4A60.Z",
+      "display": "Monogenic autoinflammatory syndromes"
+    },
+    {
+      "code": "4A60.Y",
+      "display": "NLRP12-associated hereditary periodic fever syndrome"
+    },
+    {
+      "code": "4A84.0",
+      "display": "Anaphylactic shock due to allergic food reaction"
+    },
+    {
+      "code": "4A84.3",
+      "display": "Anaphylaxis provoked by physical factors"
+    },
+    {
+      "code": "4A84.2",
+      "display": "Insect venom allergen-induced anaphylaxis"
+    },
+    {
+      "code": "4A84.4",
+      "display": "Inhaled allergen-induced anaphylaxis"
+    },
+    {
+      "code": "4A84.1",
+      "display": "medicament-induced anaphylaxis"
+    },
+    {
+      "code": "4B00-4B0Z",
+      "display": "Immune system disorders involving white cell lineages"
+    },
+    {
+      "code": "4A80.Y",
+      "display": "Other specified allergic or hypersensitivity disorders involving the respiratory tract"
+    },
+    {
+      "code": "4A80.1",
+      "display": "Food-induced wheezing"
+    },
+    {
+      "code": "4A80.Z",
+      "display": "Allergic or hypersensitivity disorders involving the respiratory tract"
+    },
+    {
+      "code": "4A80.0",
+      "display": "medicament-induced bronchospasm"
+    },
+    {
+      "code": "4A83.1",
+      "display": "Food-induced eosinophilic oesophagitis"
+    },
+    {
+      "code": "4A83.Y",
+      "display": "Other specified allergic or hypersensitivity disorders involving the gastrointestinal tract"
+    },
+    {
+      "code": "4A83.Z",
+      "display": "Allergic or hypersensitivity disorders involving the gastrointestinal tract"
+    },
+    {
+      "code": "4A83.0",
+      "display": "Food-induced eosinophilic gastroenteritis"
+    },
+    {
+      "code": "4A85",
+      "display": "Complex allergic or hypersensitivity conditions"
+    },
+    {
+      "code": "4A8Y",
+      "display": "Allergic or hypersensitivity conditions of other specified type"
+    },
+    {
+      "code": "4A41.0",
+      "display": "Dermatomyositis"
+    },
+    {
+      "code": "4A41.Y",
+      "display": "Focal myositis"
+    },
+    {
+      "code": "4A41.2",
+      "display": "Inclusion body myopathy"
+    },
+    {
+      "code": "4A41.1",
+      "display": "Polymyositis"
+    },
+    {
+      "code": "4A41.Z",
+      "display": "Idiopathic inflammatory myopathy"
+    },
+    {
+      "code": "4A43.2",
+      "display": "Sjögren syndrome"
+    },
+    {
+      "code": "4A43.3",
+      "display": "Paediatric-onset MCTD - [mixed connective tissue disease]"
+    },
+    {
+      "code": "4A44.2",
+      "display": "Giant cell arteritis without polymyalgia rheumatica"
+    },
+    {
+      "code": "4A43.1",
+      "display": "Mikulicz disease"
+    },
+    {
+      "code": "4A43.0",
+      "display": "Cholangitis of IgG4-related sclerosing disease"
+    },
+    {
+      "code": "4A43.4",
+      "display": "Diffuse fasciitis"
+    },
+    {
+      "code": "4A40.1",
+      "display": "drug-induced systemic lupus erythematosus"
+    },
+    {
+      "code": "4A44.0",
+      "display": "Rhizomelic pseudopolyarthritis"
+    },
+    {
+      "code": "4A44.3",
+      "display": "Single organ vasculitis"
+    },
+    {
+      "code": "4A40.Y",
+      "display": "Lupus erythematosus of oral mucosa"
+    },
+    {
+      "code": "4A40.0",
+      "display": "Systemic lupus erythematosus"
+    },
+    {
+      "code": "4A44.4",
+      "display": "Periarteritis nodosa with necrosis"
+    },
+    {
+      "code": "4A44.1",
+      "display": "young female aortic arch arteritis syndrome"
+    },
+    {
+      "code": "4A40.Z",
+      "display": "LE - [lupus erythematosus]"
+    },
+    {
+      "code": "4A01.1",
+      "display": "Combined immunodeficiencies"
+    },
+    {
+      "code": "4A01.2",
+      "display": "Diseases of immune dysregulation"
+    },
+    {
+      "code": "4A01.0",
+      "display": "Immunodeficiencies with predominantly antibody defects"
+    },
+    {
+      "code": "4A01.Z",
+      "display": "Primary immunodeficiencies due to disorders of adaptive immunity"
+    },
+    {
+      "code": "4A01.3",
+      "display": "Other well-defined immunodeficiency syndromes due to defects in adaptive immunity"
+    },
+    {
+      "code": "4A00.1",
+      "display": "Defects in the complement system"
+    },
+    {
+      "code": "4A00.3",
+      "display": "Immunodeficiency with NK-cell - [natural-killer cell] deficiency"
+    },
+    {
+      "code": "4A00.Y",
+      "display": "Warts - hypogammaglobulinaemia - infections - myelokathexis"
+    },
+    {
+      "code": "4A00.2",
+      "display": "Pyogenic bacterial infections due to MyD88 deficiency"
+    },
+    {
+      "code": "4A00.0",
+      "display": "Functional neutrophil defects"
+    },
+    {
+      "code": "1A93",
+      "display": "Sexually transmissible infestations"
+    },
+    {
+      "code": "1A92",
+      "display": "Trichomonal cervicitis"
+    },
+    {
+      "code": "1A60",
+      "display": "Congenital syphilis"
+    },
+    {
+      "code": "1A61",
+      "display": "Early syphilis"
+    },
+    {
+      "code": "1A63",
+      "display": "Positive Wassermann test"
+    },
+    {
+      "code": "1A6Z",
+      "display": "Female syphilitic pelvic inflammatory disease"
+    },
+    {
+      "code": "1A62",
+      "display": "Late syphilis"
+    },
+    {
+      "code": "1B72.0",
+      "display": "Blistering distal dactylitis"
+    },
+    {
+      "code": "1B72.Y",
+      "display": "Other specified impetigo"
+    },
+    {
+      "code": "1B72.1",
+      "display": "Non-bullous impetigo"
+    },
+    {
+      "code": "1B21.1",
+      "display": "Non-tuberculous mycobacterial lymphadenitis"
+    },
+    {
+      "code": "1B21.0",
+      "display": "Pulmonary infection due to Mycobacterium malmoense"
+    },
+    {
+      "code": "1B21.4",
+      "display": "Non-tuberculous mycobacterial colitis"
+    },
+    {
+      "code": "2A00.20",
+      "display": "Pineocytoma"
+    },
+    {
+      "code": "2A00.21",
+      "display": "Lhermitte-Duclos disease"
+    },
+    {
+      "code": "2A00.22",
+      "display": "choroid plexus carcinoma (grade 3 lesion)"
+    },
+    {
+      "code": "2A00.2Y",
+      "display": "Other specified tumours of neuroepithelial tissue of brain"
+    },
+    {
+      "code": "2A00.0Z",
+      "display": "glioma NOS"
+    },
+    {
+      "code": "2A00.2Z",
+      "display": "Tumours of neuroepithelial tissue of brain"
+    },
+    {
+      "code": "2A00.5",
+      "display": "benign brain tumour NOS"
+    },
+    {
+      "code": "2A00.1Y",
+      "display": "Yolk sac tumour of the central nervous system"
+    },
+    {
+      "code": "1B21.3",
+      "display": "DMAC - [disseminated mycobacterium avium-intracellulare complex infection]"
+    },
+    {
+      "code": "2A02.00",
+      "display": "Glioblastoma of spinal cord, cranial or paraspinal nerves"
+    },
+    {
+      "code": "2A02.0Z",
+      "display": "Gliomas of spinal cord, cranial or paraspinal nerves"
+    },
+    {
+      "code": "2A02.0Y",
+      "display": "Malignant astrocytomas of spinal cord, cranial or paraspinal nerves"
+    },
+    {
+      "code": "2A00.00",
+      "display": "Spongioblastoma multiforme of unspecified site"
+    },
+    {
+      "code": "2A00.10",
+      "display": "Neuroepithelioma"
+    },
+    {
+      "code": "2A00.1Z",
+      "display": "Embryonal tumours of brain"
+    },
+    {
+      "code": "2A00.0Y",
+      "display": "Subependymal glioma, unspecified site"
+    },
+    {
+      "code": "2A02.10",
+      "display": "neurofibrosarcoma"
+    },
+    {
+      "code": "2A00.11",
+      "display": "Teratoid medulloepithelioma of unspecified site"
+    },
+    {
+      "code": "2A20",
+      "display": "Non mast cell myeloproliferative neoplasms"
+    },
+    {
+      "code": "2A60.4",
+      "display": "Myeloid proliferation associated with Down syndrome"
+    },
+    {
+      "code": "2A60.1",
+      "display": "Acute myeloid leukaemia with multilineage dysplasia in complete remission"
+    },
+    {
+      "code": "2A60.2",
+      "display": "Therapy-related myeloid neoplasms"
+    },
+    {
+      "code": "2A40",
+      "display": "CMML-2 - [chronic myelomonocytic leukaemia Type 2]"
+    },
+    {
+      "code": "2A60.0",
+      "display": "Acute myeloid leukemia with t(8;21)(q22;q22) translocation"
+    },
+    {
+      "code": "2A41",
+      "display": "Atypical chronic myeloid leukaemia, BCR-ABL1-negative in complete remission"
+    },
+    {
+      "code": "1B12.2",
+      "display": "Tuberculosis of inner ear"
+    },
+    {
+      "code": "1B12.0",
+      "display": "tuberculous pericarditis"
+    },
+    {
+      "code": "2A01.0Z",
+      "display": "benign meningioma (deprecated)"
+    },
+    {
+      "code": "2A2Z",
+      "display": "myeloproliferative disorder"
+    },
+    {
+      "code": "1B1Y",
+      "display": "Disorders of kidney or ureter in tuberculosis"
+    },
+    {
+      "code": "1B11.1",
+      "display": "Tuberculous meningoencephalitis"
+    },
+    {
+      "code": "2A60.3",
+      "display": "Acute myeloid leukaemia, not elsewhere classified by criteria of other types"
+    },
+    {
+      "code": "1B11.2",
+      "display": "Tuberculoma of spinal meninges"
+    },
+    {
+      "code": "2A43",
+      "display": "RARS-T [Refractory anaemia with ringed sideroblasts associated with marked thrombocytosis](provisional)"
+    },
+    {
+      "code": "2A42",
+      "display": "Juvenile myelomonocytic leukaemia"
+    },
+    {
+      "code": "2A44",
+      "display": "Myeloproliferative and myelodysplastic disease, unclassifiable in complete remission"
+    },
+    {
+      "code": "2A51",
+      "display": "Myeloid neoplasms with PDGFRB rearrangement"
+    },
+    {
+      "code": "2A02.Z",
+      "display": "Epidural cancer NOS"
+    },
+    {
+      "code": "1B13.2",
+      "display": "Acute miliary tuberculosis, unspecified site"
+    },
+    {
+      "code": "1B13.1",
+      "display": "tuberculous polyserositis"
+    },
+    {
+      "code": "1B13.Y",
+      "display": "Chronic multiple tuberculosis"
+    },
+    {
+      "code": "1B13.Z",
+      "display": "disseminated tuberculosis"
+    },
+    {
+      "code": "1B11.3",
+      "display": "tuberculoma of brain"
+    },
+    {
+      "code": "1B11.0",
+      "display": "spinal meningeal TBC - [tuberculosis]"
+    },
+    {
+      "code": "1B11.Y",
+      "display": "tuberculous cerebrum arteritis"
+    },
+    {
+      "code": "2A01.0Y",
+      "display": "Syncytial meningioma of unspecified site"
+    },
+    {
+      "code": "2A2Y",
+      "display": "chronic myeloproliferative disease NOS"
+    },
+    {
+      "code": "1A40.0",
+      "display": "jejunal inflammation"
+    },
+    {
+      "code": "2E92.8",
+      "display": "benign tumour of tail of pancreas"
+    },
+    {
+      "code": "1A40.Z",
+      "display": "intestinal infections without specification of infectious agent"
+    },
+    {
+      "code": "1B13.0",
+      "display": "Acute miliary lung TBC - [tuberculosis]"
+    },
+    {
+      "code": "2F30",
+      "display": "Benign neoplasm of breast"
+    },
+    {
+      "code": "1B10.0",
+      "display": "Tuberculous sinusitis of any sinus, with bacteriological and histological confirmation"
+    },
+    {
+      "code": "1B7Z",
+      "display": "suppurative dermatitis"
+    },
+    {
+      "code": "1B12.5",
+      "display": "Tuberculosis of breast"
+    },
+    {
+      "code": "1B10.Z",
+      "display": "Tuberculous pansinusitis"
+    },
+    {
+      "code": "2D61",
+      "display": "Malignant neoplasm metastasis in lymph nodes of multiple regions by adenocarcinoma"
+    },
+    {
+      "code": "2D6Z",
+      "display": "lymphatic vessel metastasis"
+    },
+    {
+      "code": "1B70.Z",
+      "display": "Cellulitis not otherwise specified"
+    },
+    {
+      "code": "2E81.2Y",
+      "display": "Diffuse neonatal haemangiomatosis"
+    },
+    {
+      "code": "2E90.7",
+      "display": "Benign tumour of pharyngoesophageal junction"
+    },
+    {
+      "code": "1A2Z",
+      "display": "Viral gastroenteropathy NOS"
+    },
+    {
+      "code": "2E81.21",
+      "display": "Multiple strawberry haemangiomata"
+    },
+    {
+      "code": "1B12.6",
+      "display": "TB - [tuberculosis] axillary gland"
+    },
+    {
+      "code": "2B63",
+      "display": "Malignant neoplasms of gum"
+    },
+    {
+      "code": "2B64",
+      "display": "Malignant neoplasms of floor of mouth"
+    },
+    {
+      "code": "2B61",
+      "display": "Malignant neoplasms of base of tongue"
+    },
+    {
+      "code": "2E66",
+      "display": "Carcinoma in situ of cervix uteri"
+    },
+    {
+      "code": "2D60",
+      "display": "Malignant neoplasm metastasis in lymph node of a single region"
+    },
+    {
+      "code": "5B80",
+      "display": "Overweight or localised adiposity"
+    },
+    {
+      "code": "5B81",
+      "display": "Obesity"
+    },
+    {
+      "code": "5B90",
+      "display": "Vitamin excesses"
+    },
+    {
+      "code": "1A2Y",
+      "display": "Enteritis due to coxsackievirus"
+    },
+    {
+      "code": "1B12.8",
+      "display": "Tuberculous gumma"
+    },
+    {
+      "code": "5A05",
+      "display": "Refetoff syndrome"
+    },
+    {
+      "code": "2F20.Y",
+      "display": "Unclassifiable benign cutaneous melanocytic proliferation"
+    },
+    {
+      "code": "5B91",
+      "display": "Mineral excesses"
+    },
+    {
+      "code": "5B9Z",
+      "display": "Nutrient excesses, unspecified"
+    },
+    {
+      "code": "2D4Z",
+      "display": "Cancer in polyp"
+    },
+    {
+      "code": "2B60",
+      "display": "Malignant neoplasms of lip"
+    },
+    {
+      "code": "2B62",
+      "display": "Malignant neoplasms of other or unspecified parts of tongue"
+    },
+    {
+      "code": "5A00.0",
+      "display": "Congenital hypothyroidism"
+    },
+    {
+      "code": "5A00.Z",
+      "display": "Subclinical hypothyroidism"
+    },
+    {
+      "code": "5A00.1",
+      "display": "Iodine-deficiency-related thyroid disorders or allied conditions"
+    },
+    {
+      "code": "5A20-5A2Y",
+      "display": "Acute complications of diabetes mellitus"
+    },
+    {
+      "code": "4A43.Y",
+      "display": "Other specified non-organ specific systemic autoimmune disorders, not elsewhere classified, associated with anti-RNP antibodies"
+    },
+    {
+      "code": "2E87",
+      "display": "GIST - [gastrointestinal stromal tumour] of appendix"
+    },
+    {
+      "code": "5D40.0Z",
+      "display": "Postirridation hypothyroidism"
+    },
+    {
+      "code": "2F20.2",
+      "display": "Congenital melanocytic naevus"
+    },
+    {
+      "code": "2F20.3",
+      "display": "Generalised eruptive melanocytic naevi"
+    },
+    {
+      "code": "2F20.1",
+      "display": "Melanocytic naevus with mild to moderate dysplasia"
+    },
+    {
+      "code": "2F20.Z",
+      "display": "Naevus pigmentosus"
+    },
+    {
+      "code": "5B9Y",
+      "display": "Other specified nutrient excesses"
+    },
+    {
+      "code": "2E92.Y",
+      "display": "Benign neoplasm of other specified digestive organs"
+    },
+    {
+      "code": "4A42.Z",
+      "display": "Myopathy in scleroderma"
+    },
+    {
+      "code": "2F21.0",
+      "display": "Traumatized seborrhoeic keratosis"
+    },
+    {
+      "code": "2F25",
+      "display": "de Morgan's spots"
+    },
+    {
+      "code": "2F23.0",
+      "display": "Subepidermal nodular fibrosis"
+    },
+    {
+      "code": "2F23.Y",
+      "display": "Fibrous papule of nose"
+    },
+    {
+      "code": "2E90.8",
+      "display": "benign tumour of Waldeyer ring"
+    },
+    {
+      "code": "2E88",
+      "display": "Stromal nodule"
+    },
+    {
+      "code": "2E92.Z",
+      "display": "benign tumour of intestine NOS"
+    },
+    {
+      "code": "4A42.2",
+      "display": "CRST - [calcinosis, Raynaud phenomenon, sclerodactyly and telangiectasia] syndrome"
+    },
+    {
+      "code": "2D80",
+      "display": "Secondary malignant neoplasm of liver or intrahepatic bile duct"
+    },
+    {
+      "code": "2D84",
+      "display": "duodenal metastasis"
+    },
+    {
+      "code": "2D82",
+      "display": "metastasis to ductus choledochus"
+    },
+    {
+      "code": "2F26",
+      "display": "Pyogenic granuloma"
+    },
+    {
+      "code": "1A70",
+      "display": "Gonococcal genitourinary infection"
+    },
+    {
+      "code": "2D90",
+      "display": "secondary malignant neoplasm of retroperitoneum"
+    },
+    {
+      "code": "1B75.0",
+      "display": "Boil"
+    },
+    {
+      "code": "1B75.2",
+      "display": "Furunculosis"
+    },
+    {
+      "code": "2D91",
+      "display": "malignant ascites NOS"
+    },
+    {
+      "code": "4A01.30",
+      "display": "Immunodeficiency due to absence of thymus"
+    },
+    {
+      "code": "4A01.32",
+      "display": "Schimke syndrome"
+    },
+    {
+      "code": "2E86.2",
+      "display": "Glycogenic rhabdomyoma"
+    },
+    {
+      "code": "1A72",
+      "display": "Gonococcal infection of other sites"
+    },
+    {
+      "code": "1A36.Z",
+      "display": "amoebiasis, unspecified"
+    },
+    {
+      "code": "1A7Z",
+      "display": "Infection due to Neisseria gonorrhoeae"
+    },
+    {
+      "code": "2D7Z",
+      "display": "thorax metastasis"
+    },
+    {
+      "code": "4A01.33",
+      "display": "VODI - [Veno-occlusive disease immunodeficiency] syndrome"
+    },
+    {
+      "code": "4A01.31",
+      "display": "ATLD - [Ataxia-telangiectasia-like disorder]"
+    },
+    {
+      "code": "4A01.34",
+      "display": "Hyperimmunoglobulin E syndrome due to TYK2 deficiency"
+    },
+    {
+      "code": "2E86.Z",
+      "display": "myoma of unspecified site"
+    },
+    {
+      "code": "1A36.0",
+      "display": "Intestinal infections due to Entamoeba"
+    },
+    {
+      "code": "2D86",
+      "display": "anal canal metastasis"
+    },
+    {
+      "code": "1B75.3",
+      "display": "abscess NOS"
+    },
+    {
+      "code": "1B75.1",
+      "display": "Carbuncle"
+    },
+    {
+      "code": "3A00-3A9Z",
+      "display": "Anaemias or other erythrocyte disorders"
+    },
+    {
+      "code": "2A30",
+      "display": "refractory anaemia without sideroblasts"
+    },
+    {
+      "code": "3B10-3B6Z",
+      "display": "Coagulation defects, purpura or other haemorrhagic or related conditions"
+    },
+    {
+      "code": "3B80-3B8Z",
+      "display": "Diseases of spleen"
+    },
+    {
+      "code": "2A01.00",
+      "display": "Familial multiple meningioma"
+    },
+    {
+      "code": "1A10",
+      "display": "staphylococcus poisoning"
+    },
+    {
+      "code": "1A00",
+      "display": "Cholera due to Vibrio cholerae O139"
+    },
+    {
+      "code": "1B21.2",
+      "display": "Cutaneous non-tuberculous mycobacterial infection"
+    },
+    {
+      "code": "1A71",
+      "display": "Gonococcal ovarian abscess"
+    },
+    {
+      "code": "1A12",
+      "display": "pigbel"
+    },
+    {
+      "code": "2B50",
+      "display": "Chondrosarcoma, primary site"
+    },
+    {
+      "code": "2A32",
+      "display": "Refractory thrombocytopenia"
+    },
+    {
+      "code": "2A31",
+      "display": "Refractory neutropaenia"
+    },
+    {
+      "code": "2B52",
+      "display": "Ewing sarcoma, primary site"
+    },
+    {
+      "code": "1A70.0",
+      "display": "Gonococcal infection of lower genitourinary tract without periurethral or accessory gland abscess"
+    },
+    {
+      "code": "2A21",
+      "display": "Mastocytosis"
+    },
+    {
+      "code": "1A70.1",
+      "display": "Gonococcal abscess of penis"
+    },
+    {
+      "code": "1A02",
+      "display": "Sepsis due to shigella with septic shock"
+    },
+    {
+      "code": "1A81",
+      "display": "Non-ulcerative sexually transmitted chlamydial infection"
+    },
+    {
+      "code": "1A60.1",
+      "display": "Early congenital syphilis, latent"
+    },
+    {
+      "code": "1A8Y",
+      "display": "Other specified sexually transmissible infections due to chlamydia"
+    },
+    {
+      "code": "1A01",
+      "display": "Infections due to Vibrio vulnificus"
+    },
+    {
+      "code": "1A80",
+      "display": "chlamydial lymphogranuloma venereum"
+    },
+    {
+      "code": "1B10.1",
+      "display": "tuberculous pleural effusion, not confirmed"
+    },
+    {
+      "code": "1A11",
+      "display": "Botulism"
+    },
+    {
+      "code": "1A72.1",
+      "display": "Infection of the rectum due to Neisseria gonorrhoeae"
+    },
+    {
+      "code": "1A72.2",
+      "display": "Infection of the anus due to Neisseria gonorrhoeae"
+    },
+    {
+      "code": "2A02.11",
+      "display": "paraspinous neuroblastoma"
+    },
+    {
+      "code": "1A70.Y",
+      "display": "Chronic gonococcal prostatitis"
+    },
+    {
+      "code": "2B71",
+      "display": "Malignant neoplasms of oesophagogastric junction"
+    },
+    {
+      "code": "1A72.0",
+      "display": "Gonococcal spondylitis"
+    },
+    {
+      "code": "1A61.1",
+      "display": "primary syphilis of anus"
+    },
+    {
+      "code": "2B72",
+      "display": "Malignant neoplasms of stomach"
+    },
+    {
+      "code": "2A02.12",
+      "display": "Other specified malignant neoplasms of optic nerve"
+    },
+    {
+      "code": "2B70",
+      "display": "Malignant neoplasms of oesophagus"
+    },
+    {
+      "code": "2A42.0",
+      "display": "Juvenile myelomonocytic leukaemia in complete remission"
+    },
+    {
+      "code": "2A20.0",
+      "display": "Chronic myelogenous leukaemia, BCR-ABL1-positive"
+    },
+    {
+      "code": "1A61.2",
+      "display": "primary syphilitic tonsils"
+    },
+    {
+      "code": "1B21.Y",
+      "display": "mycobacteriosis NOS"
+    },
+    {
+      "code": "2A20.1",
+      "display": "Chronic neutrophilic leukaemia"
+    },
+    {
+      "code": "2A20.2",
+      "display": "megakaryocytic myeloid metaplasia"
+    },
+    {
+      "code": "2A4Y",
+      "display": "Other specified myelodysplastic and myeloproliferative neoplasms"
+    },
+    {
+      "code": "2A02.1Y",
+      "display": "Olfactory groove meningioma"
+    },
+    {
+      "code": "2D4Y",
+      "display": "Small cell carcinoma of unspecified site"
+    },
+    {
+      "code": "2A4Z",
+      "display": "Myelodysplastic and myeloproliferative neoplasms, unspecified"
+    },
+    {
+      "code": "2B62.0",
+      "display": "Squamous cell carcinoma of tongue NOS"
+    },
+    {
+      "code": "2B51",
+      "display": "Osteosarcoma, primary site"
+    },
+    {
+      "code": "2D60.2",
+      "display": "spleen lymph gland metastasis"
+    },
+    {
+      "code": "1A60.2",
+      "display": "Late congenital syphilitic chorioretinitis"
+    },
+    {
+      "code": "1B12.4",
+      "display": "Tuberculosis of the musculoskeletal system"
+    },
+    {
+      "code": "2D81",
+      "display": "secondary malignant neoplasm of pancreas"
+    },
+    {
+      "code": "1B21.Z",
+      "display": "MOTT - [mycobacteria other than tubercle bacilli]"
+    },
+    {
+      "code": "1A61.0",
+      "display": "Urethral chancre"
+    },
+    {
+      "code": "1A60.0",
+      "display": "Early congenital visceral syphilis"
+    },
+    {
+      "code": "2A42.Z",
+      "display": "juvenile myelomonocytic leukaemia without mention of remission"
+    },
+    {
+      "code": "2A42.Y",
+      "display": "Other specified juvenile myelomonocytic leukaemia"
+    },
+    {
+      "code": "2B61.Y",
+      "display": "Other specified malignant neoplasms of base of tongue"
+    },
+    {
+      "code": "1B12.1",
+      "display": "Tuberculous chorioretinitis"
+    },
+    {
+      "code": "1A62.1",
+      "display": "Syphilitic pulmonary aneurysm"
+    },
+    {
+      "code": "2B61.0",
+      "display": "Squamous cell carcinoma of the base of the tongue"
+    },
+    {
+      "code": "2D60.0",
+      "display": "Supraclavicular lymph gland metastasis"
+    },
+    {
+      "code": "2B62.1",
+      "display": "Malignant neoplasms of lingual tonsil"
+    },
+    {
+      "code": "1A62.2",
+      "display": "Symptomatic late syphilis of other sites"
+    },
+    {
+      "code": "1A62.0",
+      "display": "Neurosyphilis"
+    },
+    {
+      "code": "2B60.1",
+      "display": "Squamous cell carcinoma of lip"
+    },
+    {
+      "code": "2D60.1",
+      "display": "Pulmonary lymph gland metastasis"
+    },
+    {
+      "code": "2B61.Z",
+      "display": "malignant neoplasm of anterior two-thirds of tongue, dorsal surface"
+    },
+    {
+      "code": "2D83",
+      "display": "secondary malignant neoplasm of hepatopancreatic ampulla"
+    },
+    {
+      "code": "2B60.0",
+      "display": "Basal cell carcinoma of lip"
+    },
+    {
+      "code": "2B62.Y",
+      "display": "Other specified malignant neoplasms of other or unspecified parts of tongue"
+    },
+    {
+      "code": "1A36.1",
+      "display": "Extraintestinal infections due to Entamoeba"
+    },
+    {
+      "code": "2D80.0",
+      "display": "hepatic metastases"
+    },
+    {
+      "code": "2D80.1",
+      "display": "intrahepatic gall ductal metastasis"
+    },
+    {
+      "code": "2B60.Y",
+      "display": "Other specified malignant neoplasms of lip"
+    },
+    {
+      "code": "1B11.Z",
+      "display": "CNS - [central nervous system] TB - [tuberculosis]"
+    },
+    {
+      "code": "1B12.3",
+      "display": "Tuberculosis of pituitary gland"
+    },
+    {
+      "code": "2E00",
+      "display": "renal pelvis metastasis"
+    },
+    {
+      "code": "2E02",
+      "display": "ureteral metastasis"
+    },
+    {
+      "code": "1A36.00",
+      "display": "Acute nondysenteric amebic enteritis"
+    },
+    {
+      "code": "2E01",
+      "display": "urinary bladder metastasis"
+    },
+    {
+      "code": "1A36.01",
+      "display": "Amoeboma of large intestine"
+    },
+    {
+      "code": "1A36.0Y",
+      "display": "nondysenteric amebic diarrhoea"
+    },
+    {
+      "code": "3A00-3A03.Y",
+      "display": "Nutritional or metabolic anaemias"
+    },
+    {
+      "code": "3A10-3A4Z",
+      "display": "Haemolytic anaemias"
+    },
+    {
+      "code": "3A50",
+      "display": "Thalassaemias"
+    },
+    {
+      "code": "2A33",
+      "display": "Refractory anaemia with hemochromatosis"
+    },
+    {
+      "code": "1A13",
+      "display": "Foodborne intoxication due to Bacillus cereus"
+    },
+    {
+      "code": "3B81",
+      "display": "Acquired disorders of spleen"
+    },
+    {
+      "code": "3B8Z",
+      "display": "splenopathy"
+    },
+    {
+      "code": "3B80",
+      "display": "Congenital disorders of spleen"
+    },
+    {
+      "code": "2A21.0",
+      "display": "Systemic mastocytosis"
+    },
+    {
+      "code": "1A1Y",
+      "display": "Foodborne Vibrio parahaemolyticus intoxication"
+    },
+    {
+      "code": "2A21.1",
+      "display": "Cutaneous mastocytosis"
+    },
+    {
+      "code": "1A60.3",
+      "display": "Late congenital syphilitic polyneuropathy"
+    },
+    {
+      "code": "2A21.2",
+      "display": "Mast cell sarcoma"
+    },
+    {
+      "code": "1A70.Z",
+      "display": "Gonococcal genitourinary infection"
+    },
+    {
+      "code": "1A03",
+      "display": "Intestinal infections due to Escherichia coli"
+    },
+    {
+      "code": "1A04",
+      "display": "megacolon due to Clostridium difficile"
+    },
+    {
+      "code": "2A34",
+      "display": "refractory anaemia with sideroblasts with transformation"
+    },
+    {
+      "code": "1A8Z",
+      "display": "Sexually transmissible infections due to chlamydia, unspecified"
+    },
+    {
+      "code": "2B52.1",
+      "display": "Ewing sarcoma of bone or articular cartilage of pelvis"
+    },
+    {
+      "code": "2A35",
+      "display": "RAEB 2 - [Refractory anaemia with excess of blasts type 2]"
+    },
+    {
+      "code": "2B52.0",
+      "display": "Ewing sarcoma of bone or articular cartilage of limbs"
+    },
+    {
+      "code": "2B52.2",
+      "display": "Ewing sarcoma of bone or articular cartilage of ribs"
+    },
+    {
+      "code": "1A05",
+      "display": "Colitis due to Yersinia enterocolitica"
+    },
+    {
+      "code": "1A72.3",
+      "display": "Acute gonococcal pharyngitis"
+    },
+    {
+      "code": "1A72.4",
+      "display": "Keratitis blennorrhagica"
+    },
+    {
+      "code": "1A11.1",
+      "display": "Toxin-mediated infectious botulism"
+    },
+    {
+      "code": "2A02.1Z",
+      "display": "Primary malignant neoplasm of vagus nerve"
+    },
+    {
+      "code": "1A11.Z",
+      "display": "Disorders of the neuromuscular junction in botulism"
+    },
+    {
+      "code": "1A11.0",
+      "display": "Foodborne Clostridium botulinum toxin intoxication"
+    },
+    {
+      "code": "1A61.3",
+      "display": "Syphilitic alopecia"
+    },
+    {
+      "code": "1B1Z",
+      "display": "Tuberculosis attributable to Mycobacterium tuberculosis"
+    },
+    {
+      "code": "1A61.4",
+      "display": "Secondary syphilitic lymphadenitis"
+    },
+    {
+      "code": "2A20.3",
+      "display": "Chronic eosinophilic leukaemia, not elsewhere classified"
+    },
+    {
+      "code": "2B51.0",
+      "display": "Osseous sarcomas of bone and articular cartilage of mandible"
+    },
+    {
+      "code": "2B51.2",
+      "display": "Osseous sarcomas of bone and articular cartilage of pelvic bones, sacrum and coccyx"
+    },
+    {
+      "code": "2B62.Z",
+      "display": "primary malignant neoplasm of tongue"
+    },
+    {
+      "code": "2B51.1",
+      "display": "Osteosarcoma of bone or articular cartilage of limbs"
+    },
+    {
+      "code": "1B12.4Y",
+      "display": "Tuberculosis of other specified part of the musculoskeletal system"
+    },
+    {
+      "code": "1A60.4",
+      "display": "Congenital syphilitic stigmata"
+    },
+    {
+      "code": "1B12.41",
+      "display": "Tuberculosis of skeletal muscle"
+    },
+    {
+      "code": "2D60.3",
+      "display": "Malignant neoplasm metastasis in axillary or arm lymph nodes by other or unspecified epithelial neoplasm"
+    },
+    {
+      "code": "1A61.5",
+      "display": "latent syphilis, positive serology, early or less than 2 years after infection"
+    },
+    {
+      "code": "2D85",
+      "display": "ileocecum metastasis"
+    },
+    {
+      "code": "1A60.5",
+      "display": "Late congenital syphilis, latent"
+    },
+    {
+      "code": "2A50",
+      "display": "Myeloid/lymphoid neoplasm associated with PDGFRA rearrangement"
+    },
+    {
+      "code": "2A52",
+      "display": "Myeloid or lymphoid neoplasms with FGFR1 abnormalities"
+    },
+    {
+      "code": "1B12.40",
+      "display": "Tuberculous rheumatism"
+    },
+    {
+      "code": "2A5Z",
+      "display": "Myeloid and lymphoid neoplasms with eosinophilia and abnormalities of PDGFRA, PDGFRB or FGFR1, unspecified"
+    },
+    {
+      "code": "2D60.4",
+      "display": "Malignant neoplasm metastasis in inguinal or leg lymph nodes by other or unspecified epithelial neoplasm"
+    },
+    {
+      "code": "2B62.10",
+      "display": "Squamous cell carcinoma of lingual tonsil"
+    },
+    {
+      "code": "2B62.1Z",
+      "display": "primary malignant neoplasm of lingual tonsil"
+    },
+    {
+      "code": "1A62.20",
+      "display": "Late syphilitic chorioretinitis"
+    },
+    {
+      "code": "1A62.00",
+      "display": "Asymptomatic neurosyphilis"
+    },
+    {
+      "code": "1A62.0Z",
+      "display": "tertiary central nervous system syphilis"
+    },
+    {
+      "code": "1A62.22",
+      "display": "Syphilitic gumma"
+    },
+    {
+      "code": "2D60.5",
+      "display": "Iliac lymph gland metastasis"
+    },
+    {
+      "code": "1A62.01",
+      "display": "Syphilitic paraplegia"
+    },
+    {
+      "code": "1A62.21",
+      "display": "Syphilis, stage unspecified, of synovium"
+    },
+    {
+      "code": "2B60.Z",
+      "display": "malignant neoplasm of lip, unspecified"
+    },
+    {
+      "code": "2D8Z",
+      "display": "Malignant neoplasm metastasis in unspecified digestive system organ"
+    },
+    {
+      "code": "2B63.0",
+      "display": "Squamous cell carcinoma of gum"
+    },
+    {
+      "code": "2D8Y",
+      "display": "submandibular glandular metastasis"
+    },
+    {
+      "code": "2B63.Y",
+      "display": "Malignant neoplasm of alveolar ridge mucosa"
+    },
+    {
+      "code": "2B63.Z",
+      "display": "primary malignant neoplasm of gum"
+    },
+    {
+      "code": "1A36.10",
+      "display": "amoebic hepatitis"
+    },
+    {
+      "code": "1A36.11",
+      "display": "Amoebic abscess of lung and liver"
+    },
+    {
+      "code": "1A36.12",
+      "display": "Amoebic ulcer of skin"
+    },
+    {
+      "code": "3B50-3B51",
+      "display": "Fibrinolytic defects"
+    },
+    {
+      "code": "3B10-3B4Z",
+      "display": "Coagulation defects"
+    },
+    {
+      "code": "3B60",
+      "display": "Non-thrombocytopenic purpura"
+    },
+    {
+      "code": "2E04",
+      "display": "Malignant neoplasm metastasis in soft tissue of abdominal wall"
+    },
+    {
+      "code": "2E03",
+      "display": "Metastatic fracture of unspecified site"
+    },
+    {
+      "code": "1A36.0Z",
+      "display": "Intestinal infections due to Entamoeba"
+    },
+    {
+      "code": "2E05",
+      "display": "Malignant neoplasm metastasis in female reproductive system"
+    },
+    {
+      "code": "2B50.0",
+      "display": "Chondrosarcoma of bone or articular cartilage of limbs"
+    },
+    {
+      "code": "2B50.1",
+      "display": "Chondromatous sarcomas of bone and articular cartilage of pelvic bones, sacrum and coccyx"
+    },
+    {
+      "code": "2B50.2",
+      "display": "Chondrosarcoma of bone or articular cartilage of ribs, sternum or clavicle"
+    },
+    {
+      "code": "1A70.00",
+      "display": "Gonococcal lymphangitis of penis"
+    },
+    {
+      "code": "1A70.0Z",
+      "display": "gonorrhoeal condyloma"
+    },
+    {
+      "code": "3A00",
+      "display": "Iron deficiency anaemia"
+    },
+    {
+      "code": "1A70.0Y",
+      "display": "Gonococcal vulvovaginitis"
+    },
+    {
+      "code": "3A02",
+      "display": "Folate deficiency anaemia"
+    },
+    {
+      "code": "3A01",
+      "display": "Megaloblastic anaemia due to vitamin B12 deficiency"
+    },
+    {
+      "code": "3A10-3A1Y",
+      "display": "Congenital haemolytic anaemia"
+    },
+    {
+      "code": "3A20-3A2Z",
+      "display": "Acquired haemolytic anaemia"
+    },
+    {
+      "code": "3A4Z",
+      "display": "Haemolytic anaemias, unspecified"
+    },
+    {
+      "code": "2B71.0",
+      "display": "Adenocarcinoma of oesophagogastric junction"
+    },
+    {
+      "code": "2B71.Z",
+      "display": "primary malignant neoplasm of cardia of stomach"
+    },
+    {
+      "code": "3A50.1",
+      "display": "Alpha-thalassaemia intellectual disability syndrome linked to chromosome 16"
+    },
+    {
+      "code": "3A50.0",
+      "display": "Alpha thalassaemia"
+    },
+    {
+      "code": "3A50.2",
+      "display": "Beta-thalassemia-X-linked thrombocytopenia syndrome"
+    },
+    {
+      "code": "2B70.1",
+      "display": "Squamous cell carcinomas of overlapping lesion of oesophagus"
+    },
+    {
+      "code": "2B70.0",
+      "display": "Adenocarcinoma of oesophagus"
+    },
+    {
+      "code": "1A1Z",
+      "display": "food infection"
+    },
+    {
+      "code": "2B71.Y",
+      "display": "Other specified malignant neoplasm of oesophagogastric junction"
+    },
+    {
+      "code": "2A36",
+      "display": "5 q- syndrome"
+    },
+    {
+      "code": "2B72.Y",
+      "display": "metastatic gastric carcinoma [primary gastric carcinoma spreading elsewhere]"
+    },
+    {
+      "code": "2B72.0",
+      "display": "Adenocarcinoma involving overlapping sites of stomach"
+    },
+    {
+      "code": "2B72.1",
+      "display": "Gastrointestinal APUDomas"
+    },
+    {
+      "code": "2B70.Y",
+      "display": "Metastatic oesophageal carcinoma [primary oesophageal carcinoma spreading elsewhere]"
+    },
+    {
+      "code": "3B81.1",
+      "display": "acquired absence of spleen"
+    },
+    {
+      "code": "3B81.0",
+      "display": "SANT - [Sclerosing angiomatoid nodular transformation]"
+    },
+    {
+      "code": "3B81.2",
+      "display": "Degenerative diseases of the spleen"
+    },
+    {
+      "code": "2A20.4",
+      "display": "primary polycythaemia"
+    },
+    {
+      "code": "2A21.00",
+      "display": "Mast cell leukaemia in complete remission"
+    },
+    {
+      "code": "2A21.0Y",
+      "display": "Lymphoadenopathic mastocytosis with eosinophilia"
+    },
+    {
+      "code": "2A21.3",
+      "display": "Extracutaneous mastocytoma"
+    },
+    {
+      "code": "2A21.0Z",
+      "display": "systemic tissue mast cell disease"
+    },
+    {
+      "code": "2A21.10",
+      "display": "Maculopapular cutaneous mastocytosis"
+    },
+    {
+      "code": "2A21.1Z",
+      "display": "Cutaneous mastocytosis"
+    },
+    {
+      "code": "3B80.0",
+      "display": "Splenomegaly in storage diseases"
+    },
+    {
+      "code": "2A21.1Y",
+      "display": "Pseudoxanthomatous nodular cutaneous mastocytosis"
+    },
+    {
+      "code": "1A60.Z",
+      "display": "Late congenital syphilis"
+    },
+    {
+      "code": "1A03.0",
+      "display": "Colitis in enteropathogenic Escherichia coli infection"
+    },
+    {
+      "code": "2A37",
+      "display": "Myelodysplastic syndrome, unclassifiable"
+    },
+    {
+      "code": "1A03.1",
+      "display": "Colitis in enterotoxigenic Escherichia coli infection"
+    },
+    {
+      "code": "1A03.2",
+      "display": "Colitis in enteroinvasive Escherichia coli infection"
+    },
+    {
+      "code": "2B52.3",
+      "display": "Malignant peripheral neuroectodermal tumour of cervix uteri"
+    },
+    {
+      "code": "2B52.Y",
+      "display": "Extraosseous Ewing sarcoma"
+    },
+    {
+      "code": "2B52.Z",
+      "display": "Ewing's sarcoma/peripheral neuroectodermal tumour [PNET]"
+    },
+    {
+      "code": "2A38",
+      "display": "Refractory cytopenia of childhood"
+    },
+    {
+      "code": "1A72.Y",
+      "display": "Gonococcal skin lesions"
+    },
+    {
+      "code": "2E65.1",
+      "display": "Lobular carcinoma in situ of breast, pleomorphic subtype"
+    },
+    {
+      "code": "1A61.Y",
+      "display": "Other specified early syphilis"
+    },
+    {
+      "code": "2E65.0",
+      "display": "Lobular carcinoma in situ of right breast"
+    },
+    {
+      "code": "2E65.2",
+      "display": "Intraductal carcinoma in situ of left breast"
+    },
+    {
+      "code": "2E66.Y",
+      "display": "Squamous cell carcinoma in situ with questionable stromal invasion of unspecified site"
+    },
+    {
+      "code": "2E66.Z",
+      "display": "Carcinoma in situ of other parts of cervix"
+    },
+    {
+      "code": "2E67",
+      "display": "Carcinoma in situ of other or unspecified genital organs"
+    },
+    {
+      "code": "2E66.2",
+      "display": "cervical intraepithelial neoplasia grade II"
+    },
+    {
+      "code": "2A20.5",
+      "display": "Non mast cell myeloproliferative neoplasm, unclassifiable"
+    },
+    {
+      "code": "1A61.Z",
+      "display": "general syphilis"
+    },
+    {
+      "code": "1A73",
+      "display": "Disseminated infection due to Neisseria gonorrhoeae"
+    },
+    {
+      "code": "2B51.Y",
+      "display": "Li-Fraumeni syndrome"
+    },
+    {
+      "code": "2B51.Z",
+      "display": "osteogenic sarcoma"
+    },
+    {
+      "code": "1B12.4Z",
+      "display": "Tuberculosis of the musculoskeletal system"
+    },
+    {
+      "code": "2D60.Y",
+      "display": "Other specified malignant neoplasm metastasis in lymph node of a single region"
+    },
+    {
+      "code": "2A60.20",
+      "display": "Acute myeloid leukemia and myelodysplastic syndromes related to topoisomerase type 2 inhibitor"
+    },
+    {
+      "code": "2A60.2Z",
+      "display": "therapy-related myelodysplastic syndromes"
+    },
+    {
+      "code": "2A60.2Y",
+      "display": "Other specified therapy-related myeloid neoplasms"
+    },
+    {
+      "code": "2A60.31",
+      "display": "Acute myeloblastic leukaemia without maturation"
+    },
+    {
+      "code": "2A60.30",
+      "display": "Minimally differentiated acute myeloblastic leukaemia"
+    },
+    {
+      "code": "2A60.40",
+      "display": "Transient abnormal myelopoiesis"
+    },
+    {
+      "code": "2A60.32",
+      "display": "Acute myeloblastic leukaemia with maturation"
+    },
+    {
+      "code": "2A60.41",
+      "display": "Myeloid leukaemia associated with Down syndrome"
+    },
+    {
+      "code": "2A60.4Y",
+      "display": "Other specified myeloid proliferation associated with Down syndrome"
+    },
+    {
+      "code": "2D60.Z",
+      "display": "Malignant neoplasm metastasis in lymph node of a single region"
+    },
+    {
+      "code": "1B21.20",
+      "display": "Buruli ulcer"
+    },
+    {
+      "code": "1B21.2Z",
+      "display": "Atypical mycobacterial infection of the skin"
+    },
+    {
+      "code": "1B21.2Y",
+      "display": "Cutaneous Mycobacterium kansasii infection"
+    },
+    {
+      "code": "2B64.0",
+      "display": "Squamous cell carcinoma of floor of mouth"
+    },
+    {
+      "code": "2B64.Z",
+      "display": "primary malignant neoplasm of floor of mouth"
+    },
+    {
+      "code": "2B64.Y",
+      "display": "Other specified malignant neoplasm of floor of mouth"
+    },
+    {
+      "code": "1A62.2Z",
+      "display": "Symptomatic late syphilis of other sites"
+    },
+    {
+      "code": "1A62.2Y",
+      "display": "Late syphilitic peritonitis"
+    },
+    {
+      "code": "1A62.Y",
+      "display": "Syphilis positive serology, late or 2 years or more after infection"
+    },
+    {
+      "code": "2B65",
+      "display": "Malignant neoplasms of palate"
+    },
+    {
+      "code": "2B66",
+      "display": "Malignant neoplasms of other or unspecified parts of mouth"
+    },
+    {
+      "code": "1A36.1Y",
+      "display": "Amoebic vulvovaginitis"
+    },
+    {
+      "code": "3B50",
+      "display": "Inherited fibrinolytic defects"
+    },
+    {
+      "code": "3B51",
+      "display": "Fibrinolytic disorder due to administration of other drugs"
+    },
+    {
+      "code": "3B10-3B1Z",
+      "display": "Congenital or constitutional haemorrhagic condition"
+    },
+    {
+      "code": "3B20-3B2Y",
+      "display": "Haemorrhagic diseases due to acquired coagulation factor defects"
+    },
+    {
+      "code": "3B4Z",
+      "display": "coagulopathy NOS"
+    },
+    {
+      "code": "2E06",
+      "display": "Malignant neoplasm metastasis in penis"
+    },
+    {
+      "code": "2E05.Z",
+      "display": "Malignant neoplasm metastasis in female reproductive system"
+    },
+    {
+      "code": "2E05.0",
+      "display": "Secondary mucinous adenocarcinoma of ovary"
+    },
+    {
+      "code": "2E05.Y",
+      "display": "vaginovesical septum metastasis"
+    },
+    {
+      "code": "2E07",
+      "display": "suprarenal gland metastasis"
+    },
+    {
+      "code": "1B12.7",
+      "display": "Tuberculous ascites"
+    },
+    {
+      "code": "2B50.Z",
+      "display": "chondrosarcoma NOS"
+    },
+    {
+      "code": "2B50.Y",
+      "display": "Chondromatous sarcomas of bone and articular cartilage of vertebral column"
+    },
+    {
+      "code": "3A00.0",
+      "display": "Acquired iron deficiency anaemia due to blood loss"
+    },
+    {
+      "code": "3A00.1",
+      "display": "Iron deficiency anaemia due to malnutrition"
+    },
+    {
+      "code": "3A00.2",
+      "display": "Acquired iron deficiency anaemia due to coeliac disease"
+    },
+    {
+      "code": "1A06",
+      "display": "Colitis due to Campylobacter"
+    },
+    {
+      "code": "3A02.0",
+      "display": "Hereditary folate deficiency anaemia"
+    },
+    {
+      "code": "3A02.2",
+      "display": "Acquired megaloblastic anaemia associated with psoriasis"
+    },
+    {
+      "code": "3A02.1",
+      "display": "megaloblastic anaemia due to poor nutrition"
+    },
+    {
+      "code": "3A01.1",
+      "display": "Nutritional vitamin B12 deficiency due to maternal vitamin B12 deficiency in breast-fed infants"
+    },
+    {
+      "code": "3A01.0",
+      "display": "Anaemia due to selective hereditary vitamin B12 malabsorption with proteinuria"
+    },
+    {
+      "code": "3A01.2",
+      "display": "vegan anaemia NOS"
+    },
+    {
+      "code": "3A1Y",
+      "display": "congenital heinz body haemolytic anaemia"
+    },
+    {
+      "code": "3A10",
+      "display": "Hereditary haemolytic anaemia"
+    },
+    {
+      "code": "3A20",
+      "display": "Acquired haemolytic anaemia, immune"
+    },
+    {
+      "code": "3A21",
+      "display": "Acquired haemolytic anaemia, non-immune"
+    },
+    {
+      "code": "3A2Z",
+      "display": "haemoglobinaemia"
+    },
+    {
+      "code": "3A50.3",
+      "display": "Haemoglobin Lepore"
+    },
+    {
+      "code": "2B70.Z",
+      "display": "Metastatic oesophageal cancer [primary oesophageal cancer spreading elsewhere]"
+    },
+    {
+      "code": "2B70.00",
+      "display": "Barrett adenocarcinoma"
+    },
+    {
+      "code": "2B70.0Z",
+      "display": "oesophageal adenocarcinoma"
+    },
+    {
+      "code": "2B70.0Y",
+      "display": "Adenocarcinoma involving overlapping sites of oesophagus"
+    },
+    {
+      "code": "2B80-2C0Z",
+      "display": "Malignant neoplasms of intestine"
+    },
+    {
+      "code": "2A3Y",
+      "display": "Refractory anaemia with excess blasts in childhood"
+    },
+    {
+      "code": "2B72.Z",
+      "display": "cancer of pylorus of stomach"
+    },
+    {
+      "code": "3B81.5",
+      "display": "Splenic cyst or pseudocyst"
+    },
+    {
+      "code": "3B81.3",
+      "display": "Nontraumatic laceration or rupture of spleen"
+    },
+    {
+      "code": "3B81.4",
+      "display": "Splenosis"
+    },
+    {
+      "code": "2A20.Y",
+      "display": "Other specified non mast cell myeloproliferative neoplasms"
+    },
+    {
+      "code": "2A21.Y",
+      "display": "Other specified mastocytosis"
+    },
+    {
+      "code": "2A21.Z",
+      "display": "malignant mastocytosis"
+    },
+    {
+      "code": "1A03.3",
+      "display": "Colitis in enterohaemorrhagic Escherichia coli infection"
+    },
+    {
+      "code": "2A3Z",
+      "display": "preleukaemic syndrome"
+    },
+    {
+      "code": "1A03.Y",
+      "display": "EAEC - [Enteroaggregative Escherichia coli] infection"
+    },
+    {
+      "code": "1A03.Z",
+      "display": "Escherichia coli enteritis, not otherwise specified"
+    },
+    {
+      "code": "2B53",
+      "display": "Fibroblastic or myofibroblastic tumour, primary site"
+    },
+    {
+      "code": "2E65.3",
+      "display": "Ductal carcinoma in situ of breast, comedo subtype"
+    },
+    {
+      "code": "2E65.4",
+      "display": "lobular with intraductal carcinoma in situ"
+    },
+    {
+      "code": "2A20.02",
+      "display": "Chronic myelogenous leukaemia, t(9:22)(q34; q11)"
+    },
+    {
+      "code": "2A20.01",
+      "display": "Chronic myelogenous leukaemia, Philadelphia chromosome (Ph1) positive"
+    },
+    {
+      "code": "2A20.00",
+      "display": "Chronic myelogenous leukaemia with blast crisis"
+    },
+    {
+      "code": "2A20.Z",
+      "display": "Non mast cell myeloproliferative neoplasms"
+    },
+    {
+      "code": "2E68",
+      "display": "carcinoma in situ of urinary bladder"
+    },
+    {
+      "code": "2B54",
+      "display": "Undifferentiated pleomorphic sarcoma, primary site"
+    },
+    {
+      "code": "1B12.Y",
+      "display": "Tuberculosis of adenoids, with bacteriological and histological confirmation"
+    },
+    {
+      "code": "2A60.5",
+      "display": "agranular CD4+ NK leukaemia"
+    },
+    {
+      "code": "2A60.33",
+      "display": "Acute myelomonocytic leukaemia in complete remission"
+    },
+    {
+      "code": "2A60.4Z",
+      "display": "Myeloid proliferation associated with Down syndrome"
+    },
+    {
+      "code": "2A60.34",
+      "display": "AML M5b"
+    },
+    {
+      "code": "2A60.35",
+      "display": "Acute erythroid leukaemia in complete remission"
+    },
+    {
+      "code": "2E2Z",
+      "display": "Secondary carcinoma of unspecified site"
+    },
+    {
+      "code": "2B67",
+      "display": "Malignant neoplasms of parotid gland"
+    },
+    {
+      "code": "1A62.Z",
+      "display": "late tertiary syphilis"
+    },
+    {
+      "code": "1A07",
+      "display": "Typhoid fever"
+    },
+    {
+      "code": "3B10",
+      "display": "Hereditary factor VIII deficiency"
+    },
+    {
+      "code": "3B50.0",
+      "display": "Congenital alpha2 antiplasmin deficiency"
+    },
+    {
+      "code": "3B11",
+      "display": "Hereditary factor IX deficiency"
+    },
+    {
+      "code": "3B50.Y",
+      "display": "Excessive release of tPA - [tissue-type plasminogen activator]"
+    },
+    {
+      "code": "3B50.1",
+      "display": "Congenital PAI-1 - [plasminogen activator inhibitor type 1] deficiency"
+    },
+    {
+      "code": "3B12",
+      "display": "Von Willebrand disease type 3"
+    },
+    {
+      "code": "2E08",
+      "display": "Malignant metastasis neoplasm involving skin of abdominal wall"
+    },
+    {
+      "code": "3A50.02",
+      "display": "Alpha thalassaemia intermedia"
+    },
+    {
+      "code": "3A50.00",
+      "display": "Heterozygous non-deletional alpha thalassaemia (αTα/αα and ααT/αα included)"
+    },
+    {
+      "code": "3A50.01",
+      "display": "Haemoglobin Constant Spring"
+    },
+    {
+      "code": "2E09",
+      "display": "Malignant neoplasm metastasis in peripheral nervous system"
+    },
+    {
+      "code": "2E0Y",
+      "display": "orbit metastasis"
+    },
+    {
+      "code": "2B55",
+      "display": "Rhabdomyosarcoma, primary site"
+    },
+    {
+      "code": "3A00.3",
+      "display": "Acquired iron deficiency anaemia due to increased requirement in pregnancy"
+    },
+    {
+      "code": "3A00.Y",
+      "display": "microcytic anaemia NOS"
+    },
+    {
+      "code": "3A02.3",
+      "display": "Megaloblastic anaemia due to decreased intestinal absorption of folate"
+    },
+    {
+      "code": "3A02.4",
+      "display": "megaloblastic anaemia due to drug-induced folate deficiency"
+    },
+    {
+      "code": "1A08",
+      "display": "Colitis due to paratyphoid fever C"
+    },
+    {
+      "code": "3A01.3",
+      "display": "Vitamin B12 deficiency anaemia due to intrinsic factor deficiency"
+    },
+    {
+      "code": "3A02.Y",
+      "display": "Tropical macrocytic anaemia"
+    },
+    {
+      "code": "3A20.2",
+      "display": "Autoimmune haemolytic anaemia, mixed type, cold and warm"
+    },
+    {
+      "code": "3A01.4",
+      "display": "Acquired megaloblastic anaemia due to vitamin B12 deficiency secondary to intestinal disease"
+    },
+    {
+      "code": "3A20.0",
+      "display": "acute Lederer haemolytic anaemia"
+    },
+    {
+      "code": "3A10.1",
+      "display": "Haemolytic anaemia due to adenosine deaminase excess"
+    },
+    {
+      "code": "3A20.1",
+      "display": "cold hemagglutinin disease"
+    },
+    {
+      "code": "3A10.0",
+      "display": "Haemolytic anaemias due to hexose monophosphate shunt or glutathione metabolism anomalies"
+    },
+    {
+      "code": "3A21.2",
+      "display": "Glomerular disorders in haemolytic uraemic syndrome"
+    },
+    {
+      "code": "3A10.2",
+      "display": "Hereditary pyropoikilocytosis"
+    },
+    {
+      "code": "3A21.1",
+      "display": "Neoplastic microangiopathic haemolytic anaemia"
+    },
+    {
+      "code": "3A21.0",
+      "display": "nocturnal paroxysmal haemoglobinaemia"
+    },
+    {
+      "code": "3A50.4",
+      "display": "Hereditary persistence of fetal haemoglobin, non-deletional"
+    },
+    {
+      "code": "2E65.5",
+      "display": "Paget disease of nipple"
+    },
+    {
+      "code": "2E67.0",
+      "display": "endometrial carcinoma in situ"
+    },
+    {
+      "code": "2E67.1",
+      "display": "vulvar carcinoma in situ"
+    },
+    {
+      "code": "2E67.2",
+      "display": "Carcinoma in situ of vagina"
+    },
+    {
+      "code": "2C10",
+      "display": "Malignant neoplasm of pancreas"
+    },
+    {
+      "code": "3B81.51",
+      "display": "Epithelial cyst of spleen"
+    },
+    {
+      "code": "3B81.5Y",
+      "display": "Other specified splenic cyst"
+    },
+    {
+      "code": "3B81.50",
+      "display": "Pseudocyst of spleen"
+    },
+    {
+      "code": "3B81.7",
+      "display": "Infection of spleen"
+    },
+    {
+      "code": "3B81.6",
+      "display": "Subcapsular splenic haemorrhage"
+    },
+    {
+      "code": "2B65.0",
+      "display": "Salivary gland-type carcinoma of palate"
+    },
+    {
+      "code": "2B65.1",
+      "display": "Squamous cell carcinoma of palate"
+    },
+    {
+      "code": "2B65.Y",
+      "display": "Carcinoma of palate"
+    },
+    {
+      "code": "2A61",
+      "display": "Mixed phenotype acute leukaemias, T and myeloid, not elsewhere classified"
+    },
+    {
+      "code": "1A09",
+      "display": "Infections due to other Salmonella"
+    },
+    {
+      "code": "2B66.0",
+      "display": "Squamous cell carcinoma of other or unspecified parts of mouth"
+    },
+    {
+      "code": "2B53.0",
+      "display": "fibromyxosarcoma of unspecified site"
+    },
+    {
+      "code": "2B53.1",
+      "display": "Fibroblastic or myofibroblastic tumour of skin"
+    },
+    {
+      "code": "2B53.Y",
+      "display": "pigmented dermatofibrosarcoma"
+    },
+    {
+      "code": "2B66.Y",
+      "display": "Other specified malignant neoplasms of other or unspecified parts of mouth"
+    },
+    {
+      "code": "2B66.Z",
+      "display": "primary malignant neoplasm of oral cavity"
+    },
+    {
+      "code": "3B21",
+      "display": "Haemorrhagic disorder due to circulating anticoagulants or coagulation factors inhibitors"
+    },
+    {
+      "code": "3B22",
+      "display": "Acquired factor XIII deficiency"
+    },
+    {
+      "code": "3B20",
+      "display": "acquired fibrinogenopenia"
+    },
+    {
+      "code": "2E65.Y",
+      "display": "Solid papillary carcinoma in situ of breast"
+    },
+    {
+      "code": "2E65.Z",
+      "display": "Breast cancer in situ"
+    },
+    {
+      "code": "2A20.03",
+      "display": "Naegeli-type monocytic leukaemia"
+    },
+    {
+      "code": "2A20.0Y",
+      "display": "chronic myeloid leukaemia, BCR-ABL-positive in complete remission"
+    },
+    {
+      "code": "2A20.0Z",
+      "display": "chronic myeloid leukaemia, BCR-ABL-positive without mention of remission"
+    },
+    {
+      "code": "2E69",
+      "display": "Carcinoma in situ of other or unspecified urinary organs"
+    },
+    {
+      "code": "2B54.0",
+      "display": "malignant fibrous histiocytoma of unspecified site"
+    },
+    {
+      "code": "2B54.Y",
+      "display": "Undifferentiated pleomorphic sarcoma, other specified primary site"
+    },
+    {
+      "code": "2B54.1",
+      "display": "Undifferentiated pleomorphic sarcoma of retroperitoneum or peritoneum"
+    },
+    {
+      "code": "1A81.Y",
+      "display": "Chlamydial colitis"
+    },
+    {
+      "code": "1A81.1",
+      "display": "Male chlamydial pelviperitonitis"
+    },
+    {
+      "code": "2A60.Y",
+      "display": "Other specified acute myeloid leukaemias and related precursor neoplasms"
+    },
+    {
+      "code": "1A81.0",
+      "display": "Chlamydial cervicitis"
+    },
+    {
+      "code": "2A60.Z",
+      "display": "Acute myeloid leukaemias and related precursor neoplasms"
+    },
+    {
+      "code": "2A60.36",
+      "display": "Acute megakaryoblastic leukaemia in complete remission"
+    },
+    {
+      "code": "2A60.37",
+      "display": "Acute basophilic leukaemia"
+    },
+    {
+      "code": "1B41.1",
+      "display": "Acute rheumatic endocarditis"
+    },
+    {
+      "code": "1B41.0",
+      "display": "acute rheumatic bacterial pericardium inflammation"
+    },
+    {
+      "code": "2A60.38",
+      "display": "Acute myelofibrosis in complete remission"
+    },
+    {
+      "code": "1B41.2",
+      "display": "acute rheumatic toxic myocarditis"
+    },
+    {
+      "code": "1A07.Z",
+      "display": "enteric fever NOS"
+    },
+    {
+      "code": "1A07.0",
+      "display": "typhoperitonitis"
+    },
+    {
+      "code": "1A07.Y",
+      "display": "Typhoid colitis"
+    },
+    {
+      "code": "3A00.01",
+      "display": "chronic haemorrhagic anaemia"
+    },
+    {
+      "code": "3A00.0Z",
+      "display": "haemorrhagic anaemia"
+    },
+    {
+      "code": "3B10.Y",
+      "display": "Other specified hereditary factor VIII deficiency"
+    },
+    {
+      "code": "3B10.1",
+      "display": "Hereditary factor VIII deficiency with anti-factor VIII inhibitor"
+    },
+    {
+      "code": "3B10.0",
+      "display": "Symptomatic form of haemophilia A in female carriers"
+    },
+    {
+      "code": "3B50.Z",
+      "display": "Inherited fibrinolytic defects"
+    },
+    {
+      "code": "3B11.Y",
+      "display": "Other specified hereditary factor IX deficiency"
+    },
+    {
+      "code": "3B11.Z",
+      "display": "intravascular clotting defect"
+    },
+    {
+      "code": "3B11.0",
+      "display": "Symptomatic form of haemophilia B in female carriers"
+    },
+    {
+      "code": "3A50.03",
+      "display": "Haemoglobin Bart hydrops fetalis"
+    },
+    {
+      "code": "3A50.0Y",
+      "display": "Alpha thalassaemia myelodysplastic syndrome"
+    },
+    {
+      "code": "3A50.0Z",
+      "display": "alpha thalassaemia syndrome"
+    },
+    {
+      "code": "2B80",
+      "display": "Malignant neoplasms of small intestine"
+    },
+    {
+      "code": "2B81",
+      "display": "Malignant neoplasms of appendix"
+    },
+    {
+      "code": "2B90-2B9Y",
+      "display": "Malignant neoplasms of large intestine"
+    },
+    {
+      "code": "1A94",
+      "display": "Anogenital herpes simplex infection"
+    },
+    {
+      "code": "2B55.2",
+      "display": "Rhabdomyosarcoma of male genital organs"
+    },
+    {
+      "code": "2B55.0",
+      "display": "Rhabdomyosarcoma of the oral cavity or pharynx"
+    },
+    {
+      "code": "2B55.1",
+      "display": "Alveolar rhabdomyosarcoma"
+    },
+    {
+      "code": "3A00.Z",
+      "display": "Fe - [iron] deficiency anemia NOS"
+    },
+    {
+      "code": "3A02.Z",
+      "display": "Folic acid deficiency anaemia NOS"
+    },
+    {
+      "code": "3A01.5",
+      "display": "Megaloblastic anaemia due to drug-induced vitamin B12 deficiency"
+    },
+    {
+      "code": "3A20.3",
+      "display": "Donath-Landsteiner syndrome"
+    },
+    {
+      "code": "3A10.3",
+      "display": "Familial pseudohyperkalaemia, Cardiff type"
+    },
+    {
+      "code": "1A0Y",
+      "display": "Neonatal bacterial intestinal infection"
+    },
+    {
+      "code": "3A10.0Z",
+      "display": "anaemia due to other disorders of glutathione metabolism"
+    },
+    {
+      "code": "3A10.00",
+      "display": "anaemia due to haemolytic nonspherocytic (hereditary), type 1"
+    },
+    {
+      "code": "3A10.0Y",
+      "display": "anaemia due to 6-phosphogluconate dehydrogenase deficiency"
+    },
+    {
+      "code": "3A21.Y",
+      "display": "Atypical haemolytic uraemic syndrome with anti-factor H antibodies"
+    },
+    {
+      "code": "3A50.Y",
+      "display": "Thalassaemia minor"
+    },
+    {
+      "code": "2E67.3",
+      "display": "Carcinoma in situ of other or unspecified female genital organs"
+    },
+    {
+      "code": "2E67.2Z",
+      "display": "Squamous cell carcinoma in situ of vagina"
+    },
+    {
+      "code": "2E67.22",
+      "display": "severe vaginal dysplasia, NEC"
+    },
+    {
+      "code": "2E67.2Y",
+      "display": "Other specified carcinoma in situ of vagina"
+    },
+    {
+      "code": "3B81.5Z",
+      "display": "Splenic cyst or pseudocyst"
+    },
+    {
+      "code": "2C11",
+      "display": "Malignant neoplasms of other or ill-defined digestive organs"
+    },
+    {
+      "code": "3B81.71",
+      "display": "splenic abscess"
+    },
+    {
+      "code": "3B81.7Y",
+      "display": "Other specified infection of spleen"
+    },
+    {
+      "code": "3B81.70",
+      "display": "septic spleen"
+    },
+    {
+      "code": "2B67.1",
+      "display": "Squamous cell carcinoma of parotid gland"
+    },
+    {
+      "code": "2B67.0",
+      "display": "Acinar cell carcinoma of parotid gland"
+    },
+    {
+      "code": "2B67.Y",
+      "display": "Other specified malignant neoplasms of parotid gland"
+    },
+    {
+      "code": "2B65.Z",
+      "display": "malignant neoplasm of upper or lower labial sulcus"
+    },
+    {
+      "code": "1A09.Y",
+      "display": "Pneumonia due to salmonella infection"
+    },
+    {
+      "code": "1A09.Z",
+      "display": "Sepsis due to Salmonella infection with septic shock"
+    },
+    {
+      "code": "2A70-2A7Z",
+      "display": "Precursor lymphoid neoplasms"
+    },
+    {
+      "code": "1A09.0",
+      "display": "salmonellosis"
+    },
+    {
+      "code": "2B53.Z",
+      "display": "Fibroblastic or myofibroblastic tumour, primary site"
+    },
+    {
+      "code": "2B68",
+      "display": "Malignant neoplasms of submandibular or sublingual glands"
+    },
+    {
+      "code": "3A01.Y",
+      "display": "Addison anaemia"
+    },
+    {
+      "code": "3B2Y",
+      "display": "Acquired stable factor deficiency"
+    },
+    {
+      "code": "2E6A",
+      "display": "Carcinoma in situ of the eye or ocular adnexa"
+    },
+    {
+      "code": "2A80-2A8Z",
+      "display": "Mature B-cell neoplasms"
+    },
+    {
+      "code": "2B54.Z",
+      "display": "Undifferentiated pleomorphic sarcoma, primary site"
+    },
+    {
+      "code": "2E6B",
+      "display": "Carcinoma in situ of thyroglossal duct"
+    },
+    {
+      "code": "1A81.Z",
+      "display": "other sexually transmitted chlamydial diseases"
+    },
+    {
+      "code": "1B41.10",
+      "display": "Rheumatic aortitis"
+    },
+    {
+      "code": "2A60.39",
+      "display": "Myeloid sarcoma in complete remission"
+    },
+    {
+      "code": "1B41.1Z",
+      "display": "Acute rheumatic valvulitis"
+    },
+    {
+      "code": "2A60.3Y",
+      "display": "Acute myeloid leukaemia, NOS by criteria of other types in complete remission"
+    },
+    {
+      "code": "1B41.Y",
+      "display": "Acute rheumatic coronary arteritis"
+    },
+    {
+      "code": "1B41.1Y",
+      "display": "Active or acute tricuspid endocarditis"
+    },
+    {
+      "code": "1B41.Z",
+      "display": "acute RHD - [rheumatic heart disease]"
+    },
+    {
+      "code": "1A0Z",
+      "display": "Phlegmonous colitis"
+    },
+    {
+      "code": "3B10.Z",
+      "display": "Deficiency factor VIII with functional defect"
+    },
+    {
+      "code": "3B61",
+      "display": "Thrombophilia"
+    },
+    {
+      "code": "3A01.3Z",
+      "display": "Acquired megaloblastic anaemias due to vitamin B12 deficiency secondary to intrinsic factor deficiency"
+    },
+    {
+      "code": "3A01.30",
+      "display": "Pernicious anaemia associated with other autoimmune disorders"
+    },
+    {
+      "code": "3A01.3Y",
+      "display": "Vitamin B12 deficiency anaemia associated with total gastrectomy"
+    },
+    {
+      "code": "3A21.Z",
+      "display": "acquired haemolytic anaemia, non-immune NOS"
+    },
+    {
+      "code": "3A50.Z",
+      "display": "thalassemia variants"
+    },
+    {
+      "code": "2E67.11",
+      "display": "Extramammary Paget disease of vulva"
+    },
+    {
+      "code": "2E67.12",
+      "display": "DVIN [Differentiated vulvar intraepithelial neoplasia]"
+    },
+    {
+      "code": "2E67.13",
+      "display": "High grade squamous intraepithelial lesion of vulva NOS"
+    },
+    {
+      "code": "2C10.0",
+      "display": "Intraductal papillary-mucinous carcinoma of pancreas"
+    },
+    {
+      "code": "2C10.Y",
+      "display": "Pancreatoblastoma"
+    },
+    {
+      "code": "2C10.1",
+      "display": "Increased secretion from endocrine pancreas of pancreatic polypeptide"
+    },
+    {
+      "code": "1A94.1",
+      "display": "Herpetic proctitis"
+    },
+    {
+      "code": "1A94.0",
+      "display": "Herpes simplex infection of male genital tract NOS"
+    },
+    {
+      "code": "1A94.Z",
+      "display": "anogenital HSV - [herpes simplex virus] infection"
+    },
+    {
+      "code": "3B81.8",
+      "display": "Torsion of spleen"
+    },
+    {
+      "code": "2B55.Y",
+      "display": "Myosarcoma of overlapping lesion of corpus uteri"
+    },
+    {
+      "code": "2B55.Z",
+      "display": "Rhabdomyosarcoma, primary site"
+    },
+    {
+      "code": "3A03",
+      "display": "Other nutritional or metabolic anaemias"
+    },
+    {
+      "code": "3B21.0",
+      "display": "Haemorrhage due to thrombin inhibitor other than heparin"
+    },
+    {
+      "code": "3B21.1",
+      "display": "Haemorrhage due to factor Xa inhibitor"
+    },
+    {
+      "code": "3B21.Y",
+      "display": "Haemorrhagic disorder due to increase in anti-XIa"
+    },
+    {
+      "code": "3A01.Z",
+      "display": "Megaloblastic anaemia due to vitamin B12 deficiency"
+    },
+    {
+      "code": "3A20.4",
+      "display": "Lymphocyte passenger syndrome, following organ transplantation"
+    },
+    {
+      "code": "3A10.Y",
+      "display": "Atypical haemolytic uraemic syndrome with thrombomodulin anomaly"
+    },
+    {
+      "code": "2E67.4",
+      "display": "PIN - [penile intraepithelial neoplasia]"
+    },
+    {
+      "code": "2E67.5",
+      "display": "carcinoma in situ prostate"
+    },
+    {
+      "code": "3B81.9",
+      "display": "fibrotic spleen"
+    },
+    {
+      "code": "3B81.7Z",
+      "display": "interstitial splenitis"
+    },
+    {
+      "code": "1A95",
+      "display": "Anogenital warts"
+    },
+    {
+      "code": "2B67.Z",
+      "display": "primary malignant neoplasm of parotid gland"
+    },
+    {
+      "code": "2A60.3Z",
+      "display": "AML - [Acute myeloid leukaemia]"
+    },
+    {
+      "code": "2B69",
+      "display": "Malignant neoplasms of tonsil"
+    },
+    {
+      "code": "2A70",
+      "display": "Precursor B-lymphoblastic neoplasms"
+    },
+    {
+      "code": "2A7Z",
+      "display": "Precursor lymphoid neoplasms, unspecified"
+    }
+  ]
+}

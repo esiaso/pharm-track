@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "encounter-status-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/encounter-status-vs",
+  "name": "EncounterStatusVS",
+  "title": "Status ValueSet",
+  "status": "draft",
+  "experimental": false,
+  "description": "ValueSet binding for Encounter.status in Encounter.",
+  "compose": {
+    "include": [
+      {
+        "system": "http://hl7.org/fhir/encounter-status"
+      }
+    ]
+  }
+}

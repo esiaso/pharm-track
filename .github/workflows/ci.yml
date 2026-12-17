@@ -76,7 +76,7 @@ jobs:
           retention-days: 7
 
   fhir:
-    # PharmTrack's sample FHIR resources against the Kenya DHA ePrescription guide (vendored in apps/api/fhir/ke-erx),
+    # PharmTrack's sample FHIR resources against the Kenya DHA guides, Kenya Core and ePrescription (vendored in apps/api/fhir/ke-core and ke-erx), each against its own guide,
     # with the official HL7 validator. Terminology is checked locally (-tx n/a): the DHA product list has no codes to check.
     runs-on: ubuntu-latest
     env:
@@ -107,15 +107,18 @@ jobs:
         shell: bash # -o pipefail, so the validator's exit status survives tee
         run: |
           [ -f ~/validator_cli.jar ] || curl -fsSL -o ~/validator_cli.jar "https://github.com/hapifhir/org.hl7.fhir.core/releases/download/$VALIDATOR_VERSION/validator_cli.jar"
-          java -jar ~/validator_cli.jar -version 4.0.1 -ig fhir/ke-erx -tx n/a -level errors "$RUNNER_TEMP"/fhir-samples/*.json -output "$RUNNER_TEMP/validation.json" | tee "$RUNNER_TEMP/validation.txt"
+          # One run per guide: the two guides publish some of the same code systems.
+          for guide in ke-core ke-erx; do
+            java -jar ~/validator_cli.jar -version 4.0.1 -ig "fhir/$guide" -tx n/a -level errors "$RUNNER_TEMP/fhir-samples/$guide"/*.json -output "$RUNNER_TEMP/validation-$guide.json" | tee "$RUNNER_TEMP/validation-$guide.txt"
+          done
       - name: Upload the validation results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: fhir-validation
           path: |
-            ${{ runner.temp }}/validation.json
-            ${{ runner.temp }}/validation.txt
+            ${{ runner.temp }}/validation-*.json
+            ${{ runner.temp }}/validation-*.txt
             ${{ runner.temp }}/fhir-samples/
           retention-days: 7
 

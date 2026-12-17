@@ -1,0 +1,72 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "patient-ethnicity-extension",
+  "url": "https://fhir.dha.go.ke/core/StructureDefinition/patient-ethnicity-extension",
+  "name": "PatientEthnicityExtension",
+  "title": "Patient Ethnicity Extension",
+  "status": "active",
+  "description": "Extension to capture patient ethnicity using a CodeableConcept from NZ ethnic-group-level-4 code system.",
+  "fhirVersion": "4.0.1",
+  "kind": "complex-type",
+  "abstract": false,
+  "context": [
+    {
+      "type": "element",
+      "expression": "Element"
+    }
+  ],
+  "type": "Extension",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Extension",
+        "path": "Extension",
+        "short": "Patient Ethnicity Extension",
+        "definition": "Extension to capture patient ethnicity using a CodeableConcept from NZ ethnic-group-level-4 code system."
+      },
+      {
+        "id": "Extension.extension",
+        "path": "Extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.url",
+        "path": "Extension.url",
+        "fixedUri": "https://fhir.dha.go.ke/core/StructureDefinition/patient-ethnicity-extension"
+      },
+      {
+        "id": "Extension.value[x]",
+        "path": "Extension.value[x]",
+        "slicing": {
+          "discriminator": [
+            {
+              "type": "type",
+              "path": "$this"
+            }
+          ],
+          "ordered": false,
+          "rules": "open"
+        },
+        "min": 1
+      },
+      {
+        "id": "Extension.value[x]:valueCodeableConcept",
+        "path": "Extension.value[x]",
+        "sliceName": "valueCodeableConcept",
+        "min": 1,
+        "max": "1",
+        "type": [
+          {
+            "code": "CodeableConcept"
+          }
+        ],
+        "binding": {
+          "strength": "required",
+          "valueSet": "https://fhir.dha.go.ke/terminology/ValueSet/nz-ethnic-group-level-4-vs"
+        }
+      }
+    ]
+  }
+}

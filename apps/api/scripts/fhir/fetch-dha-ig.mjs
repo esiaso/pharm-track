@@ -1,25 +1,33 @@
 #!/usr/bin/env node
 /**
- * Refreshes the vendored copy of the Kenya DHA ePrescription implementation
- * guide (ke.fhir.eprescription) from the DHA FHIR server, and regenerates the
- * code lookups PharmTrack's FHIR mappers use.
+ * Refreshes the vendored copies of the Kenya DHA implementation guides
+ * PharmTrack conforms to, from the DHA FHIR server, and regenerates the code
+ * lookups PharmTrack's FHIR mappers use:
  *
- *   node scripts/fhir/fetch-dha-ig.mjs [--base https://fhir.dha.go.ke/erx]
+ * - Kenya Core (ke.fhir.core, https://fhir.dha.go.ke/core): AllergyIntolerance,
+ *   DetectedIssue, Communication, Measure, MeasureReport, and the core profiles
+ *   other SynergyOne systems use (Encounter, Observation, Procedure,
+ *   DiagnosticReport…).
+ * - Kenya ePrescription (ke.fhir.eprescription, https://fhir.dha.go.ke/erx):
+ *   Medication, MedicationRequest, MedicationDispense, Provenance.
  *
- * Writes:
- * - fhir/ke-erx/*.json   every conformance resource the guide lists (profiles,
+ *   node scripts/fhir/fetch-dha-ig.mjs [--server https://fhir.dha.go.ke]
+ *
+ * Writes, for each guide (<dir> is ke-core or ke-erx):
+ * - fhir/<dir>/*.json    every conformance resource the guide lists (profiles,
  *                        extensions, code systems, value sets, naming systems,
  *                        search parameters, the CapabilityStatement), for the
  *                        conformance tests and the HL7 validator in CI.
- * - fhir/ke-erx-examples/*.json  the guide's valid examples, and in invalid/
+ * - fhir/<dir>-examples/*.json  the guide's valid examples, and in invalid/
  *                        its deliberately invalid ones (the checker must
  *                        reject those).
- * - src/fhir/dha/terminology.generated.ts  code → display for the code systems
- *                        the mappers look up (routes, dosage forms, active
- *                        ingredients, manifestations, schedules).
+ * and src/fhir/dha/terminology.generated.ts: code → display for the code
+ * systems the mappers look up (routes, dosage forms, active ingredients,
+ * manifestations, schedules, clinical and verification statuses).
  *
- * The guide is CC-BY-4.0 (Digital Health Agency, Kenya). Its terminology
- * comes from the Pharmacy and Poisons Board via Open Concept Lab.
+ * Kenya Core is CC0-1.0 and the ePrescription guide CC-BY-4.0 (Digital Health
+ * Agency, Kenya). Their medicines terminology comes from the Pharmacy and
+ * Poisons Board via Open Concept Lab.
  */
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -27,13 +35,17 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const args = process.argv.slice(2);
-const base = (args[args.indexOf('--base') + 1] && args.includes('--base') ? args[args.indexOf('--base') + 1] : 'https://fhir.dha.go.ke/erx').replace(/\/+$/, '');
-const out = join(root, 'fhir', 'ke-erx');
-const examples = join(root, 'fhir', 'ke-erx-examples');
+const flag = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
+const server = (flag('--server') ?? 'https://fhir.dha.go.ke').replace(/\/+$/, '');
 
-async function get(path) {
+const GUIDES = [
+  { path: 'erx', ig: 'ke.fhir.eprescription', dir: 'ke-erx' },
+  { path: 'core', ig: 'ke.fhir.core', dir: 'ke-core' },
+];
+
+async function get(base, path) {
   const res = await fetch(`${base}/${path}`, { headers: { accept: 'application/fhir+json' } });
-  if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
+  if (!res.ok) throw new Error(`${base}/${path}: HTTP ${res.status}`);
   return res.json();
 }
 
@@ -46,39 +58,57 @@ function clean(r) {
   return r;
 }
 
-const ig = clean(await get('ImplementationGuide/ke.fhir.eprescription'));
-await rm(out, { recursive: true, force: true });
-await rm(examples, { recursive: true, force: true });
-await mkdir(out, { recursive: true });
-await writeFile(join(out, 'ImplementationGuide-ke.fhir.eprescription.json'), JSON.stringify(ig, null, 2) + '\n');
-
 const systems = {};
+const versions = [];
 let n = 0;
-for (const entry of ig.definition.resource) {
-  const ref = entry.reference.reference;
-  const [type] = ref.split('/');
-  const r = clean(await get(ref));
-  const isExample = entry.exampleBoolean === true || !!entry.exampleCanonical;
-  const dir = !isExample ? out : /invalid/i.test(ref) ? join(examples, 'invalid') : examples;
-  await mkdir(dir, { recursive: true });
-  await writeFile(join(dir, `${ref.replace('/', '-')}.json`), JSON.stringify(r, null, 2) + '\n');
+for (const g of GUIDES) {
+  const base = `${server}/${g.path}`;
+  const out = join(root, 'fhir', g.dir);
+  const examples = join(root, 'fhir', `${g.dir}-examples`);
+  const ig = clean(await get(base, `ImplementationGuide/${g.ig}`));
+  versions.push(`${g.ig} ${ig.version}`);
+  await rm(out, { recursive: true, force: true });
+  await rm(examples, { recursive: true, force: true });
+  await mkdir(out, { recursive: true });
+  await writeFile(join(out, `ImplementationGuide-${g.ig}.json`), JSON.stringify(ig, null, 2) + '\n');
   n++;
-  if (type === 'CodeSystem' && Array.isArray(r.concept)) systems[r.id] = { url: r.url, concepts: Object.fromEntries(r.concept.map((c) => [c.code, c.display ?? c.code])) };
+  for (const entry of ig.definition.resource) {
+    const ref = entry.reference.reference;
+    const [type] = ref.split('/');
+    const r = clean(await get(base, ref));
+    const isExample = entry.exampleBoolean === true || !!entry.exampleCanonical;
+    const dir = !isExample ? out : /invalid/i.test(ref) ? join(examples, 'invalid') : examples;
+    await mkdir(dir, { recursive: true });
+    await writeFile(join(dir, `${ref.replace('/', '-')}.json`), JSON.stringify(r, null, 2) + '\n');
+    n++;
+    if (type === 'CodeSystem' && Array.isArray(r.concept) && !systems[r.id]) systems[r.id] = { url: r.url, concepts: Object.fromEntries(r.concept.map((c) => [c.code, c.display ?? c.code])) };
+  }
 }
 
-const wanted = ['route-of-administration-cs', 'formulation-cs', 'active-components-cs', 'manifestation-cs', 'additional-instruction-cs', 'medication-dispense-status-reason-cs', 'medication-request-status-reason-cs', 'controlled-substance-schedule'];
+const wanted = [
+  'route-of-administration-cs',
+  'formulation-cs',
+  'active-components-cs',
+  'manifestation-cs',
+  'additional-instruction-cs',
+  'medication-dispense-status-reason-cs',
+  'medication-request-status-reason-cs',
+  'controlled-substance-schedule',
+  'condition-clinical-status-cs',
+  'condition-verification-status-cs',
+];
 const lines = [
   '/* eslint-disable */',
-  `// Generated by scripts/fhir/fetch-dha-ig.mjs from ${base} (Kenya ePrescription IG ${ig.version}). Do not edit.`,
+  `// Generated by scripts/fhir/fetch-dha-ig.mjs from ${server} (${versions.join(', ')}). Do not edit.`,
   '// Terminology: MOH Kenya / Pharmacy and Poisons Board via Open Concept Lab, as published by the Digital Health Agency.',
   '',
   'export const DHA_CODE_SYSTEMS: Record<string, { url: string; concepts: Record<string, string> }> = {',
 ];
 for (const id of wanted) {
-  if (!systems[id]) throw new Error(`Code system ${id} is not in the guide.`);
+  if (!systems[id]) throw new Error(`Code system ${id} is in neither guide.`);
   lines.push(`  ${JSON.stringify(id)}: { url: ${JSON.stringify(systems[id].url)}, concepts: ${JSON.stringify(systems[id].concepts)} },`);
 }
 lines.push('};', '');
 await mkdir(join(root, 'src', 'fhir', 'dha'), { recursive: true });
 await writeFile(join(root, 'src', 'fhir', 'dha', 'terminology.generated.ts'), lines.join('\n'));
-console.log(`Saved ${n + 1} resources to fhir/ke-erx and fhir/ke-erx-examples, and ${wanted.length} code systems to src/fhir/dha/terminology.generated.ts`);
+console.log(`Saved ${n} resources to fhir/ (${versions.join(', ')}), and ${wanted.length} code systems to src/fhir/dha/terminology.generated.ts`);

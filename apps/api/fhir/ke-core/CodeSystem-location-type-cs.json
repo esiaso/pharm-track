@@ -1,0 +1,111 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "location-type-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/location-type-cs",
+  "name": "LocationTypeCS",
+  "title": "Location Type",
+  "status": "active",
+  "experimental": false,
+  "description": "Location Type Code Systems",
+  "caseSensitive": false,
+  "content": "complete",
+  "count": 24,
+  "concept": [
+    {
+      "code": "WARD",
+      "display": "Ward"
+    },
+    {
+      "code": "OUTPATIENT-CLINIC",
+      "display": "Outpatient Clinic"
+    },
+    {
+      "code": "INPATIENT-WARD",
+      "display": "Inpatient Ward"
+    },
+    {
+      "code": "OPERATING-THEATRE",
+      "display": "Operating Theatre"
+    },
+    {
+      "code": "RADIOLOGY",
+      "display": "Radiology"
+    },
+    {
+      "code": "EMERGENCY-DEPARTMENT",
+      "display": "Emergency Department"
+    },
+    {
+      "code": "LABORATORY",
+      "display": "Laboratory"
+    },
+    {
+      "code": "HIGH-DEPENDENCY-UNIT",
+      "display": "High Dependency Unit"
+    },
+    {
+      "code": "INTENSIVE-CARE-UNIT",
+      "display": "Intensive Care Unit"
+    },
+    {
+      "code": "MATERNITY-WARD",
+      "display": "Maternity Ward"
+    },
+    {
+      "code": "PHARMACY",
+      "display": "Pharmacy"
+    },
+    {
+      "code": "NEONATAL-UNIT",
+      "display": "Neonatal Unit"
+    },
+    {
+      "code": "CONSULTATION-ROOM",
+      "display": "Consultation Room"
+    },
+    {
+      "code": "PAEDIATRIC-WARD",
+      "display": "Paediatric Ward"
+    },
+    {
+      "code": "DIALYSIS-UNIT",
+      "display": "Dialysis Unit"
+    },
+    {
+      "code": "PHYSIOTHERAPY-UNIT",
+      "display": "Physiotherapy Unit"
+    },
+    {
+      "code": "PROCEDURE-ROOM",
+      "display": "Procedure Room"
+    },
+    {
+      "code": "ISOLATION-WARD",
+      "display": "Isolation Ward"
+    },
+    {
+      "code": "MENTAL-HEALTH-UNIT",
+      "display": "Mental Health Unit"
+    },
+    {
+      "code": "BLOOD-BANK",
+      "display": "Blood Bank"
+    },
+    {
+      "code": "IMAGING-SUITE",
+      "display": "Imaging Suite"
+    },
+    {
+      "code": "REHABILITATION-UNIT",
+      "display": "Rehabilitation Unit"
+    },
+    {
+      "code": "COMMUNITY-OUTREACH-SITE",
+      "display": "Community Outreach Site"
+    },
+    {
+      "code": "HOME-CARE-LOCATION",
+      "display": "Home Care Location"
+    }
+  ]
+}

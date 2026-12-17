@@ -1,0 +1,27 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "claim-use-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/claim-use-cs",
+  "name": "ClaimUseCS",
+  "title": "Claim Use Code System",
+  "status": "active",
+  "experimental": false,
+  "description": "Codes for the intended use of a claim. Codes align with FHIR claim-use to allow required binding as a subset.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 3,
+  "concept": [
+    {
+      "code": "claim",
+      "display": "Claim"
+    },
+    {
+      "code": "preauthorization",
+      "display": "Preauthorization"
+    },
+    {
+      "code": "predetermination",
+      "display": "Predetermination"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "condition-severity",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/condition-severity",
+  "name": "ConditionSeverityVS",
+  "title": "Condition Severity ValueSet",
+  "status": "active",
+  "experimental": false,
+  "description": "Severity codes for Condition resources.",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/condition-severity-cs"
+      }
+    ]
+  }
+}

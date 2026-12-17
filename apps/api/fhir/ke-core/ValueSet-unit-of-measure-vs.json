@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "unit-of-measure-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/unit-of-measure-vs",
+  "name": "UnitOfMeasureVS",
+  "title": "Unit of Measure ValueSet",
+  "status": "active",
+  "experimental": false,
+  "description": "Codes for units of measure used in medication dosing, drawn from the MOH PPB unit of measure code system.",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/unit-of-measure-cs"
+      }
+    ]
+  }
+}

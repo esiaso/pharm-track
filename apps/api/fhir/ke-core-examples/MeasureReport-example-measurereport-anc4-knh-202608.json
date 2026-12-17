@@ -1,0 +1,60 @@
+{
+  "resourceType": "MeasureReport",
+  "id": "example-measurereport-anc4-knh-202608",
+  "meta": {
+    "profile": [
+      "https://fhir.dha.go.ke/core/StructureDefinition/kenya-core-measurereport|1.0.0"
+    ]
+  },
+  "identifier": [
+    {
+      "use": "official",
+      "type": {
+        "text": "MeasureReport Identifier"
+      },
+      "system": "https://fhir.sha.go.ke/fhir/identifier/measurereport",
+      "value": "MSRPT-ANC4-KNH-202608"
+    }
+  ],
+  "status": "complete",
+  "type": "summary",
+  "measure": "https://fhir.sha.go.ke/fhir/Measure/example-anc4-coverage",
+  "date": "2026-09-02",
+  "reporter": {
+    "reference": "Organization/example-organization-knh"
+  },
+  "period": {
+    "start": "2026-08-01",
+    "end": "2026-08-31"
+  },
+  "group": [
+    {
+      "population": [
+        {
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "count": 132
+        },
+        {
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "count": 180
+        }
+      ]
+    }
+  ]
+}

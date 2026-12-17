@@ -4,11 +4,16 @@
  * read-only facade for CliniTrack, the national health information exchange,
  * or other SynergyOne modules.
  *
- * Medication, MedicationRequest, MedicationDispense, AllergyIntolerance and
- * Provenance conform to the Kenya DHA ePrescription implementation guide
- * (ke.fhir.eprescription 0.1.0): each carries its DHA profile in
- * `meta.profile`, the DHA identifier systems, and DHA codes (generic products,
- * routes, dosage forms, active ingredients) where PharmTrack's values map.
+ * Every resource but AdverseEvent carries a Kenya DHA profile in
+ * `meta.profile`:
+ * - Kenya Core (ke.fhir.core 1.0.0): AllergyIntolerance, DetectedIssue (safety
+ *   alerts), Communication (messages to patients), Measure and MeasureReport
+ *   (the monthly pharmacy return).
+ * - Kenya ePrescription (ke.fhir.eprescription 0.1.0): Medication,
+ *   MedicationRequest, MedicationDispense and Provenance, which Kenya Core
+ *   does not profile.
+ * They use the DHA identifier systems and DHA codes (generic products, routes,
+ * dosage forms, active ingredients, statuses) where PharmTrack's values map.
  * See docs/FHIR.md for the mapping and what cannot conform yet.
  *
  * Code systems:
@@ -18,6 +23,7 @@
  */
 import { registeredFacility } from '../facilities/registry';
 import {
+  DHA_CORE_IG,
   DHA_CS,
   DHA_EXT,
   DHA_IG,
@@ -28,6 +34,8 @@ import {
   dhaManifestation,
   dhaRoute,
   dhaSchedule,
+  dhaStatus,
+  guideOf,
   isGenericProductCode,
   substitutionReason,
   timingCode,
@@ -59,6 +67,10 @@ const UCUM = 'http://unitsofmeasure.org';
 const T = 'http://terminology.hl7.org/CodeSystem';
 const PT_ITEM_SYSTEM = 'urn:synergyone:pharmtrack:prescription-item';
 const PT_LINE_SYSTEM = 'urn:synergyone:pharmtrack:dispense-line';
+const PT_ALERT_SYSTEM = 'urn:synergyone:pharmtrack:safety-alert';
+const PT_ALERT_TYPE_SYSTEM = 'urn:synergyone:pharmtrack:safety-alert-type';
+const PT_NOTIFICATION_SYSTEM = 'urn:synergyone:pharmtrack:notification';
+const PT_REPORT_SYSTEM = 'urn:synergyone:pharmtrack:report';
 
 function parseFacilities(raw: string | undefined): Record<string, FacilityIds> {
   if (!raw?.trim()) return {};
@@ -148,6 +160,8 @@ export interface ItemRow {
   quantityDispensed: Num;
   cancelledAt?: Date | null;
   refillSchedule?: RefillRow | null;
+  /** Safety alerts raised on this line (DetectedIssue ids), with the stage that raised them. */
+  safetyAlerts?: { id: string; stage: string }[] | null;
 }
 
 export interface DispenseLineRow {
@@ -416,6 +430,7 @@ export function toMedicationRequest(cfg: FhirConfig, rx: PrescriptionRow, item: 
     authoredOn: iso(rx.signedAt),
     requester: identifierRef('Practitioner', cfg.practitionerSystem, rx.prescriberId),
     dosageInstruction: [dosage(item)],
+    detectedIssue: (item.safetyAlerts ?? []).map((a) => ({ reference: `DetectedIssue/${a.id}` })),
     dispenseRequest: {
       validityPeriod: item.refillSchedule ? { start: iso(rx.signedAt), end: iso(item.refillSchedule.expiresAt) } : undefined,
       numberOfRepeatsAllowed: item.refillsAuthorised,
@@ -492,6 +507,8 @@ export function toMedicationDispense(cfg: FhirConfig, rx: PrescriptionRow, order
       line.substitutionNote && !reason ? { text: `Substituted: ${line.substitutionNote}` } : undefined,
     ],
     dosageInstruction: item ? [dosage(item)] : undefined,
+    // The alerts the pharmacist saw when verifying (prescribing alerts are on the MedicationRequest).
+    detectedIssue: (item?.safetyAlerts ?? []).filter((a) => a.stage === 'VERIFICATION').map((a) => ({ reference: `DetectedIssue/${a.id}` })),
     substitution: {
       wasSubstituted: !!line.substitutedFromDrugId,
       type: line.substitutedFromDrugId ? { coding: [{ system: `${T}/v3-substanceAdminSubstitution`, code: 'G', display: 'generic composition' }] } : undefined,
@@ -505,6 +522,20 @@ export function toMedicationDispense(cfg: FhirConfig, rx: PrescriptionRow, order
 const ALLERGY_CLINICAL: Record<string, string> = { ACTIVE: 'active', INACTIVE: 'inactive' };
 const ALLERGY_VERIFICATION: Record<string, string> = { UNCONFIRMED: 'unconfirmed', CONFIRMED: 'confirmed', REFUTED: 'refuted' };
 const REACTION_SEVERITY: Record<string, string> = { MILD: 'mild', MODERATE: 'moderate', SEVERE: 'severe', LIFE_THREATENING: 'severe' };
+const HL7_STATUS_DISPLAY: Record<string, string> = {
+  active: 'Active', inactive: 'Inactive', resolved: 'Resolved',
+  unconfirmed: 'Unconfirmed', confirmed: 'Confirmed', refuted: 'Refuted', 'entered-in-error': 'Entered in Error',
+};
+
+/** An allergy status as the DHA code (Kenya Core's binding) and the HL7 code (base FHIR). */
+function statusConcept(kind: 'clinical' | 'verification', code: string) {
+  return compact({
+    coding: [
+      dhaStatus(kind, code),
+      { system: `${T}/allergyintolerance-${kind}`, code, display: HL7_STATUS_DISPLAY[code] },
+    ],
+  });
+}
 
 /**
  * The substance: the drug's active ingredient(s) from the DHA list first (the
@@ -532,11 +563,10 @@ export function toAllergyIntolerance(cfg: FhirConfig, a: AllergyRow): FhirResour
     meta: profile(DHA_PROFILE.AllergyIntolerance, a.updatedAt),
     extension: [{ url: 'urn:synergyone:fhir:StructureDefinition/source-system', valueCode: a.source.toLowerCase() }],
     identifier: [{ system: DHA_NS.allergy, value: a.id }],
+    // Kenya Core binds the statuses to DHA codes; base FHIR's invariants (ait-1, ait-2) read HL7's. Both are sent.
     // entered-in-error records carry no clinical status (FHIR invariant ait-2), although the DHA profile asks for one.
-    clinicalStatus: enteredInError ? undefined : { coding: [{ system: `${T}/allergyintolerance-clinical`, code: ALLERGY_CLINICAL[a.status] ?? 'active' }] },
-    verificationStatus: {
-      coding: [{ system: `${T}/allergyintolerance-verification`, code: enteredInError ? 'entered-in-error' : (ALLERGY_VERIFICATION[a.verificationStatus] ?? 'unconfirmed') }],
-    },
+    clinicalStatus: enteredInError ? undefined : statusConcept('clinical', ALLERGY_CLINICAL[a.status] ?? 'active'),
+    verificationStatus: statusConcept('verification', enteredInError ? 'entered-in-error' : (ALLERGY_VERIFICATION[a.verificationStatus] ?? 'unconfirmed')),
     type: 'allergy',
     // The profile requires a category; PharmTrack's non-drug allergies (latex, foods, plasters) are recorded as environment.
     category: [a.agentType === 'NON_DRUG' ? 'environment' : 'medication'],
@@ -673,6 +703,279 @@ export function toAdverseEvent(cfg: FhirConfig, r: AdrRow): FhirResource {
   });
 }
 
+// ─── DetectedIssue (safety alerts) ─────────────────────────────────────────
+
+export interface SafetyAlertRow {
+  id: string;
+  prescriptionItemId: string;
+  patientId: string;
+  stage: string;
+  type: string;
+  severity: string;
+  message: string;
+  overriddenBy?: string | null;
+  overrideReason?: string | null;
+  overrideAuthorisedBy?: string | null;
+  ruleRef?: string | null;
+  ruleSource?: string | null;
+  raisedAt: Date;
+}
+
+const ACT = `${T}/v3-ActCode`;
+/** PharmTrack's alert types → HL7 v3 detected issue codes (ActCode). Formulary alerts have none. */
+const ALERT_CODE: Record<string, { code: string; display: string }> = {
+  ALLERGY: { code: 'ALGY', display: 'Allergy Alert' },
+  INTERACTION: { code: 'DRG', display: 'Drug Interaction Alert' },
+  CONTRAINDICATION: { code: 'COND', display: 'Condition Alert' },
+  DUPLICATE_THERAPY: { code: 'DUPTHPY', display: 'Duplicate Therapy Alert' },
+  DOSE_LIMIT: { code: 'DOSE', display: 'Dosage problem' },
+  PREGNANCY: { code: 'PREG', display: 'Pregnancy Alert' },
+  LACTATION: { code: 'LACT', display: 'Lactation Alert' },
+  EARLY_REFILL: { code: 'TOOSOON', display: 'Refill Too Soon Alert' },
+};
+const ALERT_SEVERITY: Record<string, string> = { HARD_STOP: 'high', WARNING: 'moderate', INFO: 'low' };
+const ALERT_TYPE_DISPLAY = (t: string) => t.charAt(0) + t.slice(1).toLowerCase().replace(/_/g, ' ');
+
+/**
+ * A safety alert raised by PharmTrack's decision support (Kenya Core
+ * DetectedIssue). An override is the mitigation: "therapy appropriate" when the
+ * prescriber overrode it, "supply appropriate" when the pharmacist did at
+ * verification, and "consulted prescriber" for the consultant who authorised
+ * overriding a hard stop.
+ */
+export function toDetectedIssue(cfg: FhirConfig, a: SafetyAlertRow): FhirResource {
+  const hl7 = ALERT_CODE[a.type];
+  const verification = a.stage === 'VERIFICATION';
+  return compact({
+    resourceType: 'DetectedIssue',
+    id: a.id,
+    meta: profile(DHA_PROFILE.DetectedIssue),
+    identifier: [{ use: 'official', type: { text: 'PharmTrack safety alert' }, system: PT_ALERT_SYSTEM, value: a.id }],
+    status: 'final',
+    code: {
+      coding: [hl7 ? { system: ACT, ...hl7 } : undefined, { system: PT_ALERT_TYPE_SYSTEM, code: a.type, display: ALERT_TYPE_DISPLAY(a.type) }],
+      text: ALERT_TYPE_DISPLAY(a.type),
+    },
+    severity: ALERT_SEVERITY[a.severity] ?? 'moderate',
+    patient: patientRef(cfg, a.patientId),
+    identifiedDateTime: iso(a.raisedAt),
+    author: { type: 'Device', display: 'PharmTrack clinical decision support' },
+    implicated: [{ reference: `MedicationRequest/${a.prescriptionItemId}` }],
+    detail: a.message,
+    extension: [
+      { url: 'urn:synergyone:fhir:StructureDefinition/alert-stage', valueCode: a.stage.toLowerCase() },
+      a.ruleRef || a.ruleSource
+        ? { url: 'urn:synergyone:fhir:StructureDefinition/alert-rule', valueString: [a.ruleRef, a.ruleSource].filter(Boolean).join(' · ') }
+        : undefined,
+    ],
+    mitigation: a.overriddenBy
+      ? [
+          {
+            action: {
+              coding: [verification ? { system: ACT, code: '14', display: 'Supply Appropriate' } : { system: ACT, code: '1', display: 'Therapy Appropriate' }],
+              text: a.overrideReason ? `Overridden: ${a.overrideReason}` : 'Overridden',
+            },
+            author: identifierRef('Practitioner', cfg.practitionerSystem, a.overriddenBy),
+          },
+          a.overrideAuthorisedBy
+            ? {
+                action: { coding: [{ system: ACT, code: '5', display: 'Consulted Prescriber' }], text: 'Hard stop override authorised by a consultant' },
+                author: identifierRef('Practitioner', cfg.practitionerSystem, a.overrideAuthorisedBy),
+              }
+            : undefined,
+        ]
+      : undefined,
+  });
+}
+
+// ─── Communication (messages to patients) ──────────────────────────────────
+
+export interface MessageRow {
+  id: string;
+  patientId: string;
+  /** The facility that sent it (from the refill schedule or the dispense order). */
+  facilityId?: string | null;
+  channel: string;
+  purpose: string;
+  body: string;
+  status: string;
+  lastError?: string | null;
+  sentAt?: Date | null;
+  deliveredAt?: Date | null;
+  /** What the message is about: the prescription line it reminds of, or the fill it announces. */
+  about?: string[];
+}
+
+const MESSAGE_STATUS: Record<string, string> = { QUEUED: 'preparation', SENT: 'completed', DELIVERED: 'completed', FAILED: 'not-done', SKIPPED_NO_CONSENT: 'not-done' };
+const MESSAGE_PURPOSE: Record<string, { category: string; text: string }> = {
+  REFILL_REMINDER: { category: 'reminder', text: 'Refill reminder' },
+  REFILL_DUE: { category: 'reminder', text: 'Refill due' },
+  REFILL_OVERDUE: { category: 'reminder', text: 'Refill overdue' },
+  READY_FOR_COLLECTION: { category: 'notification', text: 'Ready for collection' },
+};
+const CATEGORY_DISPLAY: Record<string, string> = { reminder: 'Reminder', notification: 'Notification' };
+
+/** A message PharmTrack sent (or tried to send) to a patient, as a Kenya Core Communication. The phone number is not included. */
+export function toCommunication(cfg: FhirConfig, m: MessageRow): FhirResource {
+  const purpose = MESSAGE_PURPOSE[m.purpose] ?? { category: 'notification', text: m.purpose };
+  const status = MESSAGE_STATUS[m.status] ?? 'unknown';
+  return compact({
+    resourceType: 'Communication',
+    id: m.id,
+    meta: profile(DHA_PROFILE.Communication),
+    identifier: [{ use: 'official', type: { text: 'PharmTrack message' }, system: PT_NOTIFICATION_SYSTEM, value: m.id }],
+    status,
+    statusReason:
+      m.status === 'SKIPPED_NO_CONSENT' ? { text: 'The patient has not agreed to messages' } : m.status === 'FAILED' ? { text: m.lastError ? `Not delivered: ${m.lastError}` : 'Not delivered' } : undefined,
+    category: [{ coding: [{ system: `${T}/communication-category`, code: purpose.category, display: CATEGORY_DISPLAY[purpose.category] }], text: purpose.text }],
+    medium: m.channel === 'SMS' ? [{ coding: [{ system: `${T}/v3-ParticipationMode`, code: 'SMSWRIT', display: 'SMS message' }] }] : undefined,
+    subject: patientRef(cfg, m.patientId),
+    about: (m.about ?? []).map((reference) => ({ reference })),
+    sent: iso(m.sentAt),
+    received: iso(m.deliveredAt),
+    recipient: [patientRef(cfg, m.patientId)],
+    sender: m.facilityId ? facilityRef(cfg, m.facilityId) : undefined,
+    payload: [{ contentString: m.body }],
+  });
+}
+
+// ─── Measure and MeasureReport (the monthly pharmacy return) ───────────────
+
+/** The canonical URL of the monthly pharmacy return's Measure. */
+export const PHARMACY_RETURN_MEASURE = { id: 'pharmacy-return', url: 'https://pharmtrack.synergyone.ke/fhir/Measure/pharmacy-return', version: '1.0.0' };
+const RETURN_INDICATOR_SYSTEM = 'https://pharmtrack.synergyone.ke/fhir/CodeSystem/pharmacy-return-indicator';
+const POPULATION = (code: string, display: string) => ({ coding: [{ system: `${T}/measure-population`, code, display }] });
+
+interface Indicator {
+  code: string;
+  display: string;
+  /** The key in the run's summary. */
+  key: string;
+  /** Counted (people, lines, events) rather than summed (quantities, money, DDDs). */
+  count: boolean;
+  unit?: string;
+  stratifier?: { code: string; display: string };
+}
+
+const RETURN_INDICATORS: Indicator[] = [
+  { code: 'dispense-lines', display: 'Medicine lines dispensed', key: 'dispenseLines', count: true },
+  { code: 'products', display: 'Distinct products dispensed', key: 'products', count: true },
+  { code: 'quantity', display: 'Quantity dispensed, net of returns, in units of issue', key: 'quantity', count: false, unit: 'units of issue', stratifier: { code: 'product', display: 'By product' } },
+  { code: 'value', display: 'Value dispensed (KES)', key: 'value', count: false, unit: 'KES' },
+  { code: 'ddds', display: 'WHO defined daily doses dispensed', key: 'ddds', count: false, unit: 'DDD', stratifier: { code: 'product', display: 'By product' } },
+  { code: 'antimicrobial-ddds', display: 'Antimicrobial defined daily doses dispensed', key: 'antimicrobialDdds', count: false, unit: 'DDD', stratifier: { code: 'atc-class', display: 'By ATC level 4 class' } },
+  { code: 'refills-dispensed', display: 'Refills dispensed', key: 'refillsDispensed', count: true },
+  { code: 'adrs-reported', display: 'Adverse drug reactions reported', key: 'adrsReported', count: true, stratifier: { code: 'seriousness', display: 'By seriousness' } },
+];
+const indicatorCode = (i: { code: string; display: string }) => ({ coding: [{ system: RETURN_INDICATOR_SYSTEM, code: i.code, display: i.display }], text: i.display });
+
+/** The definition of the monthly pharmacy return (Kenya Core Measure). */
+export function pharmacyReturnMeasure(): FhirResource {
+  return compact({
+    resourceType: 'Measure',
+    id: PHARMACY_RETURN_MEASURE.id,
+    meta: profile(DHA_PROFILE.Measure),
+    url: PHARMACY_RETURN_MEASURE.url,
+    identifier: [{ use: 'official', type: { text: 'Measure identifier' }, system: 'urn:synergyone:pharmtrack:measure', value: PHARMACY_RETURN_MEASURE.id }],
+    version: PHARMACY_RETURN_MEASURE.version,
+    name: 'PharmTrackMonthlyPharmacyReturn',
+    title: 'Monthly pharmacy return',
+    status: 'active',
+    experimental: false,
+    date: '2026-12-17',
+    publisher: 'SynergyOne',
+    description:
+      'What one facility dispensed in a calendar month (Africa/Nairobi time): lines, products, quantity and value, WHO defined daily doses (all medicines and antimicrobials), refills dispensed and adverse drug reactions reported. PharmTrack sends it to CliniTrack, which forwards it to SHA and DHA.',
+    scoring: { coding: [{ system: `${T}/measure-scoring`, code: 'cohort', display: 'Cohort' }] },
+    type: [{ coding: [{ system: `${T}/measure-type`, code: 'process', display: 'Process' }] }],
+    group: RETURN_INDICATORS.map((i) => ({
+      code: indicatorCode(i),
+      description: i.count ? `${i.display} (a count)` : `${i.display} (a sum, in measureScore)`,
+      population: i.count ? [{ code: POPULATION('initial-population', 'Initial Population'), criteria: { language: 'text/plain', expression: i.display } }] : undefined,
+      stratifier: i.stratifier ? [{ code: { coding: [{ system: RETURN_INDICATOR_SYSTEM, code: i.stratifier.code, display: i.stratifier.display }] }, description: i.stratifier.display }] : undefined,
+    })),
+  });
+}
+
+export interface ReportRunRow {
+  id: string;
+  kind: string;
+  facilityId: string;
+  /** Calendar month, "2026-11". */
+  period: string;
+  version: number;
+  status: string;
+  summary: unknown;
+  data: unknown;
+  generatedAt: Date;
+  submittedAt?: Date | null;
+  amendsId?: string | null;
+}
+
+type ReturnData = {
+  consumption?: { hptCode: string; atcCode: string; genericName: string; strength: string; unitOfIssue?: string; quantity: number; ddds: number | null }[];
+  antimicrobials?: { atcClass: string; ddds: number | null }[];
+  adrs?: { seriousness: string; count: number }[];
+};
+
+const REPORT_STATUS: Record<string, string> = { DRAFT: 'pending', SUBMITTED: 'complete', SUPERSEDED: 'complete' };
+
+function monthBounds(period: string) {
+  const [y, m] = period.split('-').map(Number);
+  return { start: period + '-01', end: new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10) };
+}
+
+const score = (value: number | null | undefined, unit?: string) => (value === null || value === undefined ? undefined : compact({ value, unit }));
+
+/**
+ * A monthly pharmacy return as a Kenya Core MeasureReport (summary) for its
+ * facility and month. Each indicator is a group: counts in population and
+ * measureScore, sums in measureScore. Quantities and DDDs are stratified by
+ * product, antimicrobial DDDs by ATC class, ADRs by seriousness.
+ */
+export function toMeasureReport(cfg: FhirConfig, run: ReportRunRow): FhirResource {
+  const summary = (run.summary ?? {}) as Record<string, number | undefined>;
+  const data = (run.data ?? {}) as ReturnData;
+  const product = (r: NonNullable<ReturnData['consumption']>[number]) =>
+    medicationCode(cfg, { hptCode: r.hptCode, atcCode: r.atcCode, genericName: r.genericName, strength: r.strength });
+  const strata: Record<string, unknown[] | undefined> = {
+    quantity: data.consumption?.map((r) => ({ value: product(r), measureScore: score(r.quantity, r.unitOfIssue?.toLowerCase()) })),
+    ddds: data.consumption?.filter((r) => r.ddds !== null).map((r) => ({ value: product(r), measureScore: score(r.ddds, 'DDD') })),
+    'antimicrobial-ddds': data.antimicrobials?.filter((c) => c.ddds !== null).map((c) => ({ value: { coding: [{ system: ATC_SYSTEM, code: c.atcClass }], text: c.atcClass }, measureScore: score(c.ddds, 'DDD') })),
+    'adrs-reported': data.adrs?.map((a) => ({
+      value: { coding: [{ system: `${T}/adverse-event-seriousness`, code: a.seriousness === 'NON_SERIOUS' ? 'non-serious' : 'serious' }], text: a.seriousness.toLowerCase().replace(/_/g, ' ') },
+      population: [{ code: POPULATION('initial-population', 'Initial Population'), count: a.count }],
+      measureScore: score(a.count),
+    })),
+  };
+  return compact({
+    resourceType: 'MeasureReport',
+    id: run.id,
+    meta: profile(DHA_PROFILE.MeasureReport, run.submittedAt ?? run.generatedAt),
+    extension: [
+      { url: 'urn:synergyone:fhir:StructureDefinition/report-version', valueInteger: run.version },
+      run.amendsId ? { url: 'urn:synergyone:fhir:StructureDefinition/report-amends', valueReference: { reference: `MeasureReport/${run.amendsId}` } } : undefined,
+      run.status === 'SUPERSEDED' ? { url: 'urn:synergyone:fhir:StructureDefinition/report-superseded', valueBoolean: true } : undefined,
+    ],
+    identifier: [{ use: 'official', type: { text: 'PharmTrack report' }, system: PT_REPORT_SYSTEM, value: run.id }],
+    status: REPORT_STATUS[run.status] ?? 'pending',
+    type: 'summary',
+    measure: `${PHARMACY_RETURN_MEASURE.url}|${PHARMACY_RETURN_MEASURE.version}`,
+    date: iso(run.submittedAt ?? run.generatedAt),
+    reporter: facilityRef(cfg, run.facilityId),
+    period: monthBounds(run.period),
+    group: RETURN_INDICATORS.map((i) => {
+      const v = summary[i.key];
+      return {
+        code: indicatorCode(i),
+        population: i.count && v !== undefined ? [{ code: POPULATION('initial-population', 'Initial Population'), count: v }] : undefined,
+        measureScore: score(v, i.unit),
+        stratifier: i.stratifier && strata[i.code]?.length ? [{ code: [{ coding: [{ system: RETURN_INDICATOR_SYSTEM, code: i.stratifier.code, display: i.stratifier.display }] }], stratum: strata[i.code] }] : undefined,
+      };
+    }),
+  });
+}
+
 // ─── Bundles and errors ────────────────────────────────────────────────────
 
 export function searchBundle(base: string, selfUrl: string, resources: FhirResource[], total: number, next?: string): FhirResource {
@@ -738,7 +1041,18 @@ export function parseDateParam(v: string): { gte?: Date; lt?: Date } {
   }
 }
 
-export const FHIR_RESOURCES = ['Medication', 'MedicationRequest', 'MedicationDispense', 'AllergyIntolerance', 'AdverseEvent', 'Provenance'] as const;
+export const FHIR_RESOURCES = [
+  'Medication',
+  'MedicationRequest',
+  'MedicationDispense',
+  'AllergyIntolerance',
+  'AdverseEvent',
+  'Provenance',
+  'DetectedIssue',
+  'Communication',
+  'Measure',
+  'MeasureReport',
+] as const;
 export type FhirResourceType = (typeof FHIR_RESOURCES)[number];
 
 export const SEARCH_PARAMS: Record<FhirResourceType, { name: string; type: string; documentation: string }[]> = {
@@ -777,6 +1091,29 @@ export const SEARCH_PARAMS: Record<FhirResourceType, { name: string; type: strin
     { name: 'target', type: 'reference', documentation: 'MedicationRequest/<id> or MedicationDispense/<id>; required unless _id is given' },
     { name: '_id', type: 'token', documentation: 'Logical id (mr-<line id> or md-<dispense line id>)' },
   ],
+  DetectedIssue: [
+    { name: 'patient', type: 'reference', documentation: 'Required unless _id or implicated is given' },
+    { name: '_id', type: 'token', documentation: 'Logical id' },
+    { name: 'implicated', type: 'reference', documentation: 'MedicationRequest/<id>: the prescription line the alert was raised on' },
+    { name: 'identified', type: 'date', documentation: 'When the alert was raised, e.g. ge2026-01-01' },
+  ],
+  Communication: [
+    { name: 'patient', type: 'reference', documentation: 'Required unless _id is given' },
+    { name: '_id', type: 'token', documentation: 'Logical id' },
+    { name: 'category', type: 'token', documentation: 'reminder | notification' },
+    { name: 'sent', type: 'date', documentation: 'When it was sent, e.g. ge2026-01-01' },
+  ],
+  Measure: [
+    { name: '_id', type: 'token', documentation: 'Logical id (pharmacy-return)' },
+    { name: 'url', type: 'uri', documentation: 'Canonical URL' },
+  ],
+  MeasureReport: [
+    { name: '_id', type: 'token', documentation: 'Logical id (the report run id)' },
+    { name: 'reporter', type: 'reference', documentation: 'Facility: PharmTrack facility id or MFL code' },
+    { name: 'period', type: 'date', documentation: 'Reporting month, e.g. 2026-11 or ge2026-01' },
+    { name: 'status', type: 'token', documentation: 'complete (submitted) | pending (draft)' },
+    { name: 'measure', type: 'reference', documentation: 'The Measure canonical URL' },
+  ],
 };
 
 const SUPPORTED_PROFILE: Partial<Record<FhirResourceType, string>> = DHA_PROFILE;
@@ -789,14 +1126,14 @@ export function capabilityStatement(base: string, version: string): FhirResource
     publisher: 'SynergyOne',
     kind: 'instance',
     software: { name: 'PharmTrack', version },
-    implementation: { description: 'PharmTrack FHIR R4 read-only facade (Kenya DHA ePrescription profiles)', url: base },
+    implementation: { description: 'PharmTrack FHIR R4 read-only facade (Kenya DHA Core and ePrescription profiles)', url: base },
     fhirVersion: '4.0.1',
     format: ['application/fhir+json', 'json'],
-    implementationGuide: [DHA_IG.url],
+    implementationGuide: [DHA_CORE_IG.url, DHA_IG.url],
     rest: [
       {
         mode: 'server',
-        documentation: `Read and search only. Resources conform to ${DHA_IG.packageId} ${DHA_IG.version} where marked with a supportedProfile; writes go through the PharmTrack API.`,
+        documentation: `Read and search only. Resources marked with a supportedProfile conform to ${DHA_CORE_IG.packageId} ${DHA_CORE_IG.version} or ${DHA_IG.packageId} ${DHA_IG.version}; writes go through the PharmTrack API.`,
         security: {
           service: [{ coding: [{ system: `${T}/restful-security-service`, code: 'OAuth' }] }],
           description: 'Bearer token from SynergyOne SSO. Every read of patient data is recorded in the access log.',
@@ -804,6 +1141,7 @@ export function capabilityStatement(base: string, version: string): FhirResource
         resource: FHIR_RESOURCES.map((type) => ({
           type,
           supportedProfile: SUPPORTED_PROFILE[type] ? [SUPPORTED_PROFILE[type]] : undefined,
+          documentation: SUPPORTED_PROFILE[type] ? `Profile from ${guideOf(SUPPORTED_PROFILE[type]!).packageId}` : undefined,
           interaction: [{ code: 'read' }, { code: 'search-type' }],
           searchParam: [...SEARCH_PARAMS[type], { name: '_count', type: 'number', documentation: 'Page size, at most 200' }].map(({ name, type: t, documentation }) => ({
             name,

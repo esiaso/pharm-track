@@ -152,7 +152,7 @@ run('FHIR facade and data protection end-to-end', () => {
   });
 
   it('serves Kenya DHA ePrescription resources that conform to the guide', async () => {
-    const checker = new ConformanceChecker(new IgPackage(join(__dirname, '..', 'fhir', 'ke-erx')));
+    const checker = new ConformanceChecker(new IgPackage([join(__dirname, '..', 'fhir', 'ke-core'), join(__dirname, '..', 'fhir', 'ke-erx')]));
     const mr = (await fhir('MedicationRequest?identifier=CT-RX-F1').expect(200)).body;
     expect(mr.total).toBe(1);
     const req = mr.entry[0].resource;
@@ -173,7 +173,59 @@ run('FHIR facade and data protection end-to-end', () => {
     await fhir('MedicationRequest?patient=PAT-F1&authoredon=yesterday').expect(400);
     await fhir('Provenance').expect(400);
     const cs = (await fhir('metadata').expect(200)).body;
-    expect(cs.implementationGuide).toEqual(['https://fhir.dha.go.ke/erx/ImplementationGuide/ke.fhir.eprescription']);
+    expect(cs.implementationGuide).toEqual(['https://fhir.dha.go.ke/core/ImplementationGuide/ke.fhir.core', 'https://fhir.dha.go.ke/erx/ImplementationGuide/ke.fhir.eprescription']);
+  });
+
+  it('serves Kenya Core resources: allergies, safety alerts, messages to patients and the monthly return', async () => {
+    const checker = new ConformanceChecker(new IgPackage([join(__dirname, '..', 'fhir', 'ke-core'), join(__dirname, '..', 'fhir', 'ke-erx')]));
+    const item = rx.items[0];
+    const alert = await prisma.safetyAlert.create({
+      data: { prescriptionItemId: item.id, stage: 'VERIFICATION', alertKey: 'E2E:DUP', type: 'DUPLICATE_THERAPY', severity: 'WARNING', message: 'Two biguanides', overriddenBy: 'u-pharm-1', overrideReason: 'Switching brands' },
+    });
+    const sms = await prisma.notification.create({
+      data: { patientId: 'PAT-F1', dispenseOrderId: rx.dispenseOrders[0].id, purpose: 'READY_FOR_COLLECTION', toAddress: '+254700000001', body: 'Your medicines are ready', status: 'DELIVERED', dedupeKey: `E2E:${Date.now()}`, sentAt: new Date(), deliveredAt: new Date() },
+    });
+    const run = await prisma.reportRun.create({
+      data: {
+        kind: 'PHARMACY_RETURN', facilityId: 'FAC-1', period: '2026-11', periodFrom: new Date('2026-10-31T21:00:00Z'), periodTo: new Date('2026-11-30T21:00:00Z'), version: 1, status: 'SUBMITTED', submittedAt: new Date(), generatedBy: 'u-1',
+        summary: { dispenseLines: 1, products: 1, quantity: 60, value: 0, ddds: 30, antimicrobialDdds: 0, refillsDispensed: 0, adrsReported: 0 },
+        data: { consumption: [{ hptCode: 'GE10002', atcCode: 'A10BA02', genericName: 'Metformin', strength: '500 mg', unitOfIssue: 'TABLET', quantity: 60, ddds: 30 }], antimicrobials: [], adrs: [] },
+        checks: [],
+      },
+    });
+    try {
+      const ai = (await fhir('AllergyIntolerance?patient=PAT-F1').expect(200)).body.entry[0].resource;
+      expect(ai.meta.profile).toEqual(['https://fhir.dha.go.ke/core/StructureDefinition/kenya-core-allergyintolerance']);
+      const di = (await fhir(`DetectedIssue?implicated=MedicationRequest/${item.id}`).expect(200)).body;
+      expect(di.total).toBe(1);
+      expect(di.entry[0].resource).toMatchObject({ id: alert.id, patient: { reference: 'Patient/PAT-F1' }, code: { coding: [{ code: 'DUPTHPY' }, { code: 'DUPLICATE_THERAPY' }] } });
+      expect((await fhir('DetectedIssue?patient=PAT-F1&identified=lt2000-01-01').expect(200)).body.total).toBe(0);
+      // The prescription line and its dispense point at the alert.
+      expect((await fhir(`MedicationRequest/${item.id}`).expect(200)).body.detectedIssue).toEqual([{ reference: `DetectedIssue/${alert.id}` }]);
+      expect((await fhir(`MedicationDispense?prescription=${item.id}`).expect(200)).body.entry[0].resource.detectedIssue).toEqual([{ reference: `DetectedIssue/${alert.id}` }]);
+      const comm = (await fhir('Communication?patient=PAT-F1&category=notification').expect(200)).body;
+      expect(comm.total).toBe(1);
+      expect(comm.entry[0].resource).toMatchObject({ id: sms.id, status: 'completed', sender: { identifier: { value: expect.any(String) } }, about: [{ reference: expect.stringMatching(/^MedicationDispense\//) }] });
+      expect(JSON.stringify(comm)).not.toContain('+254700000001');
+      const measure = (await fhir('Measure/pharmacy-return').expect(200)).body;
+      const report = (await fhir('MeasureReport?period=2026-11&status=complete').expect(200)).body;
+      expect(report.total).toBe(1);
+      expect(report.entry[0].resource).toMatchObject({ id: run.id, measure: `${measure.url}|${measure.version}`, period: { start: '2026-11-01', end: '2026-11-30' } });
+      expect((await fhir('MeasureReport?period=2026-10').expect(200)).body.total).toBe(0);
+      expect((await fhir('MeasureReport?reporter=FAC-1').expect(200)).body.total).toBe(1);
+      for (const r of [ai, di.entry[0].resource, comm.entry[0].resource, measure, report.entry[0].resource]) {
+        const issues = checker.check(r);
+        // A drug-class allergy (J01C) has no DHA active-ingredient code: the documented gap.
+        const expected = r.resourceType === 'AllergyIntolerance' ? ['AllergyIntolerance.code', 'AllergyIntolerance.reaction[0].substance'] : [];
+        expect({ type: r.resourceType, issues: issues.map((i) => i.path) }).toEqual({ type: r.resourceType, issues: expected });
+      }
+      await fhir('DetectedIssue').expect(400);
+      await fhir('Communication').expect(400);
+    } finally {
+      await prisma.safetyAlert.delete({ where: { id: alert.id } });
+      await prisma.notification.delete({ where: { id: sms.id } });
+      await prisma.reportRun.delete({ where: { id: run.id } });
+    }
   });
 
   it('pages search results', async () => {

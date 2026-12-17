@@ -1,7 +1,11 @@
 /**
  * Kenya Digital Health Agency (DHA) FHIR artefacts PharmTrack conforms to:
- * the Kenya ePrescription implementation guide (ke.fhir.eprescription,
- * https://fhir.dha.go.ke/erx/ImplementationGuide/ke.fhir.eprescription).
+ * - Kenya Core (ke.fhir.core 1.0.0, https://fhir.dha.go.ke/core): the national
+ *   base profiles. PharmTrack's AllergyIntolerance, DetectedIssue,
+ *   Communication, Measure and MeasureReport use them.
+ * - Kenya ePrescription (ke.fhir.eprescription 0.1.0,
+ *   https://fhir.dha.go.ke/erx): Medication, MedicationRequest,
+ *   MedicationDispense and Provenance, which Kenya Core does not profile.
  *
  * Profile and extension URLs, naming systems (identifier systems), and code
  * lookups from PharmTrack's own values (TABLET, ORAL, a generic name, a
@@ -17,14 +21,43 @@ export const DHA_IG = {
   capabilityStatement: 'https://fhir.dha.go.ke/erx/CapabilityStatement/kenya-eprescription-server',
 };
 
+export const DHA_CORE_IG = {
+  url: 'https://fhir.dha.go.ke/core/ImplementationGuide/ke.fhir.core',
+  packageId: 'ke.fhir.core',
+  version: '1.0.0',
+};
+
 const SD = 'https://fhir.dha.go.ke/erx/StructureDefinition';
+const CORE = 'https://fhir.dha.go.ke/core/StructureDefinition';
+
+/**
+ * The profile each PharmTrack resource declares in meta.profile. Kenya Core
+ * profiles fix meta.profile to their own URL (a pattern on every entry), so a
+ * resource declares exactly one profile.
+ */
 export const DHA_PROFILE = {
   Medication: `${SD}/ke-medication`,
   MedicationRequest: `${SD}/ke-medication-request`,
   MedicationDispense: `${SD}/ke-medication-dispense`,
-  AllergyIntolerance: `${SD}/ke-allergy-intolerance`,
   Provenance: `${SD}/ke-provenance`,
+  AllergyIntolerance: `${CORE}/kenya-core-allergyintolerance`,
+  DetectedIssue: `${CORE}/kenya-core-detectedissue`,
+  Communication: `${CORE}/kenya-core-communication`,
+  Measure: `${CORE}/kenya-core-measure`,
+  MeasureReport: `${CORE}/kenya-core-measurereport`,
 } as const;
+
+/** The Kenya Core profiles PharmTrack's outgoing references point at (resources CliniTrack and the registries own). */
+export const DHA_CORE_TARGET = {
+  Patient: `${CORE}/kenya-core-patient`,
+  Encounter: `${CORE}/kenya-core-encounter`,
+  Organization: `${CORE}/kenya-core-organization`,
+  Practitioner: `${CORE}/practitioner-sha-ke`,
+  Device: `${CORE}/kenya-core-device`,
+} as const;
+
+/** Which guide each profile comes from. */
+export const guideOf = (profileUrl: string) => (profileUrl.startsWith(CORE) ? DHA_CORE_IG : DHA_IG);
 
 export const DHA_EXT = {
   controlledSubstance: `${SD}/controlled-substance-schedule`,
@@ -56,6 +89,8 @@ export const DHA_CS = {
   route: DHA_CODE_SYSTEMS['route-of-administration-cs'].url,
   manifestation: DHA_CODE_SYSTEMS['manifestation-cs'].url,
   controlledSchedule: DHA_CODE_SYSTEMS['controlled-substance-schedule'].url,
+  clinicalStatus: DHA_CODE_SYSTEMS['condition-clinical-status-cs'].url,
+  verificationStatus: DHA_CODE_SYSTEMS['condition-verification-status-cs'].url,
 } as const;
 
 export interface Coding {
@@ -198,3 +233,15 @@ export function substitutionReason(note: string | null | undefined): Coding | un
 
 /** The name of a DHA active component code (AC…), for searches by ingredient. */
 export const activeComponentName = (code: string) => DHA_CODE_SYSTEMS['active-components-cs'].concepts[code];
+
+/**
+ * Kenya Core binds AllergyIntolerance clinical and verification status to the
+ * DHA status code systems (ACTIVE, CONFIRMED…). Base FHIR binds them to HL7's.
+ * Both codings are sent, so a reader of either finds its code.
+ */
+export function dhaStatus(kind: 'clinical' | 'verification', code: string): Coding | undefined {
+  const id = kind === 'clinical' ? 'condition-clinical-status-cs' : 'condition-verification-status-cs';
+  const c = code.toUpperCase();
+  const display = DHA_CODE_SYSTEMS[id].concepts[c];
+  return display ? { system: DHA_CODE_SYSTEMS[id].url, code: c, display } : undefined;
+}

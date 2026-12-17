@@ -1,0 +1,35 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "claim-type-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/claim-type-cs",
+  "name": "ClaimTypeCS",
+  "title": "Claim Type Code System",
+  "status": "active",
+  "experimental": false,
+  "description": "Codes for the type of claim. Codes align with FHIR claim-type to allow required binding as a subset.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 5,
+  "concept": [
+    {
+      "code": "institutional",
+      "display": "Institutional"
+    },
+    {
+      "code": "professional",
+      "display": "Professional"
+    },
+    {
+      "code": "oral",
+      "display": "Oral"
+    },
+    {
+      "code": "pharmacy",
+      "display": "Pharmacy"
+    },
+    {
+      "code": "vision",
+      "display": "Vision"
+    }
+  ]
+}

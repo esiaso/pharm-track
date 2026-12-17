@@ -1,0 +1,135 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "manifestation-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/manifestation-cs",
+  "name": "ManifestationCS",
+  "title": "Manifestation or Symptom CodeSystem",
+  "status": "active",
+  "experimental": false,
+  "description": "Clinical manifestations and symptoms used in allergy reactions, conditions, and observations. Source: MOH-KENYA OCL MANIFESTATION-OR-SYMPTOM.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 30,
+  "concept": [
+    {
+      "code": "FEVER",
+      "display": "Fever"
+    },
+    {
+      "code": "COUGH",
+      "display": "Cough"
+    },
+    {
+      "code": "DYSPNOEA",
+      "display": "Dyspnoea"
+    },
+    {
+      "code": "CHEST-PAIN",
+      "display": "Chest pain"
+    },
+    {
+      "code": "NAUSEA",
+      "display": "Nausea"
+    },
+    {
+      "code": "VOMITING",
+      "display": "Vomiting"
+    },
+    {
+      "code": "DIARRHOEA",
+      "display": "Diarrhoea"
+    },
+    {
+      "code": "HEADACHE",
+      "display": "Headache"
+    },
+    {
+      "code": "FATIGUE",
+      "display": "Fatigue"
+    },
+    {
+      "code": "RASH",
+      "display": "Rash"
+    },
+    {
+      "code": "OEDEMA",
+      "display": "Oedema"
+    },
+    {
+      "code": "PAIN",
+      "display": "Pain"
+    },
+    {
+      "code": "ABDOMINAL-PAIN",
+      "display": "Abdominal pain"
+    },
+    {
+      "code": "BACK-PAIN",
+      "display": "Back pain"
+    },
+    {
+      "code": "DIZZINESS",
+      "display": "Dizziness"
+    },
+    {
+      "code": "PALPITATIONS",
+      "display": "Palpitations"
+    },
+    {
+      "code": "WEIGHT-LOSS",
+      "display": "Weight loss"
+    },
+    {
+      "code": "NIGHT-SWEATS",
+      "display": "Night sweats"
+    },
+    {
+      "code": "LYMPHADENOPATHY",
+      "display": "Lymphadenopathy"
+    },
+    {
+      "code": "ANAEMIA",
+      "display": "Anaemia"
+    },
+    {
+      "code": "JAUNDICE",
+      "display": "Jaundice"
+    },
+    {
+      "code": "SKIN-LESION",
+      "display": "Skin lesion"
+    },
+    {
+      "code": "CONFUSION",
+      "display": "Confusion"
+    },
+    {
+      "code": "SEIZURE",
+      "display": "Seizure"
+    },
+    {
+      "code": "ANAPHYLAXIS",
+      "display": "Anaphylaxis"
+    },
+    {
+      "code": "URTICARIA",
+      "display": "Urticaria"
+    },
+    {
+      "code": "BRONCHOSPASM",
+      "display": "Bronchospasm"
+    },
+    {
+      "code": "HYPOTENSION",
+      "display": "Hypotension"
+    },
+    {
+      "code": "TACHYCARDIA",
+      "display": "Tachycardia"
+    },
+    {
+      "code": "RHINITIS",
+      "display": "Rhinitis"
+    }
+  ]
+}

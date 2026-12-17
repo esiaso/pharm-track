@@ -1,0 +1,43 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "facility-level-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/facility-level-cs",
+  "name": "FacilityLevelCS",
+  "title": "Facility Level",
+  "status": "active",
+  "experimental": false,
+  "description": "Facility Level Code Systems",
+  "caseSensitive": false,
+  "content": "complete",
+  "count": 7,
+  "concept": [
+    {
+      "code": "LEVEL-2",
+      "display": "Level 2"
+    },
+    {
+      "code": "LEVEL-3A",
+      "display": "Level 3A"
+    },
+    {
+      "code": "LEVEL-3B",
+      "display": "Level 3B"
+    },
+    {
+      "code": "LEVEL-4",
+      "display": "Level 4"
+    },
+    {
+      "code": "LEVEL-5",
+      "display": "Level 5"
+    },
+    {
+      "code": "LEVEL-6A",
+      "display": "Level 6A"
+    },
+    {
+      "code": "LEVEL-6B",
+      "display": "Level 6B"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "resourceType": "Provenance",
+  "id": "example-provenance-servicerequest-amina",
+  "meta": {
+    "profile": [
+      "https://fhir.dha.go.ke/core/StructureDefinition/kenya-core-provenance|1.0.0"
+    ]
+  },
+  "target": [
+    {
+      "reference": "ServiceRequest/example-servicerequest-amina-fhg"
+    }
+  ],
+  "occurredDateTime": "2026-08-01T08:45:00+03:00",
+  "recorded": "2026-08-01T08:45:12+03:00",
+  "activity": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-DataOperation",
+        "code": "CREATE",
+        "display": "create"
+      }
+    ]
+  },
+  "agent": [
+    {
+      "type": {
+        "coding": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/provenance-participant-type",
+            "code": "author",
+            "display": "Author"
+          }
+        ]
+      },
+      "who": {
+        "reference": "Practitioner/example-practitioner-njoroge"
+      },
+      "onBehalfOf": {
+        "reference": "Organization/example-organization-knh"
+      }
+    }
+  ]
+}

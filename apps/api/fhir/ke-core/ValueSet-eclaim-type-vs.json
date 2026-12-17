@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "eclaim-type-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/eclaim-type-vs",
+  "name": "ClaimTypeVS",
+  "title": "Claim Type ValueSet",
+  "status": "active",
+  "experimental": false,
+  "description": "ValueSet for claim type codes (MOH-Kenya OCL: CLAIM-TYPE)",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/claim-type-cs"
+      }
+    ]
+  }
+}

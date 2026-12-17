@@ -1,0 +1,51 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "encounter-status-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/encounter-status-cs",
+  "name": "EncounterStatusCS",
+  "title": "Encounter Status Code System",
+  "status": "active",
+  "experimental": false,
+  "description": "Codes for the status of an encounter. Codes align with FHIR encounter-status to allow required binding as a subset.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 9,
+  "concept": [
+    {
+      "code": "planned",
+      "display": "Planned"
+    },
+    {
+      "code": "arrived",
+      "display": "Arrived"
+    },
+    {
+      "code": "triaged",
+      "display": "Triaged"
+    },
+    {
+      "code": "in-progress",
+      "display": "In Progress"
+    },
+    {
+      "code": "onleave",
+      "display": "On Leave"
+    },
+    {
+      "code": "finished",
+      "display": "Finished"
+    },
+    {
+      "code": "cancelled",
+      "display": "Cancelled"
+    },
+    {
+      "code": "entered-in-error",
+      "display": "Entered in Error"
+    },
+    {
+      "code": "unknown",
+      "display": "Unknown"
+    }
+  ]
+}

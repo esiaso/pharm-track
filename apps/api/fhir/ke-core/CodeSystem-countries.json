@@ -1,0 +1,263 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "countries",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/countries",
+  "name": "CountryCodesCS",
+  "title": "Country Codes",
+  "status": "active",
+  "experimental": false,
+  "description": "A code system representing country codes.",
+  "caseSensitive": false,
+  "content": "complete",
+  "count": 62,
+  "concept": [
+    {
+      "code": "ALBANIAN",
+      "display": "Albanian"
+    },
+    {
+      "code": "AFGHAN",
+      "display": "Afghan"
+    },
+    {
+      "code": "ALGERIAN",
+      "display": "Algerian"
+    },
+    {
+      "code": "ARGENTINE",
+      "display": "Argentine"
+    },
+    {
+      "code": "AUSTRIAN",
+      "display": "Austrian"
+    },
+    {
+      "code": "AUSTRALIAN",
+      "display": "Australian"
+    },
+    {
+      "code": "BANGLADESHI",
+      "display": "Bangladeshi"
+    },
+    {
+      "code": "BELGIAN",
+      "display": "Belgian"
+    },
+    {
+      "code": "BRAZILIAN",
+      "display": "Brazilian"
+    },
+    {
+      "code": "CANADIAN",
+      "display": "Canadian"
+    },
+    {
+      "code": "CHILEAN",
+      "display": "Chilean"
+    },
+    {
+      "code": "BULGARIAN",
+      "display": "Bulgarian"
+    },
+    {
+      "code": "CHINESE",
+      "display": "Chinese"
+    },
+    {
+      "code": "COLOMBIAN",
+      "display": "Colombian"
+    },
+    {
+      "code": "CROATIAN",
+      "display": "Croatian"
+    },
+    {
+      "code": "CZECH",
+      "display": "Czech"
+    },
+    {
+      "code": "DANISH",
+      "display": "Danish"
+    },
+    {
+      "code": "EGYPTIAN",
+      "display": "Egyptian"
+    },
+    {
+      "code": "FINNISH",
+      "display": "Finnish"
+    },
+    {
+      "code": "FRENCH",
+      "display": "French"
+    },
+    {
+      "code": "GERMAN",
+      "display": "German"
+    },
+    {
+      "code": "GREEK",
+      "display": "Greek"
+    },
+    {
+      "code": "HUNGARIAN",
+      "display": "Hungarian"
+    },
+    {
+      "code": "INDIAN",
+      "display": "Indian"
+    },
+    {
+      "code": "INDONESIAN",
+      "display": "Indonesian"
+    },
+    {
+      "code": "IRAQI",
+      "display": "Iraqi"
+    },
+    {
+      "code": "IRANIAN",
+      "display": "Iranian"
+    },
+    {
+      "code": "IRISH",
+      "display": "Irish"
+    },
+    {
+      "code": "ISRAELI",
+      "display": "Israeli"
+    },
+    {
+      "code": "ITALIAN",
+      "display": "Italian"
+    },
+    {
+      "code": "JAPANESE",
+      "display": "Japanese"
+    },
+    {
+      "code": "JORDANIAN",
+      "display": "Jordanian"
+    },
+    {
+      "code": "MALAYSIAN",
+      "display": "Malaysian"
+    },
+    {
+      "code": "MEXICAN",
+      "display": "Mexican"
+    },
+    {
+      "code": "KUWAITI",
+      "display": "Kuwaiti"
+    },
+    {
+      "code": "LEBANESE",
+      "display": "Lebanese"
+    },
+    {
+      "code": "MOROCCAN",
+      "display": "Moroccan"
+    },
+    {
+      "code": "DUTCH",
+      "display": "Dutch"
+    },
+    {
+      "code": "NEW-ZEALAND",
+      "display": "New Zealand"
+    },
+    {
+      "code": "NIGERIAN",
+      "display": "Nigerian"
+    },
+    {
+      "code": "PAKISTANI",
+      "display": "Pakistani"
+    },
+    {
+      "code": "NORWEGIAN",
+      "display": "Norwegian"
+    },
+    {
+      "code": "POLISH",
+      "display": "Polish"
+    },
+    {
+      "code": "PORTUGUESE",
+      "display": "Portuguese"
+    },
+    {
+      "code": "FILIPINO",
+      "display": "Filipino"
+    },
+    {
+      "code": "QATARI",
+      "display": "Qatari"
+    },
+    {
+      "code": "ROMANIAN",
+      "display": "Romanian"
+    },
+    {
+      "code": "RUSSIAN",
+      "display": "Russian"
+    },
+    {
+      "code": "SINGAPOREAN",
+      "display": "Singaporean"
+    },
+    {
+      "code": "SAUDI-ARABIAN",
+      "display": "Saudi Arabian"
+    },
+    {
+      "code": "SOUTH-AFRICAN",
+      "display": "South African"
+    },
+    {
+      "code": "SOUTH-KOREAN",
+      "display": "South Korean"
+    },
+    {
+      "code": "SWEDISH",
+      "display": "Swedish"
+    },
+    {
+      "code": "SWISS",
+      "display": "Swiss"
+    },
+    {
+      "code": "SPANISH",
+      "display": "Spanish"
+    },
+    {
+      "code": "THAI",
+      "display": "Thai"
+    },
+    {
+      "code": "TURKISH",
+      "display": "Turkish"
+    },
+    {
+      "code": "BRITISH",
+      "display": "British"
+    },
+    {
+      "code": "EMIRATI",
+      "display": "Emirati"
+    },
+    {
+      "code": "UKRAINIAN",
+      "display": "Ukrainian"
+    },
+    {
+      "code": "AMERICAN",
+      "display": "American"
+    },
+    {
+      "code": "VIETNAMESE",
+      "display": "Vietnamese"
+    }
+  ]
+}

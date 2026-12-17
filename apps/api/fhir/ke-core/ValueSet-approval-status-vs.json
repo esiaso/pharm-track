@@ -1,0 +1,16 @@
+{
+  "resourceType": "ValueSet",
+  "id": "approval-status-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/approval-status-vs",
+  "name": "ApprovalStatusVS",
+  "title": "Approval Status Value Set",
+  "status": "active",
+  "description": "Approval Status Value Set",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/approval-status-cs"
+      }
+    ]
+  }
+}

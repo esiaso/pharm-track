@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "eclaim-use-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/eclaim-use-vs",
+  "name": "ClaimUseVS",
+  "title": "Claim Use ValueSet",
+  "status": "active",
+  "experimental": false,
+  "description": "ValueSet for intended use of a claim (MOH-Kenya OCL: CLAIM-USE)",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/claim-use-cs"
+      }
+    ]
+  }
+}

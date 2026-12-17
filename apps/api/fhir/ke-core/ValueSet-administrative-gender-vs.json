@@ -1,0 +1,16 @@
+{
+  "resourceType": "ValueSet",
+  "id": "administrative-gender-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/administrative-gender-vs",
+  "name": "AdministrativeGenderVS",
+  "title": "Administrative Gender",
+  "status": "active",
+  "description": "Administrative gender codes excluding 'unknown'.",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/administrative-gender-cs"
+      }
+    ]
+  }
+}

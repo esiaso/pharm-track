@@ -1,0 +1,16 @@
+{
+  "resourceType": "ValueSet",
+  "id": "slade-code-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/slade-code-vs",
+  "name": "SladeCodeVS",
+  "title": "Slade Code Value Set",
+  "status": "active",
+  "description": "Slade Code Value Set",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.sha.go.ke/fhir/Practitioner/SladeCode"
+      }
+    ]
+  }
+}

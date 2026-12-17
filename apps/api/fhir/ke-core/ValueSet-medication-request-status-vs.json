@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "medication-request-status-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/medication-request-status-vs",
+  "name": "MedicationRequestStatusVS",
+  "title": "MedicationRequest Status ValueSet",
+  "status": "active",
+  "experimental": false,
+  "description": "ValueSet containing status codes for MedicationRequest.",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/medication-request-status-cs"
+      }
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "resourceType": "DocumentReference",
+  "id": "example-documentreference-amina-fhg-report",
+  "meta": {
+    "profile": [
+      "https://fhir.dha.go.ke/core/StructureDefinition/kenya-core-documentreference|1.0.0"
+    ]
+  },
+  "status": "current",
+  "type": {
+    "coding": [
+      {
+        "system": "http://loinc.org",
+        "code": "11502-2",
+        "display": "Laboratory report"
+      }
+    ]
+  },
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://hl7.org/fhir/us/core/CodeSystem/us-core-documentreference-category",
+          "code": "clinical-note",
+          "display": "Clinical Note"
+        }
+      ]
+    }
+  ],
+  "subject": {
+    "reference": "Patient/example-patient-amina"
+  },
+  "date": "2026-08-03T10:00:00+03:00",
+  "author": [
+    {
+      "reference": "Practitioner/example-practitioner-njoroge"
+    }
+  ],
+  "custodian": {
+    "reference": "Organization/example-organization-knh"
+  },
+  "content": [
+    {
+      "attachment": {
+        "contentType": "application/pdf",
+        "url": "https://fhir.sha.go.ke/fhir/media/example-fhg-report.pdf",
+        "title": "Full Haemogram Report - 2026-08-03"
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "resourceType": "ValueSet",
+  "id": "kenya-license-status-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/kenya-license-status-vs",
+  "name": "KenyaLicenseStatusVS",
+  "title": "Kenya License Status Value Set",
+  "status": "active",
+  "description": "Kenya License Status Value Set",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/kenya-license-status"
+      }
+    ]
+  }
+}

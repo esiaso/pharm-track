@@ -1,0 +1,16 @@
+{
+  "resourceType": "ValueSet",
+  "id": "practitioner-specialties-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/practitioner-specialties-vs",
+  "name": "PractitionerSpecialtiesVS",
+  "title": "Practitioner Specialties Value Set",
+  "status": "active",
+  "description": "Practitioner Specialties Value Set",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/practitioner-specialties-cs"
+      }
+    ]
+  }
+}
