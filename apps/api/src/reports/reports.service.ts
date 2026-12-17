@@ -4,6 +4,7 @@ import { Actor } from '../common/auth';
 import { AuditService } from '../common/audit.service';
 import { isAntimicrobial } from '../domain/codes';
 import { toCsv } from '../domain/csv';
+import { fhirConfigFromEnv, toMeasureReport } from '../domain/fhir';
 import { adrDueBy, dddCount, Encounter, indicatorsByPrescriber, monthPeriod, prescribingIndicators, round, stockOutDays, wasOutAt } from '../domain/reports';
 import { OutboxService } from '../integrations/outbox.service';
 import { num, PrismaService } from '../prisma/prisma.service';
@@ -19,6 +20,7 @@ export interface Check {
 }
 
 type Period = { facilityId?: string; from: Date; to: Date };
+const FHIR_CONFIG = fhirConfigFromEnv();
 const ADHERENCE_CACHE_MS = 5 * 60_000;
 type AdherenceRow = Awaited<ReturnType<ReportsService['computeAdherenceRows']>>[number];
 
@@ -493,6 +495,8 @@ export class ReportsService {
         submittedBy: actor.id,
         summary: run.summary,
         data: run.data,
+        // The same return as a Kenya Core MeasureReport, so CliniTrack can forward it to SHA/DHA as FHIR.
+        fhir: run.kind === 'PHARMACY_RETURN' ? toMeasureReport(FHIR_CONFIG, { ...run, status: 'SUBMITTED', submittedAt: new Date(), amendsId: previous?.id ?? null }) : undefined,
       };
       if (run.kind === 'PHARMACY_RETURN') await this.outbox.enqueue(tx, 'CLINITRACK', 'report.submitted', `report:${id}`, payload);
       else await this.outbox.enqueue(tx, 'SUPPLYTRACK', 'stockout.report', `report:${id}`, payload);

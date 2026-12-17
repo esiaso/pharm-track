@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "condition-verification-status-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/condition-verification-status-vs",
+  "name": "ConditionVerificationStatusVS",
+  "title": "Condition Verification Status Value Set",
+  "status": "active",
+  "experimental": false,
+  "description": "A value set that includes verification status codes for conditions.",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/condition-verification-status-cs"
+      }
+    ]
+  }
+}

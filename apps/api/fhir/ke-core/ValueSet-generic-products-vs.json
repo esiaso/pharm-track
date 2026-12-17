@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "generic-products-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/generic-products-vs",
+  "name": "GenericProductsVS",
+  "title": "Generic Products ValueSet",
+  "status": "active",
+  "experimental": false,
+  "description": "Generic medicinal product codes drawn from the MOH PPB generic products code system.",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/generic-products-cs"
+      }
+    ]
+  }
+}

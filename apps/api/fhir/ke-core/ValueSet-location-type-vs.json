@@ -1,0 +1,16 @@
+{
+  "resourceType": "ValueSet",
+  "id": "location-type-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/location-type-vs",
+  "name": "LocationTypeVS",
+  "title": "Location Type Value Set",
+  "status": "active",
+  "description": " Location Types Value Set",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/location-type-cs"
+      }
+    ]
+  }
+}

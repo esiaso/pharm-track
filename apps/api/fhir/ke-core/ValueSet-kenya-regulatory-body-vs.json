@@ -1,0 +1,16 @@
+{
+  "resourceType": "ValueSet",
+  "id": "kenya-regulatory-body-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/kenya-regulatory-body-vs",
+  "name": "KenyaRegulatoryBodyVS",
+  "title": "Kenya Regulatory Body Value Set",
+  "status": "active",
+  "description": "Kenya Regulatory Body Value Set",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/kenya-regulatory-body"
+      }
+    ]
+  }
+}

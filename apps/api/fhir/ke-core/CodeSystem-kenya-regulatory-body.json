@@ -1,0 +1,63 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "kenya-regulatory-body",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/kenya-regulatory-body",
+  "name": "KenyaRegulatoryBody",
+  "title": "Kenya Regulatory Body",
+  "status": "active",
+  "experimental": false,
+  "description": " Kenya Regulatory Body Code System",
+  "caseSensitive": false,
+  "content": "complete",
+  "count": 12,
+  "concept": [
+    {
+      "code": "KENYA-MEDICAL-PRACTITIONERS-AND-DENTISTS-COUNCIL-KMPDC",
+      "display": "Kenya Medical Practitioners and Dentists Council (KMPDC)"
+    },
+    {
+      "code": "NURSING-COUNCIL-OF-KENYA-NCK",
+      "display": "Nursing Council of Kenya (NCK)"
+    },
+    {
+      "code": "CLINICAL-OFFICERS-COUNCIL-COC",
+      "display": "Clinical Officers Council (COC)"
+    },
+    {
+      "code": "PHARMACY-AND-POISONS-BOARD-PPB",
+      "display": "Pharmacy and Poisons Board (PPB)"
+    },
+    {
+      "code": "KENYA-MEDICAL-LABORATORY-TECHNICIANS-AND-TECHNOLOGISTS-BOARD-KMLTTB",
+      "display": "Kenya Medical Laboratory Technicians and Technologists Board (KMLTTB)"
+    },
+    {
+      "code": "OCCUPATIONAL-THERAPY-COUNCIL-OF-KENYA",
+      "display": "Occupational Therapy Council of Kenya"
+    },
+    {
+      "code": "PHYSIOTHERAPY-COUNCIL-OF-KENYA",
+      "display": "Physiotherapy Council of Kenya"
+    },
+    {
+      "code": "KENYA-NUTRITIONISTS-AND-DIETITIANS-INSTITUTE-KNDI",
+      "display": "Kenya Nutritionists and Dietitians Institute (KNDI)"
+    },
+    {
+      "code": "KENYA-COUNSELLORS-AND-PSYCHOLOGISTS-BOARD-KCPB",
+      "display": "Kenya Counsellors and Psychologists Board (KCPB)"
+    },
+    {
+      "code": "RADIOGRAPHERS-BOARD-OF-KENYA-RBK",
+      "display": "Radiographers Board of Kenya (RBK)"
+    },
+    {
+      "code": "KENYA-ENVIRONMENTAL-HEALTH-AND-SANITATION-PRACTITIONERS-COUNCIL-KEHSPC",
+      "display": "Kenya Environmental Health and Sanitation Practitioners Council (KEHSPC)"
+    },
+    {
+      "code": "KENYA-MEDICAL-TRAINING-COLLEGE-KMTC",
+      "display": "Kenya Medical Training College (KMTC)"
+    }
+  ]
+}

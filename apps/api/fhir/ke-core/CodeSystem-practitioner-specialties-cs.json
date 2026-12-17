@@ -1,0 +1,179 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "practitioner-specialties-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/practitioner-specialties-cs",
+  "name": "PractitionerSpecialtiesCS",
+  "title": "Practitioner Specialities Code System",
+  "status": "active",
+  "experimental": false,
+  "description": "Practitioner Specialities Code Systems",
+  "caseSensitive": false,
+  "content": "complete",
+  "count": 41,
+  "concept": [
+    {
+      "code": "PHYSIOTHERAPIST",
+      "display": "Physiotherapist"
+    },
+    {
+      "code": "PSYCHOLOGIST",
+      "display": "Psychologist"
+    },
+    {
+      "code": "MEDICAL-DOCTOR",
+      "display": "Medical Doctor"
+    },
+    {
+      "code": "COUNSELLOR",
+      "display": "Counsellor"
+    },
+    {
+      "code": "COUNSELLING-PSYCHOLOGY",
+      "display": "Counselling Psychology"
+    },
+    {
+      "code": "FORENSIC-PSYCHOLOGY",
+      "display": "Forensic Psychology"
+    },
+    {
+      "code": "CLINICAL-PSYCHOLOGY",
+      "display": "Clinical Psychology"
+    },
+    {
+      "code": "COUNSELORSANDPYSHOLOGISTSLICENCE",
+      "display": "counselors_and_pyshologists_Licence"
+    },
+    {
+      "code": "PALLIATIVE-AND-HOSPICE-CARE",
+      "display": "PALLIATIVE AND HOSPICE CARE"
+    },
+    {
+      "code": "CARDIOPULMONARY-PERFUSION",
+      "display": "CARDIOPULMONARY PERFUSION"
+    },
+    {
+      "code": "COMMUNITY-HEALTH-AND-HIV-AIDS-CARE",
+      "display": "COMMUNITY HEALTH AND HIV/AIDS CARE"
+    },
+    {
+      "code": "EPIDEMIOLOGY",
+      "display": "EPIDEMIOLOGY"
+    },
+    {
+      "code": "NEPHROLOGY",
+      "display": "NEPHROLOGY"
+    },
+    {
+      "code": "CARDIOLOGY",
+      "display": "CARDIOLOGY"
+    },
+    {
+      "code": "CHRONIC-DISEASE-MANAGEMENT",
+      "display": "CHRONIC DISEASE MANAGEMENT"
+    },
+    {
+      "code": "AUDIOLOGY-AND-HEARING-CARE-TECHNOLOGY",
+      "display": "AUDIOLOGY AND HEARING CARE TECHNOLOGY"
+    },
+    {
+      "code": "EMERGENCY-AND-CRITICAL-CARE-MEDICINE",
+      "display": "EMERGENCY AND CRITICAL CARE MEDICINE"
+    },
+    {
+      "code": "CHEST-MEDICINE",
+      "display": "CHEST MEDICINE"
+    },
+    {
+      "code": "SPEECH-LANGUAGE-PATHOLOGY",
+      "display": "SPEECH & LANGUAGE PATHOLOGY"
+    },
+    {
+      "code": "PEDIATRICS-CHILD-HEALTH-EMERGENCY-CRITICAL-CARE",
+      "display": "PEDIATRICS & CHILD HEALTH EMERGENCY/CRITICAL CARE"
+    },
+    {
+      "code": "REPRODUCTIVE-HEALTH",
+      "display": "REPRODUCTIVE HEALTH"
+    },
+    {
+      "code": "ORTHOPAEDICS-AND-TRAUMA-SURGERY",
+      "display": "ORTHOPAEDICS AND TRAUMA SURGERY"
+    },
+    {
+      "code": "MEDICAL-EDUCATION",
+      "display": "MEDICAL EDUCATION"
+    },
+    {
+      "code": "CLINICAL-ONCOLOGY-AND-PALLIATIVE-CARE",
+      "display": "CLINICAL ONCOLOGY AND PALLIATIVE CARE"
+    },
+    {
+      "code": "BSC-COMP-OPHTHALMOLOGY-CATARACT-SURGERY",
+      "display": "BSC. COMP. OPHTHALMOLOGY & CATARACT SURGERY"
+    },
+    {
+      "code": "MENTAL-HEALTH-AND-PSYCHIATRY",
+      "display": "MENTAL HEALTH AND PSYCHIATRY"
+    },
+    {
+      "code": "DERMATOLOGY-VENEROLOGY",
+      "display": "DERMATOLOGY & VENEROLOGY"
+    },
+    {
+      "code": "FAMILY-HEALTH",
+      "display": "FAMILY HEALTH"
+    },
+    {
+      "code": "MENTAL-HEALTH-PSYCHIATRY",
+      "display": "MENTAL HEALTH & PSYCHIATRY"
+    },
+    {
+      "code": "MEDICAL-ONCOLOGY",
+      "display": "MEDICAL ONCOLOGY"
+    },
+    {
+      "code": "CHILD-HEALTH-PAEDIATRICS",
+      "display": "CHILD HEALTH & PAEDIATRICS"
+    },
+    {
+      "code": "EMERGENCY-AND-CRITICAL-CARE",
+      "display": "EMERGENCY AND CRITICAL CARE"
+    },
+    {
+      "code": "OCCUPATIONAL-HEALTH-AND-SAFETY",
+      "display": "OCCUPATIONAL HEALTH AND SAFETY"
+    },
+    {
+      "code": "LUNG-SKIN-DISEASES",
+      "display": "LUNG & SKIN DISEASES"
+    },
+    {
+      "code": "ORTHOPAEDICS",
+      "display": "ORTHOPAEDICS"
+    },
+    {
+      "code": "OPHTHALMOLOGY-AND-CATARACT-SURGERY",
+      "display": "OPHTHALMOLOGY AND CATARACT SURGERY"
+    },
+    {
+      "code": "OPHTHALMOLOGY",
+      "display": "OPHTHALMOLOGY"
+    },
+    {
+      "code": "PAEDIATRICS",
+      "display": "PAEDIATRICS"
+    },
+    {
+      "code": "CO-ANAESTHETIST",
+      "display": "CO ANAESTHETIST"
+    },
+    {
+      "code": "OTHER",
+      "display": "other"
+    },
+    {
+      "code": "GENERAL-PHYSICIAN",
+      "display": "General Physician"
+    }
+  ]
+}

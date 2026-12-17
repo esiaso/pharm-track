@@ -1,0 +1,47 @@
+{
+  "resourceType": "Device",
+  "id": "example-device-infusion-pump-01",
+  "meta": {
+    "profile": [
+      "https://fhir.dha.go.ke/core/StructureDefinition/kenya-core-device|1.0.0"
+    ]
+  },
+  "identifier": [
+    {
+      "use": "official",
+      "type": {
+        "text": "Device Asset Identifier"
+      },
+      "system": "https://fhir.sha.go.ke/fhir/identifier/device-asset-tag",
+      "value": "KNH-ASSET-INFPUMP-014"
+    }
+  ],
+  "status": "active",
+  "manufacturer": "B. Braun Melsungen AG",
+  "manufactureDate": "2023-02-10",
+  "expirationDate": "2033-02-10",
+  "lotNumber": "LOT-99231",
+  "serialNumber": "SN-INF-88213",
+  "deviceName": [
+    {
+      "name": "Infusion Pump X200",
+      "type": "user-friendly-name"
+    }
+  ],
+  "modelNumber": "X200",
+  "type": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "69784007",
+        "display": "Infusion pump, device"
+      }
+    ]
+  },
+  "patient": {
+    "reference": "Patient/example-patient-amina"
+  },
+  "owner": {
+    "reference": "Organization/example-organization-knh"
+  }
+}

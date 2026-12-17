@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "med-admin-route",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/med-admin-route",
+  "name": "MedAdminRouteVS",
+  "title": "Medication Administration Route ValueSet",
+  "status": "active",
+  "experimental": false,
+  "description": "Route of administration codes for MedicationAdministration, sourced from MOH PPB OCL RouteOfAdministration collection. Replaces SNOMED CT route-codes binding from base FHIR R4.",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/med-admin-route-cs"
+      }
+    ]
+  }
+}

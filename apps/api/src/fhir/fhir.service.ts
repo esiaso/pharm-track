@@ -7,7 +7,9 @@ import {
   FhirResource,
   FhirResourceType,
   NotificationRow,
+  PHARMACY_RETURN_MEASURE,
   fhirConfigFromEnv,
+  pharmacyReturnMeasure,
   parseDateParam,
   parsePatientParam,
   parseReference,
@@ -16,6 +18,9 @@ import {
   provenanceForRequest,
   toAdverseEvent,
   toAllergyIntolerance,
+  toCommunication,
+  toDetectedIssue,
+  toMeasureReport,
   toMedication,
   toMedicationDispense,
   toMedicationRequest,
@@ -30,6 +35,9 @@ export type SearchParams = Record<string, string | undefined>;
 export type Page = { resources: FhirResource[]; total: number };
 
 const PT_ITEM_SYSTEM = 'urn:synergyone:pharmtrack:prescription-item';
+/** Reporting months start at midnight in Nairobi (UTC+3); periodFrom is stored in UTC. */
+const EAT_OFFSET_MS = 3 * 3_600_000;
+const ALERT_REFS = { select: { id: true, stage: true }, orderBy: { raisedAt: 'asc' } } satisfies Prisma.PrescriptionItem$safetyAlertsArgs;
 
 /** What the mappers need of a drug: its PPB and ATC names, and the generic code of its substitution group. */
 const DRUG_INCLUDE = {
@@ -85,6 +93,14 @@ export class FhirService {
         return this.adverseEvents(q, count, offset);
       case 'Provenance':
         return this.provenance(q, count, offset);
+      case 'DetectedIssue':
+        return this.detectedIssues(q, count, offset);
+      case 'Communication':
+        return this.communications(q, count, offset);
+      case 'Measure':
+        return this.measures(q);
+      case 'MeasureReport':
+        return this.measureReports(q, count, offset);
     }
   }
 
@@ -130,6 +146,7 @@ export class FhirService {
       include: {
         drug: { include: DRUG_INCLUDE },
         refillSchedule: true,
+        safetyAlerts: ALERT_REFS,
         prescription: { include: { dispenseOrders: { where: { kind: 'INITIAL' }, select: { priority: true }, orderBy: { createdAt: 'asc' }, take: 1 } } },
       },
       orderBy: [{ prescription: { signedAt: 'desc' } }, { id: 'asc' }],
@@ -177,7 +194,7 @@ export class FhirService {
   private dispenseRows(where: Prisma.DispenseLineWhereInput, take: number, skip: number) {
     return this.prisma.dispenseLine.findMany({
       where,
-      include: { drug: { include: DRUG_INCLUDE }, prescriptionItem: true, dispenseOrder: { include: { prescription: true } } },
+      include: { drug: { include: DRUG_INCLUDE }, prescriptionItem: { include: { safetyAlerts: ALERT_REFS } }, dispenseOrder: { include: { prescription: true } } },
       orderBy: [{ dispensedAt: 'desc' }, { id: 'asc' }],
       take,
       skip,
@@ -295,5 +312,104 @@ export class FhirService {
       for (const l of await this.dispenseRows({ id: dispenseId }, 1, 0)) resources.push(provenanceForDispense(this.cfg, l.dispenseOrder.prescription, l.dispenseOrder, l));
     }
     return { resources: resources.slice(skip, skip + take), total: resources.length };
+  }
+
+  /** Safety alerts raised by decision support (DetectedIssue), on one patient's prescription lines. */
+  private async detectedIssues(q: SearchParams, take: number, skip: number): Promise<Page> {
+    const patientId = this.requirePatient(q, 'patient', ['_id', 'implicated']);
+    const and: Prisma.SafetyAlertWhereInput[] = [];
+    if (q._id) and.push({ id: q._id });
+    if (patientId) and.push({ prescriptionItem: { prescription: { patientId } } });
+    if (q.implicated) and.push({ prescriptionItemId: parseReference(q.implicated, 'MedicationRequest') });
+    if (q.identified) and.push({ raisedAt: badRequest(() => parseDateParam(q.identified!)) as Prisma.DateTimeFilter });
+    const where: Prisma.SafetyAlertWhereInput = { AND: and };
+    const [rows, total] = await Promise.all([
+      this.prisma.safetyAlert.findMany({
+        where,
+        include: { prescriptionItem: { select: { prescription: { select: { patientId: true } } } } },
+        orderBy: [{ raisedAt: 'desc' }, { id: 'asc' }],
+        take,
+        skip,
+      }),
+      this.prisma.safetyAlert.count({ where }),
+    ]);
+    return { resources: rows.map((a) => toDetectedIssue(this.cfg, { ...a, patientId: a.prescriptionItem.prescription.patientId })), total };
+  }
+
+  /** Messages to patients (refill reminders, ready for collection) as Communication. */
+  private async communications(q: SearchParams, take: number, skip: number): Promise<Page> {
+    const patientId = this.requirePatient(q, 'patient', ['_id']);
+    const and: Prisma.NotificationWhereInput[] = [];
+    if (q._id) and.push({ id: q._id });
+    if (patientId) and.push({ patientId });
+    if (q.category) {
+      const wanted = q.category.split(',');
+      const purposes = [
+        ...(wanted.includes('reminder') ? (['REFILL_REMINDER', 'REFILL_DUE', 'REFILL_OVERDUE'] as const) : []),
+        ...(wanted.includes('notification') ? (['READY_FOR_COLLECTION'] as const) : []),
+      ];
+      and.push({ purpose: { in: purposes } });
+    }
+    if (q.sent) and.push({ sentAt: badRequest(() => parseDateParam(q.sent!)) as Prisma.DateTimeFilter });
+    const where: Prisma.NotificationWhereInput = { AND: and };
+    const [rows, total] = await Promise.all([
+      this.prisma.notification.findMany({
+        where,
+        include: { refillSchedule: { select: { facilityId: true, prescriptionItemId: true } } },
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        take,
+        skip,
+      }),
+      this.prisma.notification.count({ where }),
+    ]);
+    const orderIds = [...new Set(rows.map((n) => n.dispenseOrderId).filter((x): x is string => !!x))];
+    const orders = new Map(
+      (orderIds.length ? await this.prisma.dispenseOrder.findMany({ where: { id: { in: orderIds } }, select: { id: true, facilityId: true, lines: { select: { id: true } } } }) : []).map((o) => [o.id, o]),
+    );
+    return {
+      resources: rows.map((n) => {
+        const order = n.dispenseOrderId ? orders.get(n.dispenseOrderId) : undefined;
+        const about = order ? order.lines.map((l) => `MedicationDispense/${l.id}`) : n.refillSchedule ? [`MedicationRequest/${n.refillSchedule.prescriptionItemId}`] : [];
+        return toCommunication(this.cfg, { ...n, facilityId: n.refillSchedule?.facilityId ?? order?.facilityId ?? null, about });
+      }),
+      total,
+    };
+  }
+
+  /** The Measure for the monthly pharmacy return (a definition, not patient data). */
+  private async measures(q: SearchParams): Promise<Page> {
+    const hit = (!q._id || q._id === PHARMACY_RETURN_MEASURE.id) && (!q.url || q.url.split('|')[0] === PHARMACY_RETURN_MEASURE.url);
+    return hit ? { resources: [pharmacyReturnMeasure()], total: 1 } : { resources: [], total: 0 };
+  }
+
+  /** Monthly pharmacy returns (MeasureReport). Aggregates, not patient data; stock-out reports go to SupplyTrack and are not shown. */
+  private async measureReports(q: SearchParams, take: number, skip: number): Promise<Page> {
+    const and: Prisma.ReportRunWhereInput[] = [{ kind: 'PHARMACY_RETURN' }];
+    if (q._id) and.push({ id: q._id });
+    if (q.reporter) {
+      const v = parseToken(q.reporter.replace(/^Organization\//, '')).code;
+      const byMfl = Object.entries(this.cfg.facilities)
+        .filter(([, f]) => f.mfl === v)
+        .map(([id]) => id);
+      // FHIR_FACILITIES wins over Administration > Facilities where both name a facility.
+      const registered = await this.prisma.facility.findMany({ where: { mflCode: v }, select: { id: true } });
+      and.push({ facilityId: { in: [v, ...byMfl, ...registered.map((f) => f.id).filter((id) => !this.cfg.facilities[id])] } });
+    }
+    if (q.period) {
+      const r = badRequest(() => parseDateParam(q.period!)) as { gte?: Date; lt?: Date };
+      and.push({ periodFrom: { gte: r.gte && new Date(r.gte.getTime() - EAT_OFFSET_MS), lt: r.lt && new Date(r.lt.getTime() - EAT_OFFSET_MS) } });
+    }
+    if (q.status) {
+      const wanted = q.status.split(',');
+      const statuses = [...(wanted.includes('complete') ? (['SUBMITTED', 'SUPERSEDED'] as const) : []), ...(wanted.includes('pending') ? (['DRAFT'] as const) : [])];
+      and.push({ status: { in: statuses } });
+    }
+    if (q.measure && q.measure.split('|')[0] !== PHARMACY_RETURN_MEASURE.url && q.measure !== `Measure/${PHARMACY_RETURN_MEASURE.id}`) and.push({ id: '__none__' });
+    const where: Prisma.ReportRunWhereInput = { AND: and };
+    const [rows, total] = await Promise.all([
+      this.prisma.reportRun.findMany({ where, orderBy: [{ period: 'desc' }, { version: 'desc' }], take, skip }),
+      this.prisma.reportRun.count({ where }),
+    ]);
+    return { resources: rows.map((r) => toMeasureReport(this.cfg, r)), total };
   }
 }

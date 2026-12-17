@@ -1,0 +1,1097 @@
+{
+  "resourceType": "ImplementationGuide",
+  "id": "ke.fhir.core",
+  "url": "https://fhir.dha.go.ke/core/ImplementationGuide/ke.fhir.core",
+  "version": "1.0.0",
+  "name": "KenyaCore",
+  "title": "Kenya Core Implementation Guide",
+  "status": "active",
+  "publisher": "Digital Health Agency (DHA), Kenya",
+  "contact": [
+    {
+      "name": "Digital Health Agency (DHA), Kenya",
+      "telecom": [
+        {
+          "system": "url",
+          "value": "https://dha.go.ke"
+        },
+        {
+          "system": "email",
+          "value": "fhir@dha.go.ke"
+        }
+      ]
+    }
+  ],
+  "description": "Kenya Core FHIR Implementation Guide describes the FHIR profiles, extensions, value sets, and code systems used to support healthcare data exchange in Kenya under the Social Health Authority (SHA).",
+  "jurisdiction": [
+    {
+      "coding": [
+        {
+          "system": "urn:iso:std:iso:3166",
+          "code": "KE",
+          "display": "Kenya"
+        }
+      ]
+    }
+  ],
+  "packageId": "ke.fhir.core",
+  "license": "CC0-1.0",
+  "fhirVersion": [
+    "4.0.1"
+  ],
+  "dependsOn": [
+    {
+      "id": "hl7_fhir_uv_ips",
+      "uri": "http://hl7.org/fhir/uv/ips/ImplementationGuide/hl7.fhir.uv.ips",
+      "packageId": "hl7.fhir.uv.ips",
+      "version": "1.1.0"
+    }
+  ],
+  "definition": {
+    "resource": [
+      {
+        "reference": {
+          "reference": "CodeSystem/active-components-cs"
+        },
+        "name": "Active Components CodeSystem",
+        "description": "Active pharmaceutical ingredient codes from MOH PPB OCL.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/active-components-vs"
+        },
+        "name": "Active Components ValueSet",
+        "description": "Active pharmaceutical ingredient codes drawn from the MOH PPB active components code system.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/administrative-gender-vs"
+        },
+        "name": "Administrative Gender Value Set",
+        "description": "Administrative Gender Value Set",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/approval-status-cs"
+        },
+        "name": "Approval Status",
+        "description": "Approval Status Code Systems",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/approval-status-extension"
+        },
+        "name": "Approval Status Extension",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/approval-status-vs"
+        },
+        "name": "Approval Status Value Set",
+        "description": "Approval Status Value Set",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/care-plan-category-cs"
+        },
+        "name": "Care Plan Category CodeSystem",
+        "description": "Category codes for care plan types. Source: MOH-KENYA OCL CARE-PLAN-CATEGORY.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/care-plan-category"
+        },
+        "name": "Care Plan Category ValueSet",
+        "description": "Category codes for care plan types.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/claim-status-cs"
+        },
+        "name": "Claim Status Code System",
+        "description": "Codes for the status of a claim. Codes align with FHIR fm-status to allow required binding as a subset.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/eclaim-status-vs"
+        },
+        "name": "Claim Status ValueSet",
+        "description": "ValueSet for claim status codes (MOH-Kenya OCL: CLAIM-STATUS)",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/claim-type-cs"
+        },
+        "name": "Claim Type Code System",
+        "description": "Codes for the type of claim. Codes align with FHIR claim-type to allow required binding as a subset.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/eclaim-type-vs"
+        },
+        "name": "Claim Type ValueSet",
+        "description": "ValueSet for claim type codes (MOH-Kenya OCL: CLAIM-TYPE)",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/claim-use-cs"
+        },
+        "name": "Claim Use Code System",
+        "description": "Codes for the intended use of a claim. Codes align with FHIR claim-use to allow required binding as a subset.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/eclaim-use-vs"
+        },
+        "name": "Claim Use ValueSet",
+        "description": "ValueSet for intended use of a claim (MOH-Kenya OCL: CLAIM-USE)",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/condition-category-cs"
+        },
+        "name": "Condition Category Code System",
+        "description": "A code system that defines categories for conditions.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/condition-category-vs"
+        },
+        "name": "Condition Category Value Set",
+        "description": "A value set that includes categories for conditions.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/condition-clinical-status-cs"
+        },
+        "name": "Condition Clinical Status Code System",
+        "description": "A code system that defines clinical status for conditions.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/condition-clinical-status-vs"
+        },
+        "name": "Condition Clinical Status Value Set",
+        "description": "A value set that includes clinical status codes for conditions.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/condition-codes-vs"
+        },
+        "name": "Condition Codes ValueSet",
+        "description": "Codes for clinical conditions and diagnoses. References ICD-10 pending population of the MOH-KENYA CONDITION-CODES OCL collection.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/condition-severity-cs"
+        },
+        "name": "Condition Severity CodeSystem",
+        "description": "Severity codes for Condition resources. Source: MOH-KENYA OCL CONDITION-SEVERITY.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/condition-severity"
+        },
+        "name": "Condition Severity ValueSet",
+        "description": "Severity codes for Condition resources.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/condition-verification-status-cs"
+        },
+        "name": "Condition Verification Status Code System",
+        "description": "A code system that defines verification status for conditions.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/condition-verification-status-vs"
+        },
+        "name": "Condition Verification Status Value Set",
+        "description": "A value set that includes verification status codes for conditions.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/countries"
+        },
+        "name": "Country Codes",
+        "description": "A code system representing country codes.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/coverage-type-cs"
+        },
+        "name": "Coverage Type Code System",
+        "description": "Codes for the type of insurance coverage (MOH-Kenya OCL: COVERAGE-TYPE)",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/eclaims-coverage-type-vs"
+        },
+        "name": "Coverage Type ValueSet",
+        "description": "ValueSet for insurance coverage type codes (MOH-Kenya OCL: COVERAGE-TYPE)",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/encounter-status-cs"
+        },
+        "name": "Encounter Status Code System",
+        "description": "A code system that defines the status of an encounter.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/encounter-status-vs"
+        },
+        "name": "Encounter Status Value Set",
+        "description": "Encounter Status Value Set",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/encounter-type-cs"
+        },
+        "name": "Encounter Type Code System",
+        "description": "A code system that defines types of encounters.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/encounter-type-vs"
+        },
+        "name": "Encounter Type Value Set",
+        "description": "Encounter Type Value Set",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/episode-of-care-status-cs"
+        },
+        "name": "Episode of Care Status Code System",
+        "description": "A code system that defines the status of an episode of care.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/episode-of-care-status-vs"
+        },
+        "name": "Episode of Care Status Value Set",
+        "description": "Episode of Care Status Value Set",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/episode-of-care-type-cs"
+        },
+        "name": "Episode of Care Type Code System",
+        "description": "A code system that defines types of episodes of care.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/episode-of-care-type-vs"
+        },
+        "name": "Episode of Care Type Value Set",
+        "description": "Episode of Care Type Value Set",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "Communication/example-communication-amina-results-call"
+        },
+        "name": "Example Communication - Lab Result Notification Call",
+        "description": "Example record of a phone call notifying Amina Hassan that her lab results are ready.",
+        "exampleCanonical": "https://fhir.dha.go.ke/core/StructureDefinition/kenya-core-communication"
+      },
+      {
+        "reference": {
+          "reference": "CommunicationRequest/example-communicationrequest-amina-notify"
+        },
+        "name": "Example CommunicationRequest - Request to Notify of Results",
+        "description": "Example request for the care team to notify Amina Hassan once her lab results are available.",
+        "exampleCanonical": "https://fhir.dha.go.ke/core/StructureDefinition/kenya-core-communicationrequest"
+      },
+      {
+        "reference": {
+          "reference": "Consent/example-consent-amina-sha-sharing"
+        },
+        "name": "Example Consent - Data Sharing with SHA",
+        "description": "Example patient consent authorizing sharing of clinical data with the Social Health Authority.",
+        "exampleCanonical": "https://fhir.dha.go.ke/core/StructureDefinition/kenya-core-consent"
+      },
+      {
+        "reference": {
+          "reference": "DetectedIssue/example-detectedissue-amina-duplicate-therapy"
+        },
+        "name": "Example DetectedIssue - Duplicate Therapy Alert",
+        "description": "Example clinical decision support alert flagging a duplicate therapy for Amina Hassan.",
+        "exampleCanonical": "https://fhir.dha.go.ke/core/StructureDefinition/kenya-core-detectedissue"
+      },
+      {
+        "reference": {
+          "reference": "Device/example-device-infusion-pump-01"
+        },
+        "name": "Example Device - Infusion Pump",
+        "description": "Example infusion pump device owned by Kenyatta National Hospital.",
+        "exampleCanonical": "https://fhir.dha.go.ke/core/StructureDefinition/kenya-core-device"
+      },
+      {
+        "reference": {
+          "reference": "DocumentReference/example-documentreference-amina-fhg-report"
+        },
+        "name": "Example DocumentReference - Lab Report PDF",
+        "description": "Example document reference pointing to a scanned/printable copy of Amina Hassan's full haemogram report.",
+        "exampleCanonical": "https://fhir.dha.go.ke/core/StructureDefinition/kenya-core-documentreference"
+      },
+      {
+        "reference": {
+          "reference": "Encounter/example-encounter-amina-outpatient"
+        },
+        "name": "Example Encounter - Amina Hassan Outpatient Visit",
+        "description": "Example outpatient encounter used as context for other Kenya Core examples.",
+        "exampleCanonical": "https://fhir.dha.go.ke/core/StructureDefinition/kenya-core-encounter"
+      },
+      {
+        "reference": {
+          "reference": "Measure/example-measure-anc4-coverage"
+        },
+        "name": "Example Measure - Fourth Antenatal Care Visit Coverage",
+        "description": "Example quality measure tracking the proportion of pregnant clients completing a fourth antenatal care visit.",
+        "exampleCanonical": "https://fhir.dha.go.ke/core/StructureDefinition/kenya-core-measure"
+      },
+      {
+        "reference": {
+          "reference": "MeasureReport/example-measurereport-anc4-knh-202608"
+        },
+        "name": "Example MeasureReport - ANC4 Coverage, August 2026",
+        "description": "Example facility-level summary report of ANC4 coverage submitted by Kenyatta National Hospital.",
+        "exampleCanonical": "https://fhir.dha.go.ke/core/StructureDefinition/kenya-core-measurereport"
+      },
+      {
+        "reference": {
+          "reference": "Organization/example-organization-knh"
+        },
+        "name": "Example Organization - Kenyatta National Hospital",
+        "description": "Example provider organization used as the actor in other Kenya Core examples.",
+        "exampleCanonical": "https://fhir.dha.go.ke/core/StructureDefinition/KenyaCoreOrganization"
+      },
+      {
+        "reference": {
+          "reference": "Patient/example-patient-amina"
+        },
+        "name": "Example Patient - Amina Hassan",
+        "description": "Example patient used as subject in other Kenya Core examples.",
+        "exampleCanonical": "https://fhir.dha.go.ke/core/StructureDefinition/kenya-core-patient"
+      },
+      {
+        "reference": {
+          "reference": "Practitioner/example-practitioner-njoroge"
+        },
+        "name": "Example Practitioner - Dr Sarah Njoroge",
+        "description": "Example practitioner used as requester/author/agent in other Kenya Core examples.",
+        "exampleCanonical": "https://fhir.dha.go.ke/core/StructureDefinition/practitioner-sha-ke"
+      },
+      {
+        "reference": {
+          "reference": "Provenance/example-provenance-servicerequest-amina"
+        },
+        "name": "Example Provenance - ServiceRequest Authorship",
+        "description": "Example provenance record describing the creation of the example ServiceRequest by Dr Sarah Njoroge.",
+        "exampleCanonical": "https://fhir.dha.go.ke/core/StructureDefinition/kenya-core-provenance"
+      },
+      {
+        "reference": {
+          "reference": "ServiceRequest/example-servicerequest-amina-fhg"
+        },
+        "name": "Example ServiceRequest - Full Haemogram Lab Order",
+        "description": "Example lab order requesting a full haemogram for Amina Hassan.",
+        "exampleCanonical": "https://fhir.dha.go.ke/core/StructureDefinition/kenya-core-servicerequest"
+      },
+      {
+        "reference": {
+          "reference": "Task/example-task-fulfil-fhg-order"
+        },
+        "name": "Example Task - Fulfil Lab Order",
+        "description": "Example workflow task tracking fulfilment of the example ServiceRequest by the KNH laboratory.",
+        "exampleCanonical": "https://fhir.dha.go.ke/core/StructureDefinition/kenya-core-task"
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/facility-identifier-types-cs"
+        },
+        "name": "Facility Identifier Types",
+        "description": "Facility Identifier Types Code Systems",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/facility-level-cs"
+        },
+        "name": "Facility Level",
+        "description": "Facility Level Code Systems",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/facility-level-extension"
+        },
+        "name": "Facility Level Extension",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/facility-level-vs"
+        },
+        "name": "Facility Level Value Set",
+        "description": "Facility Level Value Set",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/generic-products-cs"
+        },
+        "name": "Generic Products CodeSystem",
+        "description": "Generic medicinal product codes from MOH PPB OCL.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/generic-products-vs"
+        },
+        "name": "Generic Products ValueSet",
+        "description": "Generic medicinal product codes drawn from the MOH PPB generic products code system.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/icd11-codes-cs"
+        },
+        "name": "ICD-11 Code System",
+        "description": "ICD-11 codes for mortality and morbidity statistics. Source: MOH-KENYA OCL ICD-11-FOR-MORTALITY-AND-MORBIDITY-STATISTICS.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/icd11"
+        },
+        "name": "ICD-11 Codes ValueSet",
+        "description": "All codes from the WHO International Classification of Diseases, 11th Revision (ICD-11).",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/kenya-core-allergyintolerance"
+        },
+        "name": "Kenya Core AllergyIntolerance Profile",
+        "description": "Allergy or intolerance record.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/kenya-core-communication"
+        },
+        "name": "Kenya Core Communication Profile",
+        "description": "Kenya Core profile for recording a communication that has occurred between a patient, care team members, and/or systems, e.g. referral follow-up calls, SMS notifications, care coordination messages.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/kenya-core-communicationrequest"
+        },
+        "name": "Kenya Core CommunicationRequest Profile",
+        "description": "Kenya Core profile for a request to convey information, e.g. a request to notify a patient of results, or to arrange a follow-up call.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/kenya-core-consent"
+        },
+        "name": "Kenya Core Consent Profile",
+        "description": "Kenya Core profile for recording a patient's consent, e.g. consent to treatment, consent to data sharing with the Social Health Authority, or consent to research.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/kenya-core-detectedissue"
+        },
+        "name": "Kenya Core DetectedIssue Profile",
+        "description": "Kenya Core profile for recording a clinical issue detected during care provision, e.g. drug interaction, duplicate therapy, allergy conflict identified by clinical decision support.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/kenya-core-device"
+        },
+        "name": "Kenya Core Device Profile",
+        "description": "Kenya Core profile for a physical medical device (equipment, appliance, implant, monitor, etc.) used in the provision of care.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/kenya-core-diagnosticreport"
+        },
+        "name": "Kenya Core DiagnosticReport Profile",
+        "description": "DiagnosticReport profile for Kenya Core.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/kenya-core-documentreference"
+        },
+        "name": "Kenya Core DocumentReference Profile",
+        "description": "DocumentReference profile for Kenya Core.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/kenya-core-encounter"
+        },
+        "name": "Kenya Core Encounter Profile",
+        "description": "Kenya Core FHIR profile for Encounter resource, aligned with Kenya Core specifications.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/kenya-core-episodeofcare"
+        },
+        "name": "Kenya Core EpisodeOfCare Profile",
+        "description": "An association between a patient and an organization / healthcare provider during which time encounters may occur and healthcare services are provided.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/kenya-core-location"
+        },
+        "name": "Kenya Core Location Profile",
+        "description": "Location profile for facility units, wards, labs.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/kenya-core-measure"
+        },
+        "name": "Kenya Core Measure Profile",
+        "description": "Kenya Core profile for a quality/performance Measure definition, e.g. HIV viral suppression rate, ANC 4th visit coverage, used for reporting to the Social Health Authority and MOH.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/kenya-core-measurereport"
+        },
+        "name": "Kenya Core MeasureReport Profile",
+        "description": "Kenya Core profile for the results of calculating a Measure over a period, at either an individual or a population/summary level, e.g. facility monthly indicator reports submitted to SHA.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/kenya-core-observation"
+        },
+        "name": "Kenya Core Observation Profile",
+        "description": "Observation profile for vitals and lab results.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/kenya-core-procedure"
+        },
+        "name": "Kenya Core Procedure Profile",
+        "description": "Procedure profile for clinical and surgical procedures.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/kenya-core-provenance"
+        },
+        "name": "Kenya Core Provenance Profile",
+        "description": "Kenya Core profile for Provenance, used to track the origin, authorship, and handling of clinical and administrative resources exchanged within Kenya FHIR implementation guides.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/kenya-core-questionnaireresponse"
+        },
+        "name": "Kenya Core QuestionnaireResponse Profile",
+        "description": "QuestionnaireResponse profile for Kenya Core.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/kenya-core-relatedperson"
+        },
+        "name": "Kenya Core RelatedPerson Profile",
+        "description": "RelatedPerson used for next-of-kin, caregivers.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/kenya-core-servicerequest"
+        },
+        "name": "Kenya Core ServiceRequest Profile",
+        "description": "Kenya Core base profile for a request for a service (lab order, referral, imaging order, procedure order, etc). Intended to be reused and further constrained by other Kenya implementation guides.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/kenya-core-task"
+        },
+        "name": "Kenya Core Task Profile",
+        "description": "Kenya Core base profile for a Task representing a piece of work to be performed in a clinical or administrative workflow, e.g. referral coordination, order fulfilment tracking. Intended to be reused and further constrained by other Kenya implementation guides.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/kenya-license-status"
+        },
+        "name": "Kenya License Status",
+        "description": "Kenya License Status Code Systems",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/kenya-license-status-vs"
+        },
+        "name": "Kenya License Status Value Set",
+        "description": "Kenya License Status Value Set",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/kenya-regulatory-body"
+        },
+        "name": "Kenya Regulatory Body",
+        "description": " Kenya Regulatory Body Code System",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/kenya-regulatory-body-vs"
+        },
+        "name": "Kenya Regulatory Body Value Set",
+        "description": "Kenya Regulatory Body Value Set",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/kenya-core-condition"
+        },
+        "name": "KenyaCore Condition Profile",
+        "description": "Condition/diagnosis profile; bind to ICD/SNOMED where appropriate.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/KenyaCoreOrganization"
+        },
+        "name": "KenyaCore Organization Profile",
+        "description": "Organization representing healthcare provider facilities in Kenya.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/kenya-core-patient"
+        },
+        "name": "KenyaCore Patient Profile",
+        "description": "This profile represents the constraints applied to the Patient resource \nbased on the International Patient Summary (IPS) FHIR Implementation Guide. \nIt describes the minimum expectations for the Patient resource when used \nin the IPS composition or as a referenced resource.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/practitioner-sha-ke"
+        },
+        "name": "KenyaCore Practitioner Profile",
+        "description": "Practitioner profile for Kenya healthcare providers",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/kenya-core-practitionerrole"
+        },
+        "name": "KenyaCore PractitionerRole Profile",
+        "description": "PractitionerRole linking practitioners to organizations and roles.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/license-status-extension"
+        },
+        "name": "License Status Extension",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/licensing-body-extension"
+        },
+        "name": "Licensing Body Extension",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/location-type-cs"
+        },
+        "name": "Location Type",
+        "description": "Location Type Code Systems",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/location-type-vs"
+        },
+        "name": "Location Type Value Set",
+        "description": " Location Types Value Set",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/manifestation-cs"
+        },
+        "name": "Manifestation or Symptom CodeSystem",
+        "description": "Clinical manifestations and symptoms used in allergy reactions, conditions, and observations. Source: MOH-KENYA OCL MANIFESTATION-OR-SYMPTOM.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/manifestation"
+        },
+        "name": "Manifestation or Symptom ValueSet",
+        "description": "Clinical manifestations and symptoms.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/med-admin-route-cs"
+        },
+        "name": "Medication Administration Route CodeSystem",
+        "description": "Route of administration codes used in MedicationAdministration. Source: MOH PPB OCL RouteOfAdministration collection (https://ilm-hie.dha.go.ke/ocl/orgs/MOH-PPB/ValueSet/RouteOfAdministration/$expand).",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/med-admin-route"
+        },
+        "name": "Medication Administration Route ValueSet",
+        "description": "Route of administration codes for MedicationAdministration, sourced from MOH PPB OCL RouteOfAdministration collection. Replaces SNOMED CT route-codes binding from base FHIR R4.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/medication-request-priority-cs"
+        },
+        "name": "Medication Request Priority CodeSystem",
+        "description": "Codes representing priority levels for MedicationRequest.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/medication-request-priority-vs"
+        },
+        "name": "Medication Request Priority ValueSet",
+        "description": "ValueSet for priority levels in the MedicationRequest workflow.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/medication-admin-status-reason-cs"
+        },
+        "name": "MedicationAdministration Status Reason CodeSystem",
+        "description": "Reasons for a MedicationAdministration status (e.g. patient refused, not available). Source: MOH-KENYA OCL MEDICATION-ADMIN-STATUS-REASON.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/medication-admin-status-reason"
+        },
+        "name": "MedicationAdministration Status Reason ValueSet",
+        "description": "Reasons for a MedicationAdministration status.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/medication-request-status-cs"
+        },
+        "name": "MedicationRequest Status CodeSystem",
+        "description": "Status codes used for MedicationRequest resources.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/medication-request-status-reason-cs"
+        },
+        "name": "MedicationRequest Status Reason CodeSystem",
+        "description": "Reasons for a MedicationRequest status change (e.g. cancelled, on-hold). Source: MOH-KENYA OCL MEDICATIONREQUEST-STATUS-REASON.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/medication-request-status-reason"
+        },
+        "name": "MedicationRequest Status Reason ValueSet",
+        "description": "Reasons for a MedicationRequest status change.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/medication-request-status-vs"
+        },
+        "name": "MedicationRequest Status ValueSet",
+        "description": "ValueSet containing status codes for MedicationRequest.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/national-id-vs"
+        },
+        "name": "National ID Value Set",
+        "description": "National ID Value Set",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/nz-ethnic-group-level-4-vs"
+        },
+        "name": "Nationality Value Set",
+        "description": "Nationality Value Set",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/organization-type-cs"
+        },
+        "name": "Organisation Type",
+        "description": "Auto-released v20251217120809",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/organization-type-vs"
+        },
+        "name": "Organization Type Value Set",
+        "description": "Value set for organization types in Kenya Core FHIR IG",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/patient-ethnicity-extension"
+        },
+        "name": "Patient Ethnicity Extension",
+        "description": "Extension to capture patient ethnicity using a CodeableConcept from NZ ethnic-group-level-4 code system.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "StructureDefinition/person-with-disability-extension"
+        },
+        "name": "Person With Disability Extension",
+        "description": "Extension to indicate if a person has a disability.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/practitioner-registration-number-vs"
+        },
+        "name": "Practitioner Registration Number Value Set",
+        "description": "Practitioner Registration Number Value Set",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/practitioner-registry-id-vs"
+        },
+        "name": "Practitioner Registry ID Value Set",
+        "description": "Practitioner Registry ID Value Set",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/practitioner-roles-cs"
+        },
+        "name": "Practitioner Roles Code System",
+        "description": " Practitioner Roles Code System",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/practitioner-roles-vs"
+        },
+        "name": "Practitioner Roles Value Set",
+        "description": "Practitioner Roles Value Set",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/practitioner-specialties-cs"
+        },
+        "name": "Practitioner Specialities Code System",
+        "description": "Practitioner Specialities Code Systems",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/practitioner-specialties-vs"
+        },
+        "name": "Practitioner Specialties Value Set",
+        "description": "Practitioner Specialties Value Set",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/procedure-code-cs"
+        },
+        "name": "Procedure Code CodeSystem",
+        "description": "Clinical procedure codes used in care plan activities and service requests. Source: MOH-KENYA OCL PROCEDURE-CODE.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/procedure-code"
+        },
+        "name": "Procedure Code ValueSet",
+        "description": "Clinical procedure codes for care plan activities and service requests.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/referral-source-cs"
+        },
+        "name": "Referral Source Code System",
+        "description": "Codes for the source from which a client was referred (community, health provider, or self-referral).",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/related-person-relationship-cs"
+        },
+        "name": "Related Person Relationship Code System",
+        "description": "A code system that defines relationships for related persons.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/related-person-relationship-vs"
+        },
+        "name": "Related Person Relationship Value Set",
+        "description": "Related Person Relationship Value Set",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/route-of-administration-cs"
+        },
+        "name": "Route of Administration CodeSystem",
+        "description": "Route of administration codes from MOH PPB OCL.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/route-of-administration-vs"
+        },
+        "name": "Route of Administration ValueSet",
+        "description": "Codes for route of administration of medications, drawn from the MOH PPB route of administration code system.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/slade-code-vs"
+        },
+        "name": "Slade Code Value Set",
+        "description": "Slade Code Value Set",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/referral-source-vs"
+        },
+        "name": "Source of Referral Value Set",
+        "description": "Indicates the source from which a client was referred: community, health provider, or self-referral.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "CodeSystem/unit-of-measure-cs"
+        },
+        "name": "Unit of Measure CodeSystem",
+        "description": "Unit of measure codes from MOH PPB OCL.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/unit-of-measure-vs"
+        },
+        "name": "Unit of Measure ValueSet",
+        "description": "Codes for units of measure used in medication dosing, drawn from the MOH PPB unit of measure code system.",
+        "exampleBoolean": false
+      }
+    ],
+    "page": {
+      "nameUrl": "toc.html",
+      "title": "Table of Contents",
+      "generation": "html",
+      "page": [
+        {
+          "nameUrl": "index.html",
+          "title": "Home",
+          "generation": "markdown"
+        },
+        {
+          "nameUrl": "business-processes.html",
+          "title": "Business Processes",
+          "generation": "markdown"
+        },
+        {
+          "nameUrl": "business-requirements.html",
+          "title": "Business Requirements",
+          "generation": "markdown"
+        },
+        {
+          "nameUrl": "concepts.html",
+          "title": "Concepts",
+          "generation": "markdown"
+        },
+        {
+          "nameUrl": "generic-personas.html",
+          "title": "Generic Personas",
+          "generation": "markdown"
+        },
+        {
+          "nameUrl": "user-scenarios.html",
+          "title": "User Scenarios",
+          "generation": "markdown"
+        }
+      ]
+    },
+    "parameter": [
+      {
+        "code": "copyrightyear",
+        "value": "2024+"
+      },
+      {
+        "code": "releaselabel",
+        "value": "release"
+      }
+    ]
+  }
+}

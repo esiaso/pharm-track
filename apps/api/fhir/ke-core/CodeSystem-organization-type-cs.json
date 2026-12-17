@@ -1,0 +1,935 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "organization-type-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/organization-type-cs",
+  "version": "v20251217120809",
+  "name": "OrganizationTypeCS",
+  "title": "Organisation Type",
+  "status": "active",
+  "experimental": false,
+  "description": "Auto-released v20251217120809",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 230,
+  "concept": [
+    {
+      "code": "OSTEOPOROSIS-CLINIC",
+      "display": "Osteoporosis Clinic"
+    },
+    {
+      "code": "ORTHOPAEDIC-OUTREACH-CLINIC",
+      "display": "Orthopaedic Outreach Clinic"
+    },
+    {
+      "code": "OSTEOPATHY-CLINIC",
+      "display": "Osteopathy Clinic"
+    },
+    {
+      "code": "ORTHOPAEDIC-CLINIC",
+      "display": "Orthopaedic Clinic"
+    },
+    {
+      "code": "ORPHANAGE",
+      "display": "Orphanage"
+    },
+    {
+      "code": "ORAL-AND-MAXILLOFACIAL-SURGERY-CLINIC",
+      "display": "Oral and Maxillofacial Surgery Clinic"
+    },
+    {
+      "code": "OPTOMETRY-CLINIC",
+      "display": "Optometry Clinic"
+    },
+    {
+      "code": "OPHTHALMOLOGY-OUTREACH-CLINIC",
+      "display": "Ophthalmology Outreach Clinic"
+    },
+    {
+      "code": "OPHTHALMOLOGY-CLINIC",
+      "display": "Ophthalmology Clinic"
+    },
+    {
+      "code": "ONCOLOGY-CLINIC",
+      "display": "Oncology Clinic"
+    },
+    {
+      "code": "OBSTETRICS-AND-GYNAECOLOGY-CLINIC",
+      "display": "Obstetrics and Gynaecology Clinic"
+    },
+    {
+      "code": "OCCUPATIONAL-THERAPY-CLINIC",
+      "display": "Occupational Therapy Clinic"
+    },
+    {
+      "code": "NUTRITION-CLINIC",
+      "display": "Nutrition Clinic"
+    },
+    {
+      "code": "NURSING-HOME-AND-OR-AMBULATORY-CARE-SITE",
+      "display": "Nursing Home and/or Ambulatory Care Site"
+    },
+    {
+      "code": "NURSING-HOME",
+      "display": "Nursing Home"
+    },
+    {
+      "code": "NURSE-PRACTITIONER-CLINIC",
+      "display": "Nurse Practitioner Clinic"
+    },
+    {
+      "code": "NONACUTE-HOSPITAL",
+      "display": "Nonacute Hospital"
+    },
+    {
+      "code": "NEUROSURGERY-CLINIC",
+      "display": "Neurosurgery Clinic"
+    },
+    {
+      "code": "NEUROPSYCHOLOGY-CLINIC",
+      "display": "Neuropsychology Clinic"
+    },
+    {
+      "code": "NEUROPACEMAKER-CLINIC",
+      "display": "Neuropacemaker Clinic"
+    },
+    {
+      "code": "NEUROPHYSIOLOGY-CLINIC",
+      "display": "Neurophysiology Clinic"
+    },
+    {
+      "code": "NEUROMUSCULAR-CLINIC",
+      "display": "Neuromuscular Clinic"
+    },
+    {
+      "code": "NEUROLOGY-CLINIC",
+      "display": "Neurology Clinic"
+    },
+    {
+      "code": "NEPHROLOGY-CLINIC",
+      "display": "Nephrology Clinic"
+    },
+    {
+      "code": "MULTIPLE-SCLEROSIS-CLINIC",
+      "display": "Multiple Sclerosis Clinic"
+    },
+    {
+      "code": "MULTIDISCIPLINARY-PROFESSIONAL-PRACTICE",
+      "display": "Multidisciplinary Professional Practice"
+    },
+    {
+      "code": "MOVEMENT-DISORDER-CLINIC",
+      "display": "Movement Disorder Clinic"
+    },
+    {
+      "code": "MOUNTAIN-RESORT-SANATORIUM",
+      "display": "Mountain Resort Sanatorium"
+    },
+    {
+      "code": "MOOD-OR-ANXIETY-DISORDER-CLINIC",
+      "display": "Mood or Anxiety Disorder Clinic"
+    },
+    {
+      "code": "MOBILE-CLINIC",
+      "display": "Mobile Clinic"
+    },
+    {
+      "code": "MILITARY-HOSPITAL",
+      "display": "Military Hospital"
+    },
+    {
+      "code": "MILITARY-HEALTH-INSTITUTION",
+      "display": "Military Health Institution"
+    },
+    {
+      "code": "MILITARY-FIELD-HOSPITAL",
+      "display": "Military Field Hospital"
+    },
+    {
+      "code": "MENTAL-HEALTH-CLINIC",
+      "display": "Mental Health Clinic"
+    },
+    {
+      "code": "MENTAL-HEALTH-AND-ADDICTION-CENTRE",
+      "display": "Mental Health and Addiction Centre"
+    },
+    {
+      "code": "MEMORY-AND-COGNITION-CLINIC",
+      "display": "Memory and Cognition Clinic"
+    },
+    {
+      "code": "MEDICAL-DAY-CARE",
+      "display": "Medical Day Care"
+    },
+    {
+      "code": "MEDICAL-CENTRE",
+      "display": "Medical Centre"
+    },
+    {
+      "code": "MATERNITY-CLINIC",
+      "display": "Maternity Clinic"
+    },
+    {
+      "code": "MASS-CASUALTY-SETTING",
+      "display": "Mass Casualty Setting"
+    },
+    {
+      "code": "LYMPHOEDEMA-CLINIC",
+      "display": "Lymphoedema Clinic"
+    },
+    {
+      "code": "LONG-TERM-CARE-HOSPITAL",
+      "display": "Long Term Care Hospital"
+    },
+    {
+      "code": "LOCATION-WITHIN-GP-PREMISES",
+      "display": "Location within GP Premises"
+    },
+    {
+      "code": "LOCAL-COMMUNITY-HEALTH-CENTRE",
+      "display": "Local Community Health Centre"
+    },
+    {
+      "code": "LASER-EYE-CLINIC",
+      "display": "Laser Eye Clinic"
+    },
+    {
+      "code": "LAND-AMBULANCE",
+      "display": "Land Ambulance"
+    },
+    {
+      "code": "INTERNAL-MEDICINE-CLINIC",
+      "display": "Internal Medicine Clinic"
+    },
+    {
+      "code": "JOINT-CONSULTANT-CLINIC",
+      "display": "Joint Consultant Clinic"
+    },
+    {
+      "code": "INTERMEDIATE-CARE-HOSPITAL-FOR-INTELLECTUAL-DISABILITY",
+      "display": "Intermediate Care Hospital for Intellectual Disability"
+    },
+    {
+      "code": "INTERMEDIATE-CARE-HOSPITAL",
+      "display": "Intermediate Care Hospital"
+    },
+    {
+      "code": "INPATIENT-PALLIATIVE-CARE-ENVIRONMENT",
+      "display": "Inpatient Palliative Care Environment"
+    },
+    {
+      "code": "INPATIENT-REHABILITATION-ENVIRONMENT",
+      "display": "Inpatient Rehabilitation Environment"
+    },
+    {
+      "code": "INPATIENT-MENTAL-HEALTH-ENVIRONMENT",
+      "display": "Inpatient Mental Health Environment"
+    },
+    {
+      "code": "INPATIENT-ACUTE-CARE-ENVIRONMENT",
+      "display": "Inpatient Acute Care Environment"
+    },
+    {
+      "code": "INPATIENT-ENVIRONMENT",
+      "display": "Inpatient Environment"
+    },
+    {
+      "code": "INNER-CITY-HEALTH-CENTRE",
+      "display": "Inner City Health Centre"
+    },
+    {
+      "code": "INFERTILITY-CLINIC",
+      "display": "Infertility Clinic"
+    },
+    {
+      "code": "INFECTIOUS-DISEASE-CLINIC",
+      "display": "Infectious Disease Clinic"
+    },
+    {
+      "code": "INDEPENDENT-PROVIDER-SITE",
+      "display": "Independent Provider Site"
+    },
+    {
+      "code": "IMMUNOLOGY-CLINIC",
+      "display": "Immunology Clinic"
+    },
+    {
+      "code": "HYPERTENSION-CLINIC",
+      "display": "Hypertension Clinic"
+    },
+    {
+      "code": "HOSPITAL-BASED-OUTPATIENT-UROLOGY-CLINIC",
+      "display": "Hospital Based Outpatient Urology Clinic"
+    },
+    {
+      "code": "HOSPITAL-BASED-OUTPATIENT-RHEUMATOLOGY-CLINIC",
+      "display": "Hospital Based Outpatient Rheumatology Clinic"
+    },
+    {
+      "code": "HOSPITAL-BASED-OUTPATIENT-RESPIRATORY-DISEASE-CLINIC"
+    },
+    {
+      "code": "HOSPITAL-BASED-OUTPATIENT-REHABILITATION-CLINIC",
+      "display": "Hospital Based Outpatient Rehabilitation Clinic"
+    },
+    {
+      "code": "HOSPITAL-BASED-OUTPATIENT-PHYSICAL-MEDICINE-CLINIC",
+      "display": "Hospital Based Outpatient Physical Medicine Clinic"
+    },
+    {
+      "code": "HOSPITAL-BASED-OUTPATIENT-PERIPHERAL-VASCULAR-CLINIC",
+      "display": "Hospital Based Outpatient Peripheral Vascular Clinic"
+    },
+    {
+      "code": "HOSPITAL-BASED-OUTPATIENT-PAIN-CLINIC",
+      "display": "Hospital Based Outpatient Pain Clinic"
+    },
+    {
+      "code": "HOSPITAL-BASED-OUTPATIENT-PAEDIATRIC-CLINIC",
+      "display": "Hospital Based Outpatient Paediatric Clinic"
+    },
+    {
+      "code": "HOSPITAL-BASED-OUTPATIENT-OTORHINOLARYNGOLOGY-CLINIC",
+      "display": "Hospital Based Outpatient Otorhinolaryngology Clinic"
+    },
+    {
+      "code": "HOSPITAL-BASED-OUTPATIENT-ORTHOPAEDICS-CLINIC",
+      "display": "Hospital Based Outpatient Orthopaedics Clinic"
+    },
+    {
+      "code": "HOSPITAL-BASED-OUTPATIENT-OPHTHALMOLOGY-CLINIC",
+      "display": "Hospital Based Outpatient Ophthalmology Clinic"
+    },
+    {
+      "code": "HOSPITAL-BASED-OUTPATIENT-ONCOLOGY-CLINIC",
+      "display": "Hospital Based Outpatient Oncology Clinic"
+    },
+    {
+      "code": "HOSPITAL-BASED-OUTPATIENT-OBSTETRICAL-CLINIC",
+      "display": "Hospital Based Outpatient Obstetrical Clinic"
+    },
+    {
+      "code": "HOSPITAL-BASED-OUTPATIENT-NEUROLOGY-CLINIC",
+      "display": "Hospital Based Outpatient Neurology Clinic"
+    },
+    {
+      "code": "HOSPITAL-BASED-OUTPATIENT-MENTAL-HEALTH-CLINIC",
+      "display": "Hospital Based Outpatient Mental Health Clinic"
+    },
+    {
+      "code": "HOSPITAL-BASED-OUTPATIENT-INFECTIOUS-DISEASE-CLINIC",
+      "display": "Hospital Based Outpatient Infectious Disease Clinic"
+    },
+    {
+      "code": "HOSPITAL-BASED-OUTPATIENT-IMMUNOLOGY-CLINIC",
+      "display": "Hospital Based Outpatient Immunology Clinic"
+    },
+    {
+      "code": "HOSPITAL-BASED-OUTPATIENT-HAEMATOLOGY-CLINIC",
+      "display": "Hospital Based Outpatient Haematology Clinic"
+    },
+    {
+      "code": "HOSPITAL-BASED-OUTPATIENT-GYNAECOLOGY-CLINIC",
+      "display": "Hospital Based Outpatient Gynaecology Clinic"
+    },
+    {
+      "code": "HOSPITAL-BASED-OUTPATIENT-GERIATRIC-CLINIC",
+      "display": "Hospital Based Outpatient Geriatric Clinic"
+    },
+    {
+      "code": "HOSPITAL-BASED-OUTPATIENT-GENERAL-SURGERY-CLINIC",
+      "display": "Hospital Based Outpatient General Surgery Clinic"
+    },
+    {
+      "code": "HOSPITAL-CLINIC",
+      "display": "Hospital Clinic"
+    },
+    {
+      "code": "HOSPITAL",
+      "display": "Hospital"
+    },
+    {
+      "code": "HELICOPTER-BASED-CARE",
+      "display": "Helicopter Based Care"
+    },
+    {
+      "code": "HEALTHCARE-FACILITY",
+      "display": "Healthcare Facility"
+    },
+    {
+      "code": "HEALTH-MAINTENANCE-ORGANISATION",
+      "display": "Health Maintenance Organisation"
+    },
+    {
+      "code": "HEALTH-ENCOUNTER-SITES",
+      "display": "Health Encounter Sites"
+    },
+    {
+      "code": "HEALTH-CLINIC-MANAGED-BY-VOLUNTARY-OR-PRIVATE-AGENTS",
+      "display": "Health Clinic Managed by Voluntary or Private Agents"
+    },
+    {
+      "code": "HEALTH-CENTRE",
+      "display": "Health Centre"
+    },
+    {
+      "code": "HEADACHE-CLINIC",
+      "display": "Headache Clinic"
+    },
+    {
+      "code": "HAND-CLINIC",
+      "display": "Hand Clinic"
+    },
+    {
+      "code": "HAEMOPHILIA-CLINIC",
+      "display": "Haemophilia Clinic"
+    },
+    {
+      "code": "GP-TREATMENT-ROOM",
+      "display": "GP Treatment Room"
+    },
+    {
+      "code": "HAEMATOLOGY-CLINIC",
+      "display": "Haematology Clinic"
+    },
+    {
+      "code": "GP-WAITING-ROOM",
+      "display": "GP Waiting Room"
+    },
+    {
+      "code": "GYNAECOLOGY-CLINIC",
+      "display": "Gynaecology Clinic"
+    },
+    {
+      "code": "GP-RECEPTION-AREA",
+      "display": "GP Reception Area"
+    },
+    {
+      "code": "GP-EXAMINATION-ROOM",
+      "display": "GP Examination Room"
+    },
+    {
+      "code": "GP-CONSULTING-ROOM",
+      "display": "GP Consulting Room"
+    },
+    {
+      "code": "GP-GENERAL-PRACTITIONER-SITE",
+      "display": "GP General Practitioner Site"
+    },
+    {
+      "code": "GOVERNMENT-HOSPITAL",
+      "display": "Government Hospital"
+    },
+    {
+      "code": "GERIATRIC-HOSPITAL",
+      "display": "Geriatric Hospital"
+    },
+    {
+      "code": "GERIATRIC-CLINIC",
+      "display": "Geriatric Clinic"
+    },
+    {
+      "code": "GENETICS-CLINIC",
+      "display": "Genetics Clinic"
+    },
+    {
+      "code": "GENITOURINARY-MEDICINE-CLINIC",
+      "display": "Genitourinary Medicine Clinic"
+    },
+    {
+      "code": "GENERAL-HOSPITAL",
+      "display": "General Hospital"
+    },
+    {
+      "code": "GENERAL-SURGERY-CLINIC",
+      "display": "General Surgery Clinic"
+    },
+    {
+      "code": "GASTROENTEROLOGY-CLINIC",
+      "display": "Gastroenterology Clinic"
+    },
+    {
+      "code": "FREE-STANDING-UROLOGY-CLINIC",
+      "display": "Free Standing Urology Clinic"
+    },
+    {
+      "code": "GASTRIC-PACEMAKER-CLINIC",
+      "display": "Gastric Pacemaker Clinic"
+    },
+    {
+      "code": "FREE-STANDING-RHEUMATOLOGY-CLINIC",
+      "display": "Free Standing Rheumatology Clinic"
+    },
+    {
+      "code": "FREE-STANDING-RESPIRATORY-DISEASE-CLINIC",
+      "display": "Free Standing Respiratory Disease Clinic"
+    },
+    {
+      "code": "FREE-STANDING-RADIOLOGY-FACILITY",
+      "display": "Free Standing Radiology Facility"
+    },
+    {
+      "code": "FREE-STANDING-PERIPHERAL-VASCULAR-CLINIC",
+      "display": "Free Standing Peripheral Vascular Clinic"
+    },
+    {
+      "code": "FREE-STANDING-PHYSICAL-MEDICINE-CLINIC",
+      "display": "Free Standing Physical Medicine Clinic"
+    },
+    {
+      "code": "FREE-STANDING-PATHOLOGY-FACILITY",
+      "display": "Free Standing Pathology Facility"
+    },
+    {
+      "code": "FREE-STANDING-PAIN-CLINIC",
+      "display": "Free Standing Pain Clinic"
+    },
+    {
+      "code": "FREE-STANDING-PAEDIATRIC-CLINIC",
+      "display": "Free Standing Paediatric Clinic"
+    },
+    {
+      "code": "FREE-STANDING-OTORHINOLARYNGOLOGY-CLINIC",
+      "display": "Free Standing Otorhinolaryngology Clinic"
+    },
+    {
+      "code": "FREE-STANDING-ORTHOPAEDICS-CLINIC",
+      "display": "Free Standing Orthopaedics Clinic"
+    },
+    {
+      "code": "FREE-STANDING-OPHTHALMOLOGY-CLINIC",
+      "display": "Free Standing Ophthalmology Clinic"
+    },
+    {
+      "code": "FREE-STANDING-ONCOLOGY-CLINIC",
+      "display": "Free Standing Oncology Clinic"
+    },
+    {
+      "code": "FREE-STANDING-OBSTETRICAL-CLINIC",
+      "display": "Free Standing Obstetrical Clinic"
+    },
+    {
+      "code": "FREE-STANDING-FAMILY-MEDICINE-CLINIC",
+      "display": "Free Standing Family Medicine Clinic"
+    },
+    {
+      "code": "FREE-STANDING-ENDOCRINOLOGY-CLINIC",
+      "display": "Free Standing Endocrinology Clinic"
+    },
+    {
+      "code": "FREE-STANDING-EMERGENCY-CARE-CENTRE",
+      "display": "Free Standing Emergency Care Centre"
+    },
+    {
+      "code": "FREE-STANDING-DERMATOLOGY-CLINIC",
+      "display": "Free Standing Dermatology Clinic"
+    },
+    {
+      "code": "FREE-STANDING-DENTAL-CLINIC",
+      "display": "Free Standing Dental Clinic"
+    },
+    {
+      "code": "FREE-STANDING-CLINIC",
+      "display": "Free Standing Clinic"
+    },
+    {
+      "code": "FREE-STANDING-BREAST-CLINIC",
+      "display": "Free Standing Breast Clinic"
+    },
+    {
+      "code": "FREE-STANDING-BIRTHING-CENTRE",
+      "display": "Free Standing Birthing Centre"
+    },
+    {
+      "code": "FRACTURE-CLINIC",
+      "display": "Fracture Clinic"
+    },
+    {
+      "code": "FREE-STANDING-AMBULATORY-SURGERY-FACILITY",
+      "display": "Free Standing Ambulatory Surgery Facility"
+    },
+    {
+      "code": "FETAL-ALCOHOL-CLINIC",
+      "display": "Fetal Alcohol Clinic"
+    },
+    {
+      "code": "FORENSIC-MEDICINE-CENTRE",
+      "display": "Forensic Medicine Centre"
+    },
+    {
+      "code": "FEE-FOR-SERVICE-PRIVATE-PHYSICIANS-GROUP-OFFICE",
+      "display": "Fee for Service Private Physicians Group Office"
+    },
+    {
+      "code": "FAMILY-PLANNING-CLINIC",
+      "display": "Family Planning Clinic"
+    },
+    {
+      "code": "FAMILY-MEDICINE-CLINIC",
+      "display": "Family Medicine Clinic"
+    },
+    {
+      "code": "ENGLISH-HEALTH-AUTHORITIES",
+      "display": "English Health Authorities"
+    },
+    {
+      "code": "ENDOCRINOLOGY-CLINIC",
+      "display": "Endocrinology Clinic"
+    },
+    {
+      "code": "ELDERLY-SEVERELY-MENTALLY-ILL-DAY-HOSPITAL",
+      "display": "Elderly Severely Mentally Ill Day Hospital"
+    },
+    {
+      "code": "ELDERLY-ASSESSMENT-CLINIC",
+      "display": "Elderly Assessment Clinic"
+    },
+    {
+      "code": "EATING-DISORDER-CLINIC",
+      "display": "Eating Disorder Clinic"
+    },
+    {
+      "code": "EAR-NOSE-AND-THROAT-CLINIC",
+      "display": "Ear, Nose and Throat Clinic"
+    },
+    {
+      "code": "DOWN-SYNDROME-CLINIC",
+      "display": "Down Syndrome Clinic"
+    },
+    {
+      "code": "DISPATCH-LOCATION",
+      "display": "Dispatch Location"
+    },
+    {
+      "code": "DOMICILIARY",
+      "display": "Domiciliary"
+    },
+    {
+      "code": "DIAGNOSTIC-INSTITUTION",
+      "display": "Diagnostic Institution"
+    },
+    {
+      "code": "DIAPHRAGM-PACEMAKER-CLINIC",
+      "display": "Diaphragm Pacemaker Clinic"
+    },
+    {
+      "code": "DIABETES-IN-PREGNANCY-CLINIC",
+      "display": "Diabetes in Pregnancy Clinic"
+    },
+    {
+      "code": "DIABETES-FOOT-CARE-CLINIC",
+      "display": "Diabetes Foot Care Clinic"
+    },
+    {
+      "code": "DIABETIC-RETINOPATHY-CLINIC",
+      "display": "Diabetic Retinopathy Clinic"
+    },
+    {
+      "code": "DIABETES-CLINIC",
+      "display": "Diabetes Clinic"
+    },
+    {
+      "code": "DERMATOLOGY-OUTREACH-CLINIC",
+      "display": "Dermatology Outreach Clinic"
+    },
+    {
+      "code": "DENTAL-SURGERY-PREMISES",
+      "display": "Dental Surgery Premises"
+    },
+    {
+      "code": "DERMATOLOGY-CLINIC",
+      "display": "Dermatology Clinic"
+    },
+    {
+      "code": "DENTAL-LABORATORY",
+      "display": "Dental Laboratory"
+    },
+    {
+      "code": "DENTAL-HOSPITAL",
+      "display": "Dental Hospital"
+    },
+    {
+      "code": "DENTAL-CLINIC",
+      "display": "Dental Clinic"
+    },
+    {
+      "code": "DEEP-VEIN-THROMBOSIS-CLINIC",
+      "display": "Deep Vein Thrombosis Clinic"
+    },
+    {
+      "code": "DAY-HOSPITAL",
+      "display": "Day Hospital"
+    },
+    {
+      "code": "DAY-CENTRE-MANAGED-BY-LOCAL-AUTHORITY",
+      "display": "Day Centre Managed by Local Authority"
+    },
+    {
+      "code": "DAY-CENTRE-MANAGED-BY-VOLUNTARY-OR-PRIVATE-AGENTS",
+      "display": "Day Centre Managed by Voluntary or Private Agents"
+    },
+    {
+      "code": "DAY-CARE-CENTRE",
+      "display": "Day Care Centre"
+    },
+    {
+      "code": "CYSTIC-FIBROSIS-CLINIC",
+      "display": "Cystic Fibrosis Clinic"
+    },
+    {
+      "code": "COVID-19-CLINIC-AND-TESTING-CENTRE",
+      "display": "COVID-19 Clinic and Testing Centre"
+    },
+    {
+      "code": "COTTAGE-HOSPITAL",
+      "display": "Cottage Hospital"
+    },
+    {
+      "code": "COPD-CLINIC",
+      "display": "COPD Clinic"
+    },
+    {
+      "code": "CONVALESCENT-HOME",
+      "display": "Convalescent Home"
+    },
+    {
+      "code": "CONTAINED-CASUALTY-SETTING",
+      "display": "Contained Casualty Setting"
+    },
+    {
+      "code": "CONGESTIVE-HEART-FAILURE-CLINIC",
+      "display": "Congestive Heart Failure Clinic"
+    },
+    {
+      "code": "CONGENITAL-HEART-DISEASE-CLINIC",
+      "display": "Congenital Heart Disease Clinic"
+    },
+    {
+      "code": "COMPLEMENTARY-AND-ALTERNATIVE-MEDICINE-CENTRE",
+      "display": "Complementary and Alternative Medicine Centre"
+    },
+    {
+      "code": "COMMUNITY-RADIOLOGY",
+      "display": "Community Radiology"
+    },
+    {
+      "code": "COMMUNITY-PHYSIOTHERAPY",
+      "display": "Community Physiotherapy"
+    },
+    {
+      "code": "COMMUNITY-PHARMACY",
+      "display": "Community Pharmacy"
+    },
+    {
+      "code": "COMMUNITY-OCCUPATIONAL-THERAPY-CLINIC",
+      "display": "Community Occupational Therapy Clinic"
+    },
+    {
+      "code": "COMMUNITY-MENTAL-HEALTH-CLINIC",
+      "display": "Community Mental Health Clinic"
+    },
+    {
+      "code": "COMMUNITY-MEDICAL-CENTRE",
+      "display": "Community Medical Centre"
+    },
+    {
+      "code": "COMMUNITY-HOSPITAL",
+      "display": "Community Hospital"
+    },
+    {
+      "code": "COMMUNITY-HEALTH-CENTRE",
+      "display": "Community Health Centre"
+    },
+    {
+      "code": "COMMUNITY-HEALTH-CARE-ENVIRONMENT",
+      "display": "Community Health Care Environment"
+    },
+    {
+      "code": "COMMUNITY-FAMILY-PLANNING-CLINIC",
+      "display": "Community Family Planning Clinic"
+    },
+    {
+      "code": "COMMUNITY-DENTAL-CLINIC",
+      "display": "Community Dental Clinic"
+    },
+    {
+      "code": "COMMUNITY-CHIROPRACTIC-CLINIC",
+      "display": "Community Chiropractic Clinic"
+    },
+    {
+      "code": "COLPOSCOPY-CLINIC",
+      "display": "Colposcopy Clinic"
+    },
+    {
+      "code": "CLINIC",
+      "display": "Clinic"
+    },
+    {
+      "code": "CLIENTS-OR-PATIENTS-HOME",
+      "display": "Clients or Patients Home"
+    },
+    {
+      "code": "CLEFT-PALATE-CLINIC",
+      "display": "Cleft Palate Clinic"
+    },
+    {
+      "code": "CHRONIC-PAIN-CLINIC",
+      "display": "Chronic Pain Clinic"
+    },
+    {
+      "code": "CHIROPRACTIC-CLINIC",
+      "display": "Chiropractic Clinic"
+    },
+    {
+      "code": "CHILDRENS-HOSPITAL",
+      "display": "Childrens Hospital"
+    },
+    {
+      "code": "CHILD-SPEECH-AND-LANGUAGE-THERAPY-CLINIC",
+      "display": "Child Speech and Language Therapy Clinic"
+    },
+    {
+      "code": "CHILD-DAY-CARE-CENTRE",
+      "display": "Child Day Care Centre"
+    },
+    {
+      "code": "CHILD-AND-ADOLESCENT-PSYCHIATRY-CLINIC",
+      "display": "Child and Adolescent Psychiatry Clinic"
+    },
+    {
+      "code": "CHILD-AND-ADOLESCENT-NEUROLOGY-CLINIC",
+      "display": "Child and Adolescent Neurology Clinic"
+    },
+    {
+      "code": "CHILD-AND-ADOLESCENT-MEDICINE-CLINIC",
+      "display": "Child and Adolescent Medicine Clinic"
+    },
+    {
+      "code": "CHARITABLE-NURSING-HOME",
+      "display": "Charitable Nursing Home"
+    },
+    {
+      "code": "CARE-OF-THE-ELDERLY-DAY-HOSPITAL",
+      "display": "Care of the Elderly Day Hospital"
+    },
+    {
+      "code": "CARDIOVASCULAR-CLINIC",
+      "display": "Cardiovascular Clinic"
+    },
+    {
+      "code": "BURN-CENTRE",
+      "display": "Burn Centre"
+    },
+    {
+      "code": "CARDIOLOGY-CLINIC",
+      "display": "Cardiology Clinic"
+    },
+    {
+      "code": "CARDIAC-PACEMAKER-CLINIC",
+      "display": "Cardiac Pacemaker Clinic"
+    },
+    {
+      "code": "CANCER-HOSPITAL",
+      "display": "Cancer Hospital"
+    },
+    {
+      "code": "BREAST-CLINIC",
+      "display": "Breast Clinic"
+    },
+    {
+      "code": "BONE-MARROW-TRANSPLANT-CLINIC",
+      "display": "Bone Marrow Transplant Clinic"
+    },
+    {
+      "code": "BIRTH-ROOM",
+      "display": "Birth Room"
+    },
+    {
+      "code": "AUTISM-CLINIC",
+      "display": "Autism Clinic"
+    },
+    {
+      "code": "BIPOLAR-CLINIC",
+      "display": "Bipolar Clinic"
+    },
+    {
+      "code": "AUDIOLOGY-CLINIC",
+      "display": "Audiology Clinic"
+    },
+    {
+      "code": "ASTHMA-CLINIC",
+      "display": "Asthma Clinic"
+    },
+    {
+      "code": "ANTICOAGULATION-CLINIC",
+      "display": "Anticoagulation Clinic"
+    },
+    {
+      "code": "ANTENATAL-CLINIC",
+      "display": "Antenatal Clinic"
+    },
+    {
+      "code": "AMPUTEE-CLINIC",
+      "display": "Amputee Clinic"
+    },
+    {
+      "code": "AMBULATORY-SURGERY-CENTRE",
+      "display": "Ambulatory Surgery Centre"
+    },
+    {
+      "code": "AMBULATORY-CARE-SITE",
+      "display": "Ambulatory Care Site"
+    },
+    {
+      "code": "AMBULANCE-BASED-CARE",
+      "display": "Ambulance Based Care"
+    },
+    {
+      "code": "ALLERGY-CLINIC",
+      "display": "Allergy Clinic"
+    },
+    {
+      "code": "ALCOHOLISM-DETOXICATION-CENTRE",
+      "display": "Alcoholism Detoxification Centre"
+    },
+    {
+      "code": "AIR-AMBULANCE",
+      "display": "Air Ambulance"
+    },
+    {
+      "code": "AID-CAR-BASED-CARE",
+      "display": "Aid Car Based Care"
+    },
+    {
+      "code": "AFTER-HOURS-CLINIC",
+      "display": "After Hours Clinic"
+    },
+    {
+      "code": "ADULT-DAY-CARE-CENTRE",
+      "display": "Adult Day Care Centre"
+    },
+    {
+      "code": "ADDICTIVE-BEHAVIOUR-TREATMENT-CENTRE",
+      "display": "Addictive Behaviour Treatment Centre"
+    },
+    {
+      "code": "ACUTE-PAIN-CLINIC",
+      "display": "Acute Pain Clinic"
+    },
+    {
+      "code": "COVID-19-TESTING-SITE",
+      "display": "COVID-19 Testing Site"
+    },
+    {
+      "code": "ACADEMIC-MEDICAL-CENTRE",
+      "display": "Academic Medical Centre"
+    },
+    {
+      "code": "ACQUIRED-IMMUNE-DEFICIENCY-SYNDROME-CLINIC",
+      "display": "Acquired Immune Deficiency Syndrome Clinic"
+    },
+    {
+      "code": "AEROPLANE-BASED-CARE",
+      "display": "Aeroplane Based Care"
+    }
+  ]
+}

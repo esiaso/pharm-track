@@ -148,6 +148,11 @@ A corrected return is a new version with `amendsReportId` set to the version it
 replaces; CliniTrack should forward the latest version to SHA/DHA and may reply
 with a `reference`, which PharmTrack stores and shows.
 
+The event also carries `fhir`: the same return as a FHIR R4 `MeasureReport` on
+the Kenya Core profile (`kenya-core-measurereport`), with the facility's MFL
+code as `reporter` and PharmTrack's `pharmacy-return` Measure as `measure`.
+CliniTrack can forward it to SHA/DHA as it is (see [FHIR.md](../FHIR.md#monthly-pharmacy-return)).
+
 ## D. FHIR and data protection
 
 CliniTrack can read PharmTrack's medication records as FHIR R4 at

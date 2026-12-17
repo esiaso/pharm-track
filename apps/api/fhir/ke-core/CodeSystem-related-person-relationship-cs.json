@@ -1,0 +1,40 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "related-person-relationship-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/related-person-relationship-cs",
+  "name": "RelatedPersonRelationshipCS",
+  "title": "Related Person Relationship Code System",
+  "status": "active",
+  "experimental": false,
+  "description": "A code system that defines relationships for related persons.",
+  "caseSensitive": false,
+  "content": "complete",
+  "count": 5,
+  "concept": [
+    {
+      "code": "SIBLING",
+      "display": "Sibling",
+      "definition": "The related person is a sibling of the patient."
+    },
+    {
+      "code": "ADOPTED-CHILD",
+      "display": "Adopted Child",
+      "definition": "The related person is an adopted child of the patient."
+    },
+    {
+      "code": "GRANDPARENT",
+      "display": "Grandparent",
+      "definition": "The related person is a grandparent of the patient."
+    },
+    {
+      "code": "RELATIVE",
+      "display": "Relative",
+      "definition": "The related person is a relative of the patient."
+    },
+    {
+      "code": "CAREGIVER",
+      "display": "Caregiver",
+      "definition": "The related person is a caregiver of the patient."
+    }
+  ]
+}

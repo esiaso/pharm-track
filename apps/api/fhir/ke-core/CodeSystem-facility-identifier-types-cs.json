@@ -1,0 +1,35 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "facility-identifier-types-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/facility-identifier-types-cs",
+  "name": "FacilityIdentifierTypesCS",
+  "title": "Facility Identifier Types",
+  "status": "active",
+  "experimental": false,
+  "description": "Facility Identifier Types Code Systems",
+  "caseSensitive": false,
+  "content": "complete",
+  "count": 4,
+  "concept": [
+    {
+      "code": "slade-code",
+      "display": "Code",
+      "definition": "Slade facility code"
+    },
+    {
+      "code": "fid",
+      "display": "Fid",
+      "definition": "Facility ID"
+    },
+    {
+      "code": "fr-code",
+      "display": "Fr Code",
+      "definition": "Facility Registry Code"
+    },
+    {
+      "code": "registration-number",
+      "display": "Registration Number",
+      "definition": "Registration number from regulatory body"
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "episode-of-care-type-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/episode-of-care-type-cs",
+  "name": "EpisodeOfCareTypeCS",
+  "title": "Episode of Care Type Code System",
+  "status": "active",
+  "experimental": false,
+  "description": "Codes for the type of episode of care (MOH-Kenya OCL: EPISODE-OF-CARE-TYPE)",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 19,
+  "concept": [
+    {
+      "code": "MATERNAL-AND-CHILD-HEALTH-PROGRAM",
+      "display": "Maternal and Child Health Program"
+    },
+    {
+      "code": "HIV-CARE-AND-TREATMENT-PROGRAM",
+      "display": "HIV Care and Treatment Program"
+    },
+    {
+      "code": "TUBERCULOSIS-PROGRAM",
+      "display": "Tuberculosis Program"
+    },
+    {
+      "code": "NON-COMMUNICABLE-DISEASE-PROGRAM",
+      "display": "Non-Communicable Disease Program"
+    },
+    {
+      "code": "MENTAL-HEALTH-PROGRAM",
+      "display": "Mental Health Program"
+    },
+    {
+      "code": "FAMILY-PLANNING-PROGRAM",
+      "display": "Family Planning Program"
+    },
+    {
+      "code": "ANTENATAL-CARE-PROGRAM",
+      "display": "Antenatal Care Program"
+    },
+    {
+      "code": "POSTNATAL-CARE-PROGRAM",
+      "display": "Postnatal Care Program"
+    },
+    {
+      "code": "IMMUNIZATION-PROGRAM",
+      "display": "Immunization Program"
+    },
+    {
+      "code": "NUTRITION-PROGRAM",
+      "display": "Nutrition Program"
+    },
+    {
+      "code": "ADOLESCENT-AND-YOUTH-FRIENDLY-SERVICES-PROGRAM",
+      "display": "Adolescent and Youth Friendly Services Program"
+    },
+    {
+      "code": "CANCER-CARE-PROGRAM",
+      "display": "Cancer Care Program"
+    },
+    {
+      "code": "PALLIATIVE-CARE-PROGRAM",
+      "display": "Palliative Care Program"
+    },
+    {
+      "code": "ELDERLY-CARE-PROGRAM",
+      "display": "Elderly Care Program"
+    },
+    {
+      "code": "REPRODUCTIVE-HEALTH-PROGRAM",
+      "display": "Reproductive Health Program"
+    },
+    {
+      "code": "DISABILITY-CARE-PROGRAM",
+      "display": "Disability Care Program"
+    },
+    {
+      "code": "SUBSTANCE-USE-DISORDER-PROGRAM",
+      "display": "Substance Use Disorder Program"
+    },
+    {
+      "code": "OCCUPATIONAL-HEALTH-PROGRAM",
+      "display": "Occupational Health Program"
+    },
+    {
+      "code": "SCHOOL-HEALTH-PROGRAM",
+      "display": "School Health Program"
+    }
+  ]
+}

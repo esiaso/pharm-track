@@ -1,0 +1,64 @@
+{
+  "resourceType": "CommunicationRequest",
+  "id": "example-communicationrequest-amina-notify",
+  "meta": {
+    "profile": [
+      "https://fhir.dha.go.ke/core/StructureDefinition/kenya-core-communicationrequest|1.0.0"
+    ]
+  },
+  "identifier": [
+    {
+      "use": "official",
+      "type": {
+        "text": "CommunicationRequest Identifier"
+      },
+      "system": "https://fhir.sha.go.ke/fhir/identifier/communicationrequest",
+      "value": "COMMREQ-2026-00332"
+    }
+  ],
+  "status": "active",
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/communication-category",
+          "code": "notification",
+          "display": "Notification"
+        }
+      ]
+    }
+  ],
+  "priority": "routine",
+  "subject": {
+    "reference": "Patient/example-patient-amina"
+  },
+  "encounter": {
+    "reference": "Encounter/example-encounter-amina-outpatient"
+  },
+  "payload": [
+    {
+      "contentString": "Notify patient once full haemogram results are available."
+    }
+  ],
+  "occurrenceDateTime": "2026-08-03T10:00:00+03:00",
+  "authoredOn": "2026-08-01T09:05:00+03:00",
+  "requester": {
+    "reference": "Practitioner/example-practitioner-njoroge"
+  },
+  "recipient": [
+    {
+      "reference": "Practitioner/example-practitioner-njoroge"
+    }
+  ],
+  "reasonCode": [
+    {
+      "coding": [
+        {
+          "system": "http://snomed.info/sct",
+          "code": "438451000124107",
+          "display": "Notification of laboratory test result"
+        }
+      ]
+    }
+  ]
+}

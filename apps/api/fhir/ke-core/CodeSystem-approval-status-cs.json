@@ -1,0 +1,39 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "approval-status-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/approval-status-cs",
+  "name": "ApprovalStatusCS",
+  "title": "Approval Status",
+  "status": "active",
+  "experimental": false,
+  "description": "Approval Status Code Systems",
+  "caseSensitive": false,
+  "content": "complete",
+  "count": 6,
+  "concept": [
+    {
+      "code": "YES",
+      "display": "Yes"
+    },
+    {
+      "code": "NO",
+      "display": "No"
+    },
+    {
+      "code": "UNKNOWN",
+      "display": "Unknown"
+    },
+    {
+      "code": "APPROVED",
+      "display": "Approved"
+    },
+    {
+      "code": "NOT-APPROVED",
+      "display": "Not Approved"
+    },
+    {
+      "code": "PENDING-APPROVAL",
+      "display": "Pending Approval"
+    }
+  ]
+}

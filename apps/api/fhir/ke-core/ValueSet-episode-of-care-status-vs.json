@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "episode-of-care-status-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/episode-of-care-status-vs",
+  "name": "EpisodeOfCareStatusVS",
+  "title": "Episode of Care Status Value Set",
+  "status": "active",
+  "experimental": false,
+  "description": "Episode of Care Status Value Set",
+  "compose": {
+    "include": [
+      {
+        "system": "http://hl7.org/fhir/episode-of-care-status"
+      }
+    ]
+  }
+}

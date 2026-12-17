@@ -1,0 +1,40 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "condition-verification-status-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/condition-verification-status-cs",
+  "name": "ConditionVerificationStatusCS",
+  "title": "Condition Verification Status Code System",
+  "status": "active",
+  "experimental": false,
+  "description": "A code system that defines verification status for conditions.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 5,
+  "concept": [
+    {
+      "code": "UNCONFIRMED",
+      "display": "Unconfirmed",
+      "definition": "Unconfirmed"
+    },
+    {
+      "code": "DIFFERENTIAL",
+      "display": "Differential",
+      "definition": "Differential"
+    },
+    {
+      "code": "CONFIRMED",
+      "display": "Confirmed",
+      "definition": "Confirmed"
+    },
+    {
+      "code": "REFUTED",
+      "display": "Refuted",
+      "definition": "Refuted"
+    },
+    {
+      "code": "ENTERED-IN-ERROR",
+      "display": "Entered-in-Error",
+      "definition": "Entered-in-Error"
+    }
+  ]
+}

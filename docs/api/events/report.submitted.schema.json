@@ -236,6 +236,41 @@
         "adrs"
       ],
       "additionalProperties": false
+    },
+    "fhir": {
+      "type": "object",
+      "description": "The same return as a FHIR R4 MeasureReport on the Kenya Core profile (https://fhir.dha.go.ke/core/StructureDefinition/kenya-core-measurereport), for CliniTrack to forward to SHA/DHA as it is. Its measure is PharmTrack's pharmacy-return Measure (GET /fhir/R4/Measure/pharmacy-return). See docs/FHIR.md.",
+      "properties": {
+        "resourceType": {
+          "const": "MeasureReport"
+        },
+        "meta": {
+          "type": "object"
+        },
+        "status": {
+          "enum": [
+            "complete",
+            "pending"
+          ]
+        },
+        "type": {
+          "const": "summary"
+        },
+        "measure": {
+          "type": "string"
+        },
+        "group": {
+          "type": "array"
+        }
+      },
+      "required": [
+        "resourceType",
+        "meta",
+        "status",
+        "type",
+        "measure",
+        "group"
+      ]
     }
   },
   "required": [
@@ -250,7 +285,8 @@
     "submittedBy",
     "reportType",
     "summary",
-    "data"
+    "data",
+    "fhir"
   ],
   "additionalProperties": false
 }

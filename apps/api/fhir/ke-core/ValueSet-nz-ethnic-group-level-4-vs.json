@@ -1,0 +1,16 @@
+{
+  "resourceType": "ValueSet",
+  "id": "nz-ethnic-group-level-4-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/nz-ethnic-group-level-4-vs",
+  "name": "NZEthnicGroupLevel4VS",
+  "title": "Nationality Value Set",
+  "status": "active",
+  "description": "Nationality Value Set",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/countries"
+      }
+    ]
+  }
+}

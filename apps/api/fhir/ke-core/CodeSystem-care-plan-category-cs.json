@@ -1,0 +1,75 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "care-plan-category-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/care-plan-category-cs",
+  "name": "CarePlanCategoryCS",
+  "title": "Care Plan Category CodeSystem",
+  "status": "active",
+  "experimental": false,
+  "description": "Category codes for care plan types. Source: MOH-KENYA OCL CARE-PLAN-CATEGORY.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 15,
+  "concept": [
+    {
+      "code": "FOLLOW-UP",
+      "display": "Follow Up"
+    },
+    {
+      "code": "IMMUNIZATION",
+      "display": "Immunization"
+    },
+    {
+      "code": "REFERRAL",
+      "display": "Referral"
+    },
+    {
+      "code": "REHABILITATION",
+      "display": "Rehabilitation"
+    },
+    {
+      "code": "ASSESSMENT",
+      "display": "Assessment"
+    },
+    {
+      "code": "MEDICATION-MANAGEMENT",
+      "display": "Medication management"
+    },
+    {
+      "code": "SURGICAL-PROCEDURE",
+      "display": "Surgical procedure"
+    },
+    {
+      "code": "EDUCATION",
+      "display": "Education"
+    },
+    {
+      "code": "COUNSELING",
+      "display": "Counseling"
+    },
+    {
+      "code": "PALLIATION",
+      "display": "Palliation"
+    },
+    {
+      "code": "MONITORING",
+      "display": "Monitoring"
+    },
+    {
+      "code": "ALLERGY-MANAGEMENT",
+      "display": "Allergy management"
+    },
+    {
+      "code": "DIABETES-MANAGEMENT",
+      "display": "Diabetes management"
+    },
+    {
+      "code": "MENTAL-HEALTH-CARE",
+      "display": "Mental health care"
+    },
+    {
+      "code": "NUTRITION",
+      "display": "Nutrition"
+    }
+  ]
+}

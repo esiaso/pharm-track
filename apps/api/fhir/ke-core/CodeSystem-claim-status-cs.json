@@ -1,0 +1,31 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "claim-status-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/claim-status-cs",
+  "name": "ClaimStatusCS",
+  "title": "Claim Status Code System",
+  "status": "active",
+  "experimental": false,
+  "description": "Codes for the status of a claim. Codes align with FHIR fm-status to allow required binding as a subset.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 4,
+  "concept": [
+    {
+      "code": "draft",
+      "display": "Draft"
+    },
+    {
+      "code": "active",
+      "display": "Active"
+    },
+    {
+      "code": "cancelled",
+      "display": "Cancelled"
+    },
+    {
+      "code": "entered-in-error",
+      "display": "Entered in Error"
+    }
+  ]
+}

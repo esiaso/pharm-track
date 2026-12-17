@@ -1,0 +1,52 @@
+{
+  "resourceType": "Task",
+  "id": "example-task-fulfil-fhg-order",
+  "meta": {
+    "profile": [
+      "https://fhir.dha.go.ke/core/StructureDefinition/kenya-core-task|1.0.0"
+    ]
+  },
+  "identifier": [
+    {
+      "use": "official",
+      "type": {
+        "text": "Task Identifier"
+      },
+      "system": "https://fhir.sha.go.ke/fhir/identifier/task",
+      "value": "TASK-2026-00742"
+    }
+  ],
+  "status": "requested",
+  "intent": "order",
+  "priority": "routine",
+  "code": {
+    "coding": [
+      {
+        "system": "http://hl7.org/fhir/CodeSystem/task-code",
+        "code": "fulfill",
+        "display": "Fulfill the focal request"
+      }
+    ]
+  },
+  "description": "Collect specimen and perform full haemogram as ordered.",
+  "focus": {
+    "reference": "ServiceRequest/example-servicerequest-amina-fhg"
+  },
+  "for": {
+    "reference": "Patient/example-patient-amina"
+  },
+  "encounter": {
+    "reference": "Encounter/example-encounter-amina-outpatient"
+  },
+  "executionPeriod": {
+    "start": "2026-08-01T09:00:00+03:00"
+  },
+  "authoredOn": "2026-08-01T08:46:00+03:00",
+  "lastModified": "2026-08-01T08:46:00+03:00",
+  "requester": {
+    "reference": "Practitioner/example-practitioner-njoroge"
+  },
+  "owner": {
+    "reference": "Organization/example-organization-knh"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "resourceType": "DetectedIssue",
+  "id": "example-detectedissue-amina-duplicate-therapy",
+  "meta": {
+    "profile": [
+      "https://fhir.dha.go.ke/core/StructureDefinition/kenya-core-detectedissue|1.0.0"
+    ]
+  },
+  "identifier": [
+    {
+      "use": "official",
+      "type": {
+        "text": "DetectedIssue Identifier"
+      },
+      "system": "https://fhir.sha.go.ke/fhir/identifier/detectedissue",
+      "value": "DI-2026-00217"
+    }
+  ],
+  "status": "final",
+  "code": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+        "code": "DUPTHPY",
+        "display": "Duplicate Therapy Alert"
+      }
+    ]
+  },
+  "severity": "moderate",
+  "patient": {
+    "reference": "Patient/example-patient-amina"
+  },
+  "identifiedDateTime": "2026-08-01T09:10:00+03:00",
+  "author": {
+    "reference": "Practitioner/example-practitioner-njoroge"
+  },
+  "detail": "Two active prescriptions for medications in the same therapeutic class were identified.",
+  "mitigation": [
+    {
+      "action": {
+        "coding": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+            "code": "13",
+            "display": "Contact prescriber"
+          }
+        ]
+      },
+      "date": "2026-08-01T09:20:00+03:00",
+      "author": {
+        "reference": "Practitioner/example-practitioner-njoroge"
+      }
+    }
+  ]
+}

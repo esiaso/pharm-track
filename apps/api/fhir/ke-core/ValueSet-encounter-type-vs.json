@@ -1,0 +1,16 @@
+{
+  "resourceType": "ValueSet",
+  "id": "encounter-type-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/encounter-type-vs",
+  "name": "EncounterTypeVS",
+  "title": "Encounter Type Value Set",
+  "status": "active",
+  "description": "Encounter Type Value Set",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/encounter-type-cs"
+      }
+    ]
+  }
+}

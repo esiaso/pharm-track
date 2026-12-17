@@ -1,0 +1,16 @@
+{
+  "resourceType": "ValueSet",
+  "id": "facility-level-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/facility-level-vs",
+  "name": "FacilityLevelVS",
+  "title": "Facility Level Value Set",
+  "status": "active",
+  "description": "Facility Level Value Set",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/facility-level-cs"
+      }
+    ]
+  }
+}

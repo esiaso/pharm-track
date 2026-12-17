@@ -1,0 +1,25 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "kenya-license-status",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/kenya-license-status",
+  "name": "KenyaLicenseStatus",
+  "title": "Kenya License Status",
+  "status": "active",
+  "experimental": false,
+  "description": "Kenya License Status Code Systems",
+  "caseSensitive": false,
+  "content": "complete",
+  "count": 2,
+  "concept": [
+    {
+      "code": "active",
+      "display": "Active",
+      "definition": "Active"
+    },
+    {
+      "code": "inactive",
+      "display": "Inactive",
+      "definition": "Inactive"
+    }
+  ]
+}

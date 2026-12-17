@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "eclaims-coverage-type-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/eclaims-coverage-type-vs",
+  "name": "CoverageTypeVS",
+  "title": "Coverage Type ValueSet",
+  "status": "active",
+  "experimental": false,
+  "description": "ValueSet for insurance coverage type codes (MOH-Kenya OCL: COVERAGE-TYPE)",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/coverage-type-cs"
+      }
+    ]
+  }
+}

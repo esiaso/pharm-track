@@ -1,0 +1,16 @@
+{
+  "resourceType": "ValueSet",
+  "id": "episode-of-care-type-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/episode-of-care-type-vs",
+  "name": "EpisodeOfCareTypeVS",
+  "title": "Episode of Care Type Value Set",
+  "status": "active",
+  "description": "Episode of Care Type Value Set",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/episode-of-care-type-cs"
+      }
+    ]
+  }
+}

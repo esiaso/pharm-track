@@ -1,0 +1,16 @@
+{
+  "resourceType": "ValueSet",
+  "id": "practitioner-registration-number-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/practitioner-registration-number-vs",
+  "name": "PractitionerRegistrationNumberVS",
+  "title": "Practitioner Registration Number Value Set",
+  "status": "active",
+  "description": "Practitioner Registration Number Value Set",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.sha.go.ke/fhir/Practitioner/PractitionerRegistrationNumber"
+      }
+    ]
+  }
+}

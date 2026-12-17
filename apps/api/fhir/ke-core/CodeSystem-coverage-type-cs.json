@@ -1,0 +1,43 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "coverage-type-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/coverage-type-cs",
+  "name": "CoverageTypeCS",
+  "title": "Coverage Type Code System",
+  "status": "active",
+  "experimental": false,
+  "description": "Codes for the type of insurance coverage (MOH-Kenya OCL: COVERAGE-TYPE)",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 7,
+  "concept": [
+    {
+      "code": "MEDICAL",
+      "display": "Medical"
+    },
+    {
+      "code": "DENTAL",
+      "display": "Dental"
+    },
+    {
+      "code": "VISION",
+      "display": "Vision"
+    },
+    {
+      "code": "PHARMACY",
+      "display": "Pharmacy"
+    },
+    {
+      "code": "ACCIDENT",
+      "display": "Accident"
+    },
+    {
+      "code": "OCCUPATIONAL",
+      "display": "Occupational"
+    },
+    {
+      "code": "TRAVEL",
+      "display": "Travel"
+    }
+  ]
+}

@@ -1,0 +1,294 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "KenyaCoreOrganization",
+  "url": "https://fhir.dha.go.ke/core/StructureDefinition/KenyaCoreOrganization",
+  "version": "1.0.0",
+  "name": "KenyaCoreOrganization",
+  "title": "KenyaCore Organization Profile",
+  "status": "active",
+  "description": "Organization representing healthcare provider facilities in Kenya.",
+  "fhirVersion": "4.0.1",
+  "kind": "resource",
+  "abstract": false,
+  "type": "Organization",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Organization",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Organization.id",
+        "path": "Organization.id",
+        "min": 1,
+        "mustSupport": true
+      },
+      {
+        "id": "Organization.meta",
+        "path": "Organization.meta",
+        "min": 1,
+        "mustSupport": true
+      },
+      {
+        "id": "Organization.meta.profile",
+        "path": "Organization.meta.profile",
+        "min": 1,
+        "fixedUri": "https://fhir.dha.go.ke/core/StructureDefinition/provider-organization|1.0.0",
+        "patternCanonical": "https://fhir.dha.go.ke/core/StructureDefinition/provider-organization|1.0.0"
+      },
+      {
+        "id": "Organization.extension",
+        "path": "Organization.extension",
+        "slicing": {
+          "discriminator": [
+            {
+              "type": "value",
+              "path": "url"
+            }
+          ],
+          "ordered": false,
+          "rules": "open"
+        }
+      },
+      {
+        "id": "Organization.extension:facilityLevel",
+        "path": "Organization.extension",
+        "sliceName": "facilityLevel",
+        "min": 0,
+        "max": "1",
+        "type": [
+          {
+            "code": "Extension",
+            "profile": [
+              "https://fhir.dha.go.ke/core/StructureDefinition/facility-level-extension"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "Organization.extension:approvalStatus",
+        "path": "Organization.extension",
+        "sliceName": "approvalStatus",
+        "min": 0,
+        "max": "1",
+        "type": [
+          {
+            "code": "Extension",
+            "profile": [
+              "https://fhir.dha.go.ke/core/StructureDefinition/approval-status-extension"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "Organization.identifier",
+        "path": "Organization.identifier",
+        "slicing": {
+          "discriminator": [
+            {
+              "type": "pattern",
+              "path": "$this"
+            }
+          ],
+          "description": "Slice identifiers by type",
+          "rules": "open"
+        },
+        "min": 1,
+        "constraint": [
+          {
+            "key": "provider-org-min-identifier",
+            "severity": "error",
+            "human": "Must have at least one identifier",
+            "expression": "identifier.exists()",
+            "source": "https://fhir.dha.go.ke/core/StructureDefinition/KenyaCoreOrganization"
+          }
+        ],
+        "mustSupport": true
+      },
+      {
+        "id": "Organization.identifier:providerLicense",
+        "path": "Organization.identifier",
+        "sliceName": "providerLicense",
+        "short": "Licensing",
+        "min": 0,
+        "max": "1"
+      },
+      {
+        "id": "Organization.identifier:providerLicense.use",
+        "path": "Organization.identifier.use",
+        "patternCode": "official"
+      },
+      {
+        "id": "Organization.identifier:providerLicense.system",
+        "path": "Organization.identifier.system",
+        "patternUri": "https://fhir.sha.go.ke/fhir/license/provider-license"
+      },
+      {
+        "id": "Organization.identifier:providerLicense.value",
+        "path": "Organization.identifier.value",
+        "min": 1
+      },
+      {
+        "id": "Organization.identifier:fid",
+        "path": "Organization.identifier",
+        "sliceName": "fid",
+        "short": "Facility ID (FID)",
+        "min": 0,
+        "max": "1"
+      },
+      {
+        "id": "Organization.identifier:fid.use",
+        "path": "Organization.identifier.use",
+        "patternCode": "official"
+      },
+      {
+        "id": "Organization.identifier:fid.type.coding.system",
+        "path": "Organization.identifier.type.coding.system",
+        "patternUri": "https://fhir.sha.go.ke/fhir/terminology/CodeSystem/facility-identifier-types"
+      },
+      {
+        "id": "Organization.identifier:fid.type.coding.code",
+        "path": "Organization.identifier.type.coding.code",
+        "patternCode": "fid"
+      },
+      {
+        "id": "Organization.identifier:fid.type.coding.display",
+        "path": "Organization.identifier.type.coding.display",
+        "patternString": "Facility ID"
+      },
+      {
+        "id": "Organization.identifier:fid.value",
+        "path": "Organization.identifier.value",
+        "min": 1
+      },
+      {
+        "id": "Organization.identifier:frCode",
+        "path": "Organization.identifier",
+        "sliceName": "frCode",
+        "short": "Facility Registry Code",
+        "min": 0,
+        "max": "1",
+        "constraint": [
+          {
+            "key": "provider-org-fr-code-format",
+            "severity": "warning",
+            "human": "FR Code must match expected format",
+            "expression": "value.matches('^FID-[0-9]{2}-[0-9]{6}-[0-9]$')",
+            "source": "https://fhir.dha.go.ke/core/StructureDefinition/KenyaCoreOrganization"
+          }
+        ]
+      },
+      {
+        "id": "Organization.identifier:frCode.use",
+        "path": "Organization.identifier.use",
+        "patternCode": "official"
+      },
+      {
+        "id": "Organization.identifier:frCode.type.coding.system",
+        "path": "Organization.identifier.type.coding.system",
+        "patternUri": "https://fhir.sha.go.ke/fhir/terminology/CodeSystem/facility-identifier-types"
+      },
+      {
+        "id": "Organization.identifier:frCode.type.coding.code",
+        "path": "Organization.identifier.type.coding.code",
+        "patternCode": "fr-code"
+      },
+      {
+        "id": "Organization.identifier:frCode.type.coding.display",
+        "path": "Organization.identifier.type.coding.display",
+        "patternString": "Facility registry code"
+      },
+      {
+        "id": "Organization.identifier:frCode.value",
+        "path": "Organization.identifier.value",
+        "min": 1
+      },
+      {
+        "id": "Organization.identifier:registrationNumber",
+        "path": "Organization.identifier",
+        "sliceName": "registrationNumber",
+        "short": "Facility registration number",
+        "min": 0,
+        "max": "1"
+      },
+      {
+        "id": "Organization.identifier:registrationNumber.use",
+        "path": "Organization.identifier.use",
+        "patternCode": "official"
+      },
+      {
+        "id": "Organization.identifier:registrationNumber.type.coding.system",
+        "path": "Organization.identifier.type.coding.system",
+        "patternUri": "https://fhir.sha.go.ke/fhir/terminology/CodeSystem/facility-identifier-types"
+      },
+      {
+        "id": "Organization.identifier:registrationNumber.type.coding.code",
+        "path": "Organization.identifier.type.coding.code",
+        "patternCode": "registration-number"
+      },
+      {
+        "id": "Organization.identifier:registrationNumber.type.coding.display",
+        "path": "Organization.identifier.type.coding.display",
+        "patternString": "Facility registration number"
+      },
+      {
+        "id": "Organization.identifier:registrationNumber.value",
+        "path": "Organization.identifier.value",
+        "min": 1
+      },
+      {
+        "id": "Organization.active",
+        "path": "Organization.active",
+        "short": "Whether the organization's record is active",
+        "min": 1,
+        "mustSupport": true
+      },
+      {
+        "id": "Organization.type",
+        "path": "Organization.type",
+        "short": "Type of organization",
+        "definition": "Organization type - must be provider",
+        "min": 1,
+        "mustSupport": true,
+        "binding": {
+          "strength": "required",
+          "valueSet": "https://fhir.dha.go.ke/terminology/ValueSet/organization-type-vs"
+        }
+      },
+      {
+        "id": "Organization.name",
+        "path": "Organization.name",
+        "short": "Organization name",
+        "definition": "Official name of the healthcare facility",
+        "min": 1,
+        "mustSupport": true
+      },
+      {
+        "id": "Organization.telecom",
+        "path": "Organization.telecom",
+        "mustSupport": true
+      },
+      {
+        "id": "Organization.address",
+        "path": "Organization.address",
+        "mustSupport": true
+      },
+      {
+        "id": "Organization.address.city",
+        "path": "Organization.address.city",
+        "short": "Sub-County",
+        "mustSupport": true
+      },
+      {
+        "id": "Organization.address.district",
+        "path": "Organization.address.district",
+        "short": "County",
+        "mustSupport": true
+      },
+      {
+        "id": "Organization.address.state",
+        "path": "Organization.address.state",
+        "short": "Ward",
+        "mustSupport": true
+      }
+    ]
+  }
+}

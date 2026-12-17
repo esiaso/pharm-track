@@ -1,0 +1,51 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "practitioner-roles-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/practitioner-roles-cs",
+  "name": "PractitionerRolesCS",
+  "title": "Practitioner Roles Code System",
+  "status": "active",
+  "experimental": false,
+  "description": " Practitioner Roles Code System",
+  "caseSensitive": false,
+  "content": "complete",
+  "count": 9,
+  "concept": [
+    {
+      "code": "OCCUPATIONAL-THERAPIST",
+      "display": "Occupational therapist"
+    },
+    {
+      "code": "SOCIAL-WORKER",
+      "display": "Social worker"
+    },
+    {
+      "code": "DOCTOR",
+      "display": "Doctor"
+    },
+    {
+      "code": "GENERAL-PRACTITIONER",
+      "display": "General practitioner"
+    },
+    {
+      "code": "NURSE",
+      "display": "Nurse"
+    },
+    {
+      "code": "REGISTERED-NURSE",
+      "display": "Registered nurse"
+    },
+    {
+      "code": "NURSE-PRACTITIONER",
+      "display": "Nurse practitioner"
+    },
+    {
+      "code": "MIDWIFE",
+      "display": "Midwife"
+    },
+    {
+      "code": "PHARMACIST",
+      "display": "Pharmacist"
+    }
+  ]
+}

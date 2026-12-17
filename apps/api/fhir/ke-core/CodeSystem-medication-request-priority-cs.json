@@ -1,0 +1,25 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "medication-request-priority-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/medication-request-priority-cs",
+  "name": "MedicationRequestPriorityCS",
+  "title": "Medication Request Priority CodeSystem",
+  "status": "active",
+  "experimental": false,
+  "description": "Codes representing priority levels for MedicationRequest.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 2,
+  "concept": [
+    {
+      "code": "routine",
+      "display": "Routine",
+      "definition": "Standard, non-urgent medication request."
+    },
+    {
+      "code": "urgent",
+      "display": "Urgent",
+      "definition": "Requires expedited processing."
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "resourceType": "ValueSet",
+  "id": "referral-source-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/referral-source-vs",
+  "name": "ReferralSourceVS",
+  "title": "Source of Referral Value Set",
+  "status": "active",
+  "experimental": false,
+  "description": "Indicates the source from which a client was referred: community, health provider, or self-referral.",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/referral-source-cs"
+      }
+    ]
+  }
+}

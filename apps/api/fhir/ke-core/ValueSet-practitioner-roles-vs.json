@@ -1,0 +1,16 @@
+{
+  "resourceType": "ValueSet",
+  "id": "practitioner-roles-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/practitioner-roles-vs",
+  "name": "PractitionerRolesVS",
+  "title": "Practitioner Roles Value Set",
+  "status": "active",
+  "description": "Practitioner Roles Value Set",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/practitioner-roles-cs"
+      }
+    ]
+  }
+}

@@ -1,6 +1,7 @@
 /**
- * A small conformance checker for the Kenya DHA ePrescription profiles, run by
- * the unit tests against the vendored guide (fhir/ke-erx). It reads each
+ * A small conformance checker for the Kenya DHA profiles (Kenya Core and
+ * ePrescription), run by the unit tests against the vendored guides
+ * (fhir/ke-core, fhir/ke-erx). It reads each
  * profile's differential and checks what PharmTrack can get wrong:
  *
  * - meta.profile names the profile;
@@ -30,11 +31,14 @@ export interface Issue {
 export class IgPackage {
   readonly byUrl = new Map<string, Json>();
 
-  constructor(dir: string) {
-    for (const f of readdirSync(dir)) {
-      if (!f.endsWith('.json')) continue;
-      const r = JSON.parse(readFileSync(join(dir, f), 'utf8'));
-      if (r.url) this.byUrl.set(r.url, r);
+  /** One or more vendored guides (fhir/ke-core, fhir/ke-erx). */
+  constructor(dirs: string | string[]) {
+    for (const dir of ([] as string[]).concat(dirs)) {
+      for (const f of readdirSync(dir)) {
+        if (!f.endsWith('.json')) continue;
+        const r = JSON.parse(readFileSync(join(dir, f), 'utf8'));
+        if (r.url && !this.byUrl.has(r.url)) this.byUrl.set(r.url, r);
+      }
     }
   }
 
@@ -76,7 +80,9 @@ export class ConformanceChecker {
   constructor(private readonly ig: IgPackage) {}
 
   /** Checks a resource against the profile in its meta.profile (or the one given). */
-  check(resource: Json, profileUrl?: string): Issue[] {
+  check(input: Json, profileUrl?: string): Issue[] {
+    // A versioned canonical ("…/kenya-core-measure|1.0.0", as Kenya Core's examples have) names the same profile.
+    const resource = input.meta?.profile ? { ...input, meta: { ...input.meta, profile: asArray(input.meta.profile).map((p) => (typeof p === 'string' ? p.split('|')[0] : p)) } } : input;
     const url = profileUrl ?? asArray(resource.meta?.profile)[0];
     if (typeof url !== 'string') return [{ path: resource.resourceType, message: 'meta.profile names no profile' }];
     const sd = this.ig.get(url);

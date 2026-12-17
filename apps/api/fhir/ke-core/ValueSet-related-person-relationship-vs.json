@@ -1,0 +1,16 @@
+{
+  "resourceType": "ValueSet",
+  "id": "related-person-relationship-vs",
+  "url": "https://fhir.dha.go.ke/terminology/ValueSet/related-person-relationship-vs",
+  "name": "RelatedPersonRelationshipVS",
+  "title": "Related Person Relationship Value Set",
+  "status": "active",
+  "description": "Related Person Relationship Value Set",
+  "compose": {
+    "include": [
+      {
+        "system": "https://fhir.dha.go.ke/terminology/CodeSystem/related-person-relationship-cs"
+      }
+    ]
+  }
+}

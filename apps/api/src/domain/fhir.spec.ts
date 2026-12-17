@@ -8,6 +8,10 @@ import {
   parseToken,
   searchBundle,
   toAdverseEvent,
+  toCommunication,
+  toDetectedIssue,
+  toMeasureReport,
+  pharmacyReturnMeasure,
   toAllergyIntolerance,
   toMedication,
   toMedicationDispense,
@@ -157,12 +161,17 @@ describe('FHIR mappings', () => {
     const base = { id: 'a1', patientId: 'PAT-1', agentType: 'DRUG_CLASS', atcPrefix: 'J01C', agentText: 'Penicillins', reaction: 'Rash', severity: 'LIFE_THREATENING', verificationStatus: 'CONFIRMED', status: 'ACTIVE', source: 'CLINITRACK', recordedBy: 'DR-1', recordedAt: new Date() };
     const a = toAllergyIntolerance(cfg, base) as any;
     expect(a).toMatchObject({ criticality: 'high', category: ['medication'], code: { coding: [{ system: 'http://www.whocc.no/atc', code: 'J01C' }], text: 'Penicillins' } });
-    expect(a.clinicalStatus.coding[0].code).toBe('active');
-    expect(a.verificationStatus.coding[0].code).toBe('confirmed');
+    expect(a.meta.profile).toEqual(['https://fhir.dha.go.ke/core/StructureDefinition/kenya-core-allergyintolerance']);
+    // Kenya Core's DHA status code first, then HL7's (base FHIR invariants read that one).
+    expect(a.clinicalStatus.coding).toEqual([
+      { system: 'https://fhir.dha.go.ke/terminology/CodeSystem/condition-clinical-status-cs', code: 'ACTIVE', display: 'Active' },
+      { system: 'http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical', code: 'active', display: 'Active' },
+    ]);
+    expect(a.verificationStatus.coding.map((c: any) => c.code)).toEqual(['CONFIRMED', 'confirmed']);
     expect(a.reaction[0]).toMatchObject({ manifestation: [{ coding: [{ code: 'RASH' }], text: 'Rash' }], severity: 'severe', substance: { text: 'Penicillins' } });
     const e = toAllergyIntolerance(cfg, { ...base, status: 'ENTERED_IN_ERROR' }) as any;
     expect(e.clinicalStatus).toBeUndefined();
-    expect(e.verificationStatus.coding[0].code).toBe('entered-in-error');
+    expect(e.verificationStatus.coding.map((c: any) => c.code)).toEqual(['ENTERED-IN-ERROR', 'entered-in-error']);
     expect((toAllergyIntolerance(cfg, { ...base, agentType: 'NON_DRUG', atcPrefix: null, agentText: 'Latex' }) as any).category).toEqual(['environment']);
   });
 
@@ -184,8 +193,12 @@ describe('FHIR mappings', () => {
     expect(b.link.map((l: any) => l.relation)).toEqual(['self', 'next']);
     const cs = capabilityStatement('https://x/fhir', '1.0') as any;
     expect(cs.fhirVersion).toBe('4.0.1');
-    expect(cs.rest[0].resource.map((r: any) => r.type)).toEqual(['Medication', 'MedicationRequest', 'MedicationDispense', 'AllergyIntolerance', 'AdverseEvent', 'Provenance']);
-    expect(cs.implementationGuide).toEqual(['https://fhir.dha.go.ke/erx/ImplementationGuide/ke.fhir.eprescription']);
+    expect(cs.rest[0].resource.map((r: any) => r.type)).toEqual([
+      'Medication', 'MedicationRequest', 'MedicationDispense', 'AllergyIntolerance', 'AdverseEvent', 'Provenance', 'DetectedIssue', 'Communication', 'Measure', 'MeasureReport',
+    ]);
+    expect(cs.implementationGuide).toEqual(['https://fhir.dha.go.ke/core/ImplementationGuide/ke.fhir.core', 'https://fhir.dha.go.ke/erx/ImplementationGuide/ke.fhir.eprescription']);
+    expect(cs.rest[0].resource[3].supportedProfile).toEqual(['https://fhir.dha.go.ke/core/StructureDefinition/kenya-core-allergyintolerance']);
+    expect(cs.rest[0].resource[9].supportedProfile).toEqual(['https://fhir.dha.go.ke/core/StructureDefinition/kenya-core-measurereport']);
     expect(cs.rest[0].resource[1].supportedProfile).toEqual(['https://fhir.dha.go.ke/erx/StructureDefinition/ke-medication-request']);
     expect(cs.rest[0].resource[4].supportedProfile).toBeUndefined();
   });
@@ -202,5 +215,53 @@ describe('FHIR mappings', () => {
     expect(parseDateParam('ge2026-11')).toEqual({ gte: new Date('2026-11-01T00:00:00Z') });
     expect(parseDateParam('lt2026')).toEqual({ lt: new Date('2026-01-01T00:00:00Z') });
     expect(() => parseDateParam('yesterday')).toThrow();
+  });
+
+  it('maps a safety alert to DetectedIssue, with the override as mitigation', () => {
+    const base = { id: 'al-1', prescriptionItemId: 'item-1', patientId: 'PAT-1', stage: 'VERIFICATION', type: 'ALLERGY', severity: 'HARD_STOP', message: 'Penicillin allergy', raisedAt: new Date('2026-11-01T08:00:00Z') };
+    const d = toDetectedIssue(cfg, { ...base, overriddenBy: 'u-ph', overrideReason: 'Tolerated before', overrideAuthorisedBy: 'DR-9' }) as any;
+    expect(d.meta.profile).toEqual(['https://fhir.dha.go.ke/core/StructureDefinition/kenya-core-detectedissue']);
+    expect(d.code.coding[0]).toEqual({ system: 'http://terminology.hl7.org/CodeSystem/v3-ActCode', code: 'ALGY', display: 'Allergy Alert' });
+    expect(d).toMatchObject({ status: 'final', severity: 'high', detail: 'Penicillin allergy', implicated: [{ reference: 'MedicationRequest/item-1' }], patient: { reference: 'Patient/PAT-1' } });
+    expect(d.mitigation.map((m: any) => [m.action.coding[0].code, m.author.identifier.value])).toEqual([['14', 'u-ph'], ['5', 'DR-9']]);
+    expect(d.mitigation[0].action.text).toBe('Overridden: Tolerated before');
+    // Prescriber overrides are "therapy appropriate"; an alert nobody overrode has no mitigation.
+    expect((toDetectedIssue(cfg, { ...base, stage: 'PRESCRIBING', overriddenBy: 'DR-1' }) as any).mitigation[0].action.coding[0].code).toBe('1');
+    expect((toDetectedIssue(cfg, base) as any).mitigation).toBeUndefined();
+    // Formulary alerts have no HL7 code: PharmTrack's own alert type is the only coding.
+    expect((toDetectedIssue(cfg, { ...base, type: 'FORMULARY' }) as any).code.coding.map((c: any) => c.code)).toEqual(['FORMULARY']);
+  });
+
+  it('maps a message to the patient to Communication, without the phone number', () => {
+    const m = { id: 'n1', patientId: 'PAT-1', facilityId: 'FAC-1', channel: 'SMS', purpose: 'READY_FOR_COLLECTION', body: 'Your medicines are ready', status: 'DELIVERED', sentAt: new Date('2026-11-01T09:00:00Z'), deliveredAt: new Date('2026-11-01T09:00:05Z'), about: ['MedicationDispense/l1'], toAddress: '+254700000000' };
+    const c = toCommunication(cfg, m) as any;
+    expect(c).toMatchObject({ status: 'completed', sent: '2026-11-01T09:00:00.000Z', received: '2026-11-01T09:00:05.000Z', payload: [{ contentString: 'Your medicines are ready' }], about: [{ reference: 'MedicationDispense/l1' }] });
+    expect(c.category[0].coding[0].code).toBe('notification');
+    expect(c.medium[0].coding[0].code).toBe('SMSWRIT');
+    expect(JSON.stringify(c)).not.toContain('+254700000000');
+    const skipped = toCommunication(cfg, { ...m, purpose: 'REFILL_DUE', status: 'SKIPPED_NO_CONSENT', sentAt: null, deliveredAt: null }) as any;
+    expect(skipped).toMatchObject({ status: 'not-done', statusReason: { text: 'The patient has not agreed to messages' } });
+    expect(skipped.category[0].coding[0].code).toBe('reminder');
+  });
+
+  it('maps a monthly pharmacy return to MeasureReport against the pharmacy-return Measure', () => {
+    const run = {
+      id: 'r1', kind: 'PHARMACY_RETURN', facilityId: 'FAC-1', period: '2026-02', version: 1, status: 'SUBMITTED', generatedAt: new Date('2026-03-01T06:00:00Z'), submittedAt: new Date('2026-03-01T06:05:00Z'),
+      summary: { dispenseLines: 10, products: 1, quantity: 60, value: 300, ddds: 30, antimicrobialDdds: 0, refillsDispensed: 2, adrsReported: 0 },
+      data: { consumption: [{ hptCode: 'GE10002', atcCode: 'A10BA02', genericName: 'Metformin', strength: '500 mg', unitOfIssue: 'TABLET', quantity: 60, ddds: 30 }], antimicrobials: [], adrs: [] },
+    };
+    const r = toMeasureReport(cfg, run) as any;
+    const measure = pharmacyReturnMeasure() as any;
+    expect(r.measure).toBe(`${measure.url}|${measure.version}`);
+    expect(r).toMatchObject({ status: 'complete', type: 'summary', period: { start: '2026-02-01', end: '2026-02-28' } });
+    const group = (code: string) => r.group.find((g: any) => g.code.coding[0].code === code);
+    expect(group('dispense-lines')).toMatchObject({ population: [{ count: 10 }], measureScore: { value: 10 } });
+    expect(group('value')).toMatchObject({ measureScore: { value: 300, unit: 'KES' } });
+    expect(group('value').population).toBeUndefined();
+    expect(group('quantity').stratifier[0].stratum[0]).toMatchObject({ value: { coding: [{ code: 'GE10002' }] }, measureScore: { value: 60, unit: 'tablet' } });
+    expect(group('adrs-reported').stratifier).toBeUndefined();
+    // Every group in the report is defined by the Measure.
+    expect(r.group.map((g: any) => g.code.coding[0].code)).toEqual(measure.group.map((g: any) => g.code.coding[0].code));
+    expect((toMeasureReport(cfg, { ...run, status: 'DRAFT', submittedAt: null }) as any).status).toBe('pending');
   });
 });

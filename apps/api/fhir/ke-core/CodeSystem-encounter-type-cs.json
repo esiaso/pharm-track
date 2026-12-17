@@ -1,0 +1,45 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "encounter-type-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/encounter-type-cs",
+  "name": "EncounterTypeCS",
+  "title": "Encounter Type Code System",
+  "status": "active",
+  "experimental": false,
+  "description": "A code system that defines types of encounters.",
+  "caseSensitive": false,
+  "content": "complete",
+  "count": 6,
+  "concept": [
+    {
+      "code": "EMERGENCY-VISIT",
+      "display": "Emergency Visit",
+      "definition": "The encounter is an emergency visit."
+    },
+    {
+      "code": "OUTPATIENT-VISIT",
+      "display": "Outpatient Visit",
+      "definition": "The encounter is an outpatient visit."
+    },
+    {
+      "code": "REFERRAL-VISIT",
+      "display": "Referral Visit",
+      "definition": "The encounter is a referral visit."
+    },
+    {
+      "code": "FOLLOW-UP-VISIT",
+      "display": "Follow-up Visit",
+      "definition": "The encounter is a follow-up visit."
+    },
+    {
+      "code": "INPATIENT-VISIT",
+      "display": "Inpatient Visit",
+      "definition": "The encounter is an inpatient visit."
+    },
+    {
+      "code": "CONSULTATION",
+      "display": "Consultation",
+      "definition": "The encounter is a consultation."
+    }
+  ]
+}

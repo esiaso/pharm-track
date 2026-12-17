@@ -1,0 +1,45 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "medication-request-status-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/medication-request-status-cs",
+  "name": "MedicationRequestStatusCS",
+  "title": "MedicationRequest Status CodeSystem",
+  "status": "active",
+  "experimental": false,
+  "description": "Status codes used for MedicationRequest resources.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 6,
+  "concept": [
+    {
+      "code": "active",
+      "display": "Active",
+      "definition": "The prescription is active and can be acted on."
+    },
+    {
+      "code": "on-hold",
+      "display": "On Hold",
+      "definition": "The prescription is temporarily paused."
+    },
+    {
+      "code": "cancelled",
+      "display": "Cancelled",
+      "definition": "The prescription has been cancelled. Consider holding before cancelling."
+    },
+    {
+      "code": "completed",
+      "display": "Completed",
+      "definition": "The prescription has been fully administered or fulfilled."
+    },
+    {
+      "code": "stopped",
+      "display": "Stopped",
+      "definition": "The prescription was stopped before completion."
+    },
+    {
+      "code": "draft",
+      "display": "Draft",
+      "definition": "The prescription is in a preliminary state."
+    }
+  ]
+}

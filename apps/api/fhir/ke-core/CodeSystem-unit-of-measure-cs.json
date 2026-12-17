@@ -1,0 +1,1987 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "unit-of-measure-cs",
+  "url": "https://fhir.dha.go.ke/terminology/CodeSystem/unit-of-measure-cs",
+  "name": "UnitOfMeasureCS",
+  "title": "Unit of Measure CodeSystem",
+  "status": "active",
+  "experimental": false,
+  "description": "Unit of measure codes from MOH PPB OCL.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 493,
+  "concept": [
+    {
+      "code": "UM10001",
+      "display": "1.73 meters squared"
+    },
+    {
+      "code": "UM10002",
+      "display": "100 grams"
+    },
+    {
+      "code": "UM10003",
+      "display": "100 mL"
+    },
+    {
+      "code": "UM10004",
+      "display": "active tablet"
+    },
+    {
+      "code": "UM10005",
+      "display": "active tablet per day"
+    },
+    {
+      "code": "UM10006",
+      "display": "Amb a 1 unit"
+    },
+    {
+      "code": "UM10007",
+      "display": "ampule"
+    },
+    {
+      "code": "UM10008",
+      "display": "ampule/day"
+    },
+    {
+      "code": "UM10009",
+      "display": "application"
+    },
+    {
+      "code": "UM10010",
+      "display": "application per day"
+    },
+    {
+      "code": "UM10011",
+      "display": "applicator"
+    },
+    {
+      "code": "UM10012",
+      "display": "applicator per day"
+    },
+    {
+      "code": "UM10013",
+      "display": "applicatorful"
+    },
+    {
+      "code": "UM10014",
+      "display": "applicatorful per day"
+    },
+    {
+      "code": "UM10015",
+      "display": "applicatorsful"
+    },
+    {
+      "code": "UM10016",
+      "display": "auto injector"
+    },
+    {
+      "code": "UM10017",
+      "display": "auto injector per day"
+    },
+    {
+      "code": "UM10018",
+      "display": "autopen"
+    },
+    {
+      "code": "UM10019",
+      "display": "autopen per day"
+    },
+    {
+      "code": "UM10020",
+      "display": "bar"
+    },
+    {
+      "code": "UM10021",
+      "display": "bar per day"
+    },
+    {
+      "code": "UM10022",
+      "display": "bars"
+    },
+    {
+      "code": "UM10023",
+      "display": "bead"
+    },
+    {
+      "code": "UM10024",
+      "display": "becquerel"
+    },
+    {
+      "code": "UM10025",
+      "display": "billion cells"
+    },
+    {
+      "code": "UM10026",
+      "display": "billion cells per day"
+    },
+    {
+      "code": "UM10027",
+      "display": "bioequivalent allergy unit"
+    },
+    {
+      "code": "UM10028",
+      "display": "buccal tablet"
+    },
+    {
+      "code": "UM10030",
+      "display": "caplet"
+    },
+    {
+      "code": "UM10031",
+      "display": "caplets"
+    },
+    {
+      "code": "UM10032",
+      "display": "cap"
+    },
+    {
+      "code": "UM10033",
+      "display": "capsule per day"
+    },
+    {
+      "code": "UM10034",
+      "display": "capsule per kilogram"
+    },
+    {
+      "code": "UM10035",
+      "display": "capsule per kilogram per day"
+    },
+    {
+      "code": "UM10036",
+      "display": "capsule per meter squared"
+    },
+    {
+      "code": "UM10037",
+      "display": "capsule per meter squared per day"
+    },
+    {
+      "code": "UM10039",
+      "display": "capsules per kilogram"
+    },
+    {
+      "code": "UM10040",
+      "display": "cartridge"
+    },
+    {
+      "code": "UM10041",
+      "display": "cartridge per day"
+    },
+    {
+      "code": "UM10042",
+      "display": "cell"
+    },
+    {
+      "code": "UM10043",
+      "display": "cell per day"
+    },
+    {
+      "code": "UM10044",
+      "display": "cells per kilogram"
+    },
+    {
+      "code": "UM10045",
+      "display": "centimeter"
+    },
+    {
+      "code": "UM10046",
+      "display": "centimeter per day"
+    },
+    {
+      "code": "UM10047",
+      "display": "centimeter squared"
+    },
+    {
+      "code": "UM10048",
+      "display": "centimeter squared of lesion"
+    },
+    {
+      "code": "UM10049",
+      "display": "centimeter squared of lesion (Do Not Use)"
+    },
+    {
+      "code": "UM10050",
+      "display": "centimeters"
+    },
+    {
+      "code": "UM10051",
+      "display": "centistoke"
+    },
+    {
+      "code": "UM10052",
+      "display": "chewable tablet"
+    },
+    {
+      "code": "UM10053",
+      "display": "chewable tablet per day"
+    },
+    {
+      "code": "UM10054",
+      "display": "CK"
+    },
+    {
+      "code": "UM10055",
+      "display": "colony forming unit"
+    },
+    {
+      "code": "UM10056",
+      "display": "container"
+    },
+    {
+      "code": "UM10057",
+      "display": "container per day"
+    },
+    {
+      "code": "UM10058",
+      "display": "cup"
+    },
+    {
+      "code": "UM10059",
+      "display": "curie"
+    },
+    {
+      "code": "UM10060",
+      "display": "day"
+    },
+    {
+      "code": "UM10061",
+      "display": "days"
+    },
+    {
+      "code": "UM10062",
+      "display": "device"
+    },
+    {
+      "code": "UM10063",
+      "display": "device per day"
+    },
+    {
+      "code": "UM10064",
+      "display": "dose"
+    },
+    {
+      "code": "UM10065",
+      "display": "dose pack"
+    },
+    {
+      "code": "UM10066",
+      "display": "drop"
+    },
+    {
+      "code": "UM10067",
+      "display": "drop per day"
+    },
+    {
+      "code": "UM10068",
+      "display": "drop per kilogram"
+    },
+    {
+      "code": "UM10069",
+      "display": "drop per kilogram per day"
+    },
+    {
+      "code": "UM10071",
+      "display": "each"
+    },
+    {
+      "code": "UM10072",
+      "display": "each per 1.73 meter squared per day"
+    },
+    {
+      "code": "UM10073",
+      "display": "each per day"
+    },
+    {
+      "code": "UM10074",
+      "display": "each per dose"
+    },
+    {
+      "code": "UM10075",
+      "display": "each per hour"
+    },
+    {
+      "code": "UM10076",
+      "display": "each per kilogram per day"
+    },
+    {
+      "code": "UM10077",
+      "display": "each per kilogram per dose"
+    },
+    {
+      "code": "UM10078",
+      "display": "each per kilogram per hour"
+    },
+    {
+      "code": "UM10079",
+      "display": "each per kilogram per minute"
+    },
+    {
+      "code": "UM10080",
+      "display": "each per meter squared"
+    },
+    {
+      "code": "UM10081",
+      "display": "each per meter squared per day"
+    },
+    {
+      "code": "UM10082",
+      "display": "each per meter squared per hour"
+    },
+    {
+      "code": "UM10083",
+      "display": "each per minute"
+    },
+    {
+      "code": "UM10084",
+      "display": "each/kilogram"
+    },
+    {
+      "code": "UM10085",
+      "display": "elisa unit"
+    },
+    {
+      "code": "UM10086",
+      "display": "enema"
+    },
+    {
+      "code": "UM10087",
+      "display": "enema per day"
+    },
+    {
+      "code": "UM10088",
+      "display": "equivalent"
+    },
+    {
+      "code": "UM10089",
+      "display": "equivalent islet number per day"
+    },
+    {
+      "code": "UM10090",
+      "display": "equivalent islet number per kilogram"
+    },
+    {
+      "code": "UM10091",
+      "display": "equivalent islet number per kilogram per day"
+    },
+    {
+      "code": "UM10092",
+      "display": "film"
+    },
+    {
+      "code": "UM10093",
+      "display": "film/day"
+    },
+    {
+      "code": "UM10094",
+      "display": "films"
+    },
+    {
+      "code": "UM10095",
+      "display": "foot"
+    },
+    {
+      "code": "UM10096",
+      "display": "french"
+    },
+    {
+      "code": "UM10097",
+      "display": "full tablet"
+    },
+    {
+      "code": "UM10098",
+      "display": "full tablet per day"
+    },
+    {
+      "code": "UM10099",
+      "display": "Gallon"
+    },
+    {
+      "code": "UM10100",
+      "display": "gauge"
+    },
+    {
+      "code": "UM10101",
+      "display": "gel"
+    },
+    {
+      "code": "UM10102",
+      "display": "gel per day"
+    },
+    {
+      "code": "UM10103",
+      "display": "genome copy"
+    },
+    {
+      "code": "UM10104",
+      "display": "genome copy per kilogram"
+    },
+    {
+      "code": "UM10105",
+      "display": "gigabecquerel"
+    },
+    {
+      "code": "UM10106",
+      "display": "g"
+    },
+    {
+      "code": "UM10107",
+      "display": "gram of carbohydrate"
+    },
+    {
+      "code": "UM10108",
+      "display": "gram per 100 grams"
+    },
+    {
+      "code": "UM10109",
+      "display": "gram per 100 mL"
+    },
+    {
+      "code": "UM10110",
+      "display": "gram per day"
+    },
+    {
+      "code": "UM10111",
+      "display": "gram per hour"
+    },
+    {
+      "code": "UM10112",
+      "display": "gram per kilogram"
+    },
+    {
+      "code": "UM10113",
+      "display": "gram per kilogram per day"
+    },
+    {
+      "code": "UM10114",
+      "display": "gram per kilogram per hour"
+    },
+    {
+      "code": "UM10115",
+      "display": "gram per liter"
+    },
+    {
+      "code": "UM10116",
+      "display": "gram per meter squared"
+    },
+    {
+      "code": "UM10117",
+      "display": "gram per meter squared per day"
+    },
+    {
+      "code": "UM10118",
+      "display": "gram per meter squared per hour"
+    },
+    {
+      "code": "UM10120",
+      "display": "grams per meter squared"
+    },
+    {
+      "code": "UM10121",
+      "display": "gum"
+    },
+    {
+      "code": "UM10122",
+      "display": "gum per day"
+    },
+    {
+      "code": "UM10123",
+      "display": "gummy"
+    },
+    {
+      "code": "UM10124",
+      "display": "gummy per day"
+    },
+    {
+      "code": "UM10125",
+      "display": "histamine equivalent in prick testing"
+    },
+    {
+      "code": "UM10126",
+      "display": "hour"
+    },
+    {
+      "code": "UM10127",
+      "display": "hours"
+    },
+    {
+      "code": "UM10128",
+      "display": "implant"
+    },
+    {
+      "code": "UM10129",
+      "display": "inch"
+    },
+    {
+      "code": "UM10130",
+      "display": "inch per day"
+    },
+    {
+      "code": "UM10131",
+      "display": "inch per kilogram"
+    },
+    {
+      "code": "UM10132",
+      "display": "inch per kilogram per day"
+    },
+    {
+      "code": "UM10133",
+      "display": "inch squared"
+    },
+    {
+      "code": "UM10134",
+      "display": "inches"
+    },
+    {
+      "code": "UM10135",
+      "display": "index of reactivity"
+    },
+    {
+      "code": "UM10136",
+      "display": "inhalation"
+    },
+    {
+      "code": "UM10137",
+      "display": "inhalation per day"
+    },
+    {
+      "code": "UM10138",
+      "display": "inhalation per kilogram"
+    },
+    {
+      "code": "UM10139",
+      "display": "inhalation per kilogram per day"
+    },
+    {
+      "code": "UM10140",
+      "display": "insert"
+    },
+    {
+      "code": "UM10141",
+      "display": "insert per day"
+    },
+    {
+      "code": "UM10142",
+      "display": "irrigation"
+    },
+    {
+      "code": "UM10143",
+      "display": "kilobecquerel"
+    },
+    {
+      "code": "UM10144",
+      "display": "kilobecquerel per kilogram"
+    },
+    {
+      "code": "UM10145",
+      "display": "kilobecquerel per square meter"
+    },
+    {
+      "code": "UM10146",
+      "display": "kilocalorie"
+    },
+    {
+      "code": "UM10147",
+      "display": "kilogram"
+    },
+    {
+      "code": "UM10148",
+      "display": "kilohertz"
+    },
+    {
+      "code": "UM10149",
+      "display": "kit"
+    },
+    {
+      "code": "UM10150",
+      "display": "kyowa unit"
+    },
+    {
+      "code": "UM10151",
+      "display": "lancet"
+    },
+    {
+      "code": "UM10152",
+      "display": "lancet per day"
+    },
+    {
+      "code": "UM10153",
+      "display": "lesion"
+    },
+    {
+      "code": "UM10154",
+      "display": "LF"
+    },
+    {
+      "code": "UM10155",
+      "display": "LF unit"
+    },
+    {
+      "code": "UM10156",
+      "display": "liter"
+    },
+    {
+      "code": "UM10157",
+      "display": "liter per day"
+    },
+    {
+      "code": "UM10158",
+      "display": "liter per hour"
+    },
+    {
+      "code": "UM10159",
+      "display": "liter per kilogram"
+    },
+    {
+      "code": "UM10160",
+      "display": "liter per kilogram per day"
+    },
+    {
+      "code": "UM10161",
+      "display": "liter per kilogram per hour"
+    },
+    {
+      "code": "UM10162",
+      "display": "liter per minute"
+    },
+    {
+      "code": "UM10163",
+      "display": "Lollipop"
+    },
+    {
+      "code": "UM10164",
+      "display": "lollipop per day"
+    },
+    {
+      "code": "UM10165",
+      "display": "lozenge"
+    },
+    {
+      "code": "UM10166",
+      "display": "lozenge per day"
+    },
+    {
+      "code": "UM10167",
+      "display": "marker"
+    },
+    {
+      "code": "UM10168",
+      "display": "MC"
+    },
+    {
+      "code": "UM10169",
+      "display": "MCK"
+    },
+    {
+      "code": "UM10170",
+      "display": "megabecquerel"
+    },
+    {
+      "code": "UM10171",
+      "display": "megabecquerel per kilogram"
+    },
+    {
+      "code": "UM10172",
+      "display": "megabecquerel per milliliter"
+    },
+    {
+      "code": "UM10173",
+      "display": "megabecquerel per square meter"
+    },
+    {
+      "code": "UM10174",
+      "display": "melt"
+    },
+    {
+      "code": "UM10175",
+      "display": "melt per day"
+    },
+    {
+      "code": "UM10176",
+      "display": "meter"
+    },
+    {
+      "code": "UM10177",
+      "display": "meter squared"
+    },
+    {
+      "code": "UM10178",
+      "display": "microcurie"
+    },
+    {
+      "code": "UM10179",
+      "display": "microcurie per kilogram"
+    },
+    {
+      "code": "UM10180",
+      "display": "mcg"
+    },
+    {
+      "code": "UM10181",
+      "display": "microgram dietary folate equivalent per day"
+    },
+    {
+      "code": "UM10182",
+      "display": "microgram dietary folate equivalent per kilogram"
+    },
+    {
+      "code": "UM10183",
+      "display": "microgram dietary folate equivalent per kilogram per day"
+    },
+    {
+      "code": "UM10184",
+      "display": "microgram per 1.73 meters squared"
+    },
+    {
+      "code": "UM10185",
+      "display": "microgram per day"
+    },
+    {
+      "code": "UM10186",
+      "display": "microgram per hour"
+    },
+    {
+      "code": "UM10187",
+      "display": "microgram per kilogram"
+    },
+    {
+      "code": "UM10188",
+      "display": "microgram per kilogram per day"
+    },
+    {
+      "code": "UM10189",
+      "display": "microgram per kilogram per hour"
+    },
+    {
+      "code": "UM10190",
+      "display": "microgram per kilogram per minute"
+    },
+    {
+      "code": "UM10191",
+      "display": "microgram per meter squared"
+    },
+    {
+      "code": "UM10192",
+      "display": "microgram per meter squared per day"
+    },
+    {
+      "code": "UM10193",
+      "display": "microgram per meter squared per hour"
+    },
+    {
+      "code": "UM10194",
+      "display": "microgram per minute"
+    },
+    {
+      "code": "UM10195",
+      "display": "microgram dietary folate equivalent per day"
+    },
+    {
+      "code": "UM10196",
+      "display": "microgram dietary folate equivalent per kilogram"
+    },
+    {
+      "code": "UM10197",
+      "display": "microgram dietary folate equivalent per kilogram per day"
+    },
+    {
+      "code": "UM10198",
+      "display": "microliter"
+    },
+    {
+      "code": "UM10199",
+      "display": "microliter per kilogram"
+    },
+    {
+      "code": "UM10200",
+      "display": "micromole"
+    },
+    {
+      "code": "UM10201",
+      "display": "microunit"
+    },
+    {
+      "code": "UM10202",
+      "display": "microunit per meter squared"
+    },
+    {
+      "code": "UM10203",
+      "display": "millicurie"
+    },
+    {
+      "code": "UM10204",
+      "display": "millicurie per kilogram"
+    },
+    {
+      "code": "UM10205",
+      "display": "millicurie per meter squared"
+    },
+    {
+      "code": "UM10206",
+      "display": "millicuries"
+    },
+    {
+      "code": "UM10207",
+      "display": "milliequivalent"
+    },
+    {
+      "code": "UM10208",
+      "display": "milliequivalent per day"
+    },
+    {
+      "code": "UM10209",
+      "display": "milliequivalent per hour"
+    },
+    {
+      "code": "UM10210",
+      "display": "milliequivalent per kilogram"
+    },
+    {
+      "code": "UM10211",
+      "display": "milliequivalent per kilogram per day"
+    },
+    {
+      "code": "UM10212",
+      "display": "milliequivalent per kilogram per hour"
+    },
+    {
+      "code": "UM10213",
+      "display": "milliequivalent per liter"
+    },
+    {
+      "code": "UM10214",
+      "display": "milliequivalent per meter squared"
+    },
+    {
+      "code": "UM10215",
+      "display": "milliequivalent per meter squared per day"
+    },
+    {
+      "code": "UM10216",
+      "display": "mg"
+    },
+    {
+      "code": "UM10217",
+      "display": "milligram fish oil/day"
+    },
+    {
+      "code": "UM10218",
+      "display": "milligram of phenytoin equivalent"
+    },
+    {
+      "code": "UM10219",
+      "display": "milligram of phenytoin equivalent per day"
+    },
+    {
+      "code": "UM10220",
+      "display": "milligram of phenytoin equivalent per kilogram"
+    },
+    {
+      "code": "UM10221",
+      "display": "milligram of phenytoin equivalent per kilogram per day"
+    },
+    {
+      "code": "UM10222",
+      "display": "milligram per 1.73 meter squared per day"
+    },
+    {
+      "code": "UM10223",
+      "display": "milligram per 100 grams"
+    },
+    {
+      "code": "UM10224",
+      "display": "milligram per 100 mL"
+    },
+    {
+      "code": "UM10225",
+      "display": "milligram per centimeter squared"
+    },
+    {
+      "code": "UM10226",
+      "display": "milligram per centimeter squared per day"
+    },
+    {
+      "code": "UM10227",
+      "display": "milligram per cm2 of lesion (Do Not Use)"
+    },
+    {
+      "code": "UM10228",
+      "display": "milligram per day"
+    },
+    {
+      "code": "UM10229",
+      "display": "milligram per dose"
+    },
+    {
+      "code": "UM10230",
+      "display": "milligram per hour"
+    },
+    {
+      "code": "UM10231",
+      "display": "milligram per kilogram"
+    },
+    {
+      "code": "UM10232",
+      "display": "milligram per kilogram per day"
+    },
+    {
+      "code": "UM10233",
+      "display": "milligram per kilogram per dose"
+    },
+    {
+      "code": "UM10234",
+      "display": "milligram per kilogram per hour"
+    },
+    {
+      "code": "UM10235",
+      "display": "milligram per kilogram per minute"
+    },
+    {
+      "code": "UM10236",
+      "display": "milligram per lesion"
+    },
+    {
+      "code": "UM10237",
+      "display": "milligram per liter"
+    },
+    {
+      "code": "UM10238",
+      "display": "milligram per meter squared"
+    },
+    {
+      "code": "UM10239",
+      "display": "milligram per meter squared per day"
+    },
+    {
+      "code": "UM10240",
+      "display": "milligram per meter squared per hour"
+    },
+    {
+      "code": "UM10241",
+      "display": "milligram per milliliter"
+    },
+    {
+      "code": "UM10242",
+      "display": "milligram per minute"
+    },
+    {
+      "code": "UM10243",
+      "display": "milligram per pound"
+    },
+    {
+      "code": "UM10244",
+      "display": "milligram per square inch"
+    },
+    {
+      "code": "UM10245",
+      "display": "ml"
+    },
+    {
+      "code": "UM10246",
+      "display": "milliliter per 1.73 meter squared per day"
+    },
+    {
+      "code": "UM10247",
+      "display": "milliliter per centimeter squared"
+    },
+    {
+      "code": "UM10248",
+      "display": "milliliter per centimeter squared per day"
+    },
+    {
+      "code": "UM10249",
+      "display": "milliliter per day"
+    },
+    {
+      "code": "UM10250",
+      "display": "milliliter per dose"
+    },
+    {
+      "code": "UM10251",
+      "display": "milliliter per hour"
+    },
+    {
+      "code": "UM10252",
+      "display": "milliliter per kilogram"
+    },
+    {
+      "code": "UM10253",
+      "display": "milliliter per kilogram per day"
+    },
+    {
+      "code": "UM10254",
+      "display": "milliliter per kilogram per dose"
+    },
+    {
+      "code": "UM10255",
+      "display": "milliliter per kilogram per hour"
+    },
+    {
+      "code": "UM10256",
+      "display": "milliliter per kilogram per minute"
+    },
+    {
+      "code": "UM10257",
+      "display": "milliliter per meter squared"
+    },
+    {
+      "code": "UM10258",
+      "display": "milliliter per meter squared per day"
+    },
+    {
+      "code": "UM10259",
+      "display": "milliliter per meter squared per hour"
+    },
+    {
+      "code": "UM10260",
+      "display": "milliliter per minute"
+    },
+    {
+      "code": "UM10261",
+      "display": "milliliter/minute/1.73 meter squared"
+    },
+    {
+      "code": "UM10262",
+      "display": "milliliters"
+    },
+    {
+      "code": "UM10263",
+      "display": "milliliters per kilogram"
+    },
+    {
+      "code": "UM10264",
+      "display": "millimeter"
+    },
+    {
+      "code": "UM10265",
+      "display": "millimeter squared"
+    },
+    {
+      "code": "UM10266",
+      "display": "millimole"
+    },
+    {
+      "code": "UM10267",
+      "display": "millimole per day"
+    },
+    {
+      "code": "UM10268",
+      "display": "millimole per hour"
+    },
+    {
+      "code": "UM10269",
+      "display": "millimole per kilogram"
+    },
+    {
+      "code": "UM10270",
+      "display": "millimole per kilogram per day"
+    },
+    {
+      "code": "UM10271",
+      "display": "millimole per kilogram per hour"
+    },
+    {
+      "code": "UM10272",
+      "display": "millimole per meter squared"
+    },
+    {
+      "code": "UM10273",
+      "display": "million cells"
+    },
+    {
+      "code": "UM10274",
+      "display": "million cells per centimeter squared"
+    },
+    {
+      "code": "UM10275",
+      "display": "million cells per day"
+    },
+    {
+      "code": "UM10276",
+      "display": "million cells per square centimeter"
+    },
+    {
+      "code": "UM10277",
+      "display": "million Metric Tons of Coal Equivalent"
+    },
+    {
+      "code": "UM10278",
+      "display": "million plaque forming unit per milliliter"
+    },
+    {
+      "code": "UM10279",
+      "display": "million plaque forming unit/day"
+    },
+    {
+      "code": "UM10280",
+      "display": "million plaque forming units"
+    },
+    {
+      "code": "UM10281",
+      "display": "million units"
+    },
+    {
+      "code": "UM10282",
+      "display": "million units per day"
+    },
+    {
+      "code": "UM10283",
+      "display": "million units per hour"
+    },
+    {
+      "code": "UM10284",
+      "display": "million units per kilogram"
+    },
+    {
+      "code": "UM10285",
+      "display": "million units per kilogram per day"
+    },
+    {
+      "code": "UM10286",
+      "display": "million units per kilogram per hour"
+    },
+    {
+      "code": "UM10287",
+      "display": "million units per kilogram per minute"
+    },
+    {
+      "code": "UM10288",
+      "display": "million units per lesion"
+    },
+    {
+      "code": "UM10289",
+      "display": "million units per meter squared"
+    },
+    {
+      "code": "UM10290",
+      "display": "million units per meter squared per day"
+    },
+    {
+      "code": "UM10291",
+      "display": "million units per meter squared per hour"
+    },
+    {
+      "code": "UM10292",
+      "display": "million units per minute"
+    },
+    {
+      "code": "UM10293",
+      "display": "milliosmole"
+    },
+    {
+      "code": "UM10294",
+      "display": "millipascal second"
+    },
+    {
+      "code": "UM10295",
+      "display": "milliunit"
+    },
+    {
+      "code": "UM10296",
+      "display": "milliunit per hour"
+    },
+    {
+      "code": "UM10297",
+      "display": "milliunit per kilogram"
+    },
+    {
+      "code": "UM10298",
+      "display": "milliunit per kilogram per hour"
+    },
+    {
+      "code": "UM10299",
+      "display": "milliunit per kilogram per minute"
+    },
+    {
+      "code": "UM10300",
+      "display": "milliunit per minute"
+    },
+    {
+      "code": "UM10301",
+      "display": "mini cartridge"
+    },
+    {
+      "code": "UM10302",
+      "display": "mini cartridge per day"
+    },
+    {
+      "code": "UM10303",
+      "display": "minim"
+    },
+    {
+      "code": "UM10304",
+      "display": "minute"
+    },
+    {
+      "code": "UM10305",
+      "display": "minutes"
+    },
+    {
+      "code": "UM10306",
+      "display": "MIU"
+    },
+    {
+      "code": "UM10307",
+      "display": "MMIU"
+    },
+    {
+      "code": "UM10308",
+      "display": "mole"
+    },
+    {
+      "code": "UM10309",
+      "display": "month"
+    },
+    {
+      "code": "UM10310",
+      "display": "months"
+    },
+    {
+      "code": "UM10311",
+      "display": "nanocurie"
+    },
+    {
+      "code": "UM10312",
+      "display": "nanogram"
+    },
+    {
+      "code": "UM10313",
+      "display": "nanogram per day"
+    },
+    {
+      "code": "UM10314",
+      "display": "nanogram per hour"
+    },
+    {
+      "code": "UM10315",
+      "display": "nanogram per kilogram"
+    },
+    {
+      "code": "UM10316",
+      "display": "nanogram per kilogram per day"
+    },
+    {
+      "code": "UM10317",
+      "display": "nanogram per kilogram per minute"
+    },
+    {
+      "code": "UM10318",
+      "display": "nanogram per minute"
+    },
+    {
+      "code": "UM10319",
+      "display": "nebule"
+    },
+    {
+      "code": "UM10320",
+      "display": "nebule per day"
+    },
+    {
+      "code": "UM10321",
+      "display": "NS"
+    },
+    {
+      "code": "UM10322",
+      "display": "ophthalmic insert"
+    },
+    {
+      "code": "UM10323",
+      "display": "ophthalmic inserts"
+    },
+    {
+      "code": "UM10324",
+      "display": "oral pack"
+    },
+    {
+      "code": "UM10325",
+      "display": "ounce"
+    },
+    {
+      "code": "UM10326",
+      "display": "package"
+    },
+    {
+      "code": "UM10327",
+      "display": "package per day"
+    },
+    {
+      "code": "UM10328",
+      "display": "packet"
+    },
+    {
+      "code": "UM10329",
+      "display": "packet per day"
+    },
+    {
+      "code": "UM10330",
+      "display": "packet per kilogram"
+    },
+    {
+      "code": "UM10331",
+      "display": "packet per kilogram per day"
+    },
+    {
+      "code": "UM10332",
+      "display": "packets"
+    },
+    {
+      "code": "UM10333",
+      "display": "pad"
+    },
+    {
+      "code": "UM10334",
+      "display": "pad per day"
+    },
+    {
+      "code": "UM10335",
+      "display": "part per million"
+    },
+    {
+      "code": "UM10336",
+      "display": "pastille"
+    },
+    {
+      "code": "UM10337",
+      "display": "pastilles"
+    },
+    {
+      "code": "UM10338",
+      "display": "patch"
+    },
+    {
+      "code": "UM10339",
+      "display": "patch per day"
+    },
+    {
+      "code": "UM10340",
+      "display": "patch per kilogram"
+    },
+    {
+      "code": "UM10341",
+      "display": "patch per kilogram per day"
+    },
+    {
+      "code": "UM10342",
+      "display": "patches"
+    },
+    {
+      "code": "UM10343",
+      "display": "pellet"
+    },
+    {
+      "code": "UM10344",
+      "display": "pellets"
+    },
+    {
+      "code": "UM10345",
+      "display": "pen"
+    },
+    {
+      "code": "UM10346",
+      "display": "pen needle"
+    },
+    {
+      "code": "UM10347",
+      "display": "pen per day"
+    },
+    {
+      "code": "UM10348",
+      "display": "%w/v"
+    },
+    {
+      "code": "UM10349",
+      "display": "%w/w"
+    },
+    {
+      "code": "UM10350",
+      "display": "piece"
+    },
+    {
+      "code": "UM10351",
+      "display": "piece of gum"
+    },
+    {
+      "code": "UM10352",
+      "display": "piece of gum per day"
+    },
+    {
+      "code": "UM10353",
+      "display": "piece per day"
+    },
+    {
+      "code": "UM10354",
+      "display": "pieces of gum"
+    },
+    {
+      "code": "UM10355",
+      "display": "pill"
+    },
+    {
+      "code": "UM10356",
+      "display": "pill per day"
+    },
+    {
+      "code": "UM10357",
+      "display": "plaque forming unit"
+    },
+    {
+      "code": "UM10358",
+      "display": "plaque forming unit per milliliter"
+    },
+    {
+      "code": "UM10359",
+      "display": "plaque forming unit/day"
+    },
+    {
+      "code": "UM10360",
+      "display": "pledget"
+    },
+    {
+      "code": "UM10361",
+      "display": "pledget per day"
+    },
+    {
+      "code": "UM10362",
+      "display": "pollen unit"
+    },
+    {
+      "code": "UM10363",
+      "display": "pound"
+    },
+    {
+      "code": "UM10364",
+      "display": "prefilled syringe"
+    },
+    {
+      "code": "UM10365",
+      "display": "prefilled syringe per day"
+    },
+    {
+      "code": "UM10366",
+      "display": "puff"
+    },
+    {
+      "code": "UM10367",
+      "display": "puffs"
+    },
+    {
+      "code": "UM10368",
+      "display": "pump"
+    },
+    {
+      "code": "UM10369",
+      "display": "pump per day"
+    },
+    {
+      "code": "UM10370",
+      "display": "pumps"
+    },
+    {
+      "code": "UM10371",
+      "display": "respule"
+    },
+    {
+      "code": "UM10372",
+      "display": "respule per day"
+    },
+    {
+      "code": "UM10373",
+      "display": "sachet"
+    },
+    {
+      "code": "UM10374",
+      "display": "sachet/day"
+    },
+    {
+      "code": "UM10375",
+      "display": "sachets"
+    },
+    {
+      "code": "UM10376",
+      "display": "scoop"
+    },
+    {
+      "code": "UM10377",
+      "display": "scoop per day"
+    },
+    {
+      "code": "UM10378",
+      "display": "scoop per kilogram per day"
+    },
+    {
+      "code": "UM10379",
+      "display": "scoop/kilogram"
+    },
+    {
+      "code": "UM10380",
+      "display": "scoops"
+    },
+    {
+      "code": "UM10381",
+      "display": "second"
+    },
+    {
+      "code": "UM10382",
+      "display": "sliding scale dose"
+    },
+    {
+      "code": "UM10383",
+      "display": "softgel"
+    },
+    {
+      "code": "UM10384",
+      "display": "softgel per day"
+    },
+    {
+      "code": "UM10385",
+      "display": "sponge"
+    },
+    {
+      "code": "UM10386",
+      "display": "spray"
+    },
+    {
+      "code": "UM10387",
+      "display": "spray per day"
+    },
+    {
+      "code": "UM10388",
+      "display": "sprays"
+    },
+    {
+      "code": "UM10389",
+      "display": "squirt"
+    },
+    {
+      "code": "UM10390",
+      "display": "squirt per day"
+    },
+    {
+      "code": "UM10391",
+      "display": "standardized quality-house dust mite"
+    },
+    {
+      "code": "UM10392",
+      "display": "starter pack"
+    },
+    {
+      "code": "UM10393",
+      "display": "stick"
+    },
+    {
+      "code": "UM10394",
+      "display": "Strip"
+    },
+    {
+      "code": "UM10395",
+      "display": "strip per day"
+    },
+    {
+      "code": "UM10396",
+      "display": "strips"
+    },
+    {
+      "code": "UM10397",
+      "display": "sublingual film"
+    },
+    {
+      "code": "UM10398",
+      "display": "sublingual film per day"
+    },
+    {
+      "code": "UM10399",
+      "display": "sublingual strip"
+    },
+    {
+      "code": "UM10400",
+      "display": "sublingual strip per day"
+    },
+    {
+      "code": "UM10401",
+      "display": "sublingual tablet"
+    },
+    {
+      "code": "UM10402",
+      "display": "sublingual tablet per day"
+    },
+    {
+      "code": "UM10403",
+      "display": "sun protective factor"
+    },
+    {
+      "code": "UM10404",
+      "display": "suppositories"
+    },
+    {
+      "code": "UM10405",
+      "display": "suppository"
+    },
+    {
+      "code": "UM10406",
+      "display": "suppository per day"
+    },
+    {
+      "code": "UM10407",
+      "display": "swab"
+    },
+    {
+      "code": "UM10408",
+      "display": "syringe"
+    },
+    {
+      "code": "UM10409",
+      "display": "syringe per day"
+    },
+    {
+      "code": "UM10410",
+      "display": "tablespoon"
+    },
+    {
+      "code": "UM10411",
+      "display": "tablespoon per day"
+    },
+    {
+      "code": "UM10412",
+      "display": "tablespoonful"
+    },
+    {
+      "code": "UM10413",
+      "display": "tablespoonful per day"
+    },
+    {
+      "code": "UM10414",
+      "display": "tablespoonsful"
+    },
+    {
+      "code": "UM10415",
+      "display": "tab"
+    },
+    {
+      "code": "UM10416",
+      "display": "tablet or capsule"
+    },
+    {
+      "code": "UM10417",
+      "display": "tablet or capsule per day"
+    },
+    {
+      "code": "UM10418",
+      "display": "tablet or capsule per kilogram"
+    },
+    {
+      "code": "UM10419",
+      "display": "tablet or capsule per kilogram per day"
+    },
+    {
+      "code": "UM10420",
+      "display": "tablet or capsule per meter squared"
+    },
+    {
+      "code": "UM10421",
+      "display": "tablet or capsule per meter squared per day"
+    },
+    {
+      "code": "UM10422",
+      "display": "tablet per day"
+    },
+    {
+      "code": "UM10423",
+      "display": "tablet per kilogram"
+    },
+    {
+      "code": "UM10424",
+      "display": "tablet per kilogram per day"
+    },
+    {
+      "code": "UM10425",
+      "display": "tablet per meter squared"
+    },
+    {
+      "code": "UM10426",
+      "display": "tablet per meter squared per day"
+    },
+    {
+      "code": "UM10428",
+      "display": "teaspoon"
+    },
+    {
+      "code": "UM10429",
+      "display": "teaspoonful"
+    },
+    {
+      "code": "UM10430",
+      "display": "teaspoonsful"
+    },
+    {
+      "code": "UM10431",
+      "display": "thousand units"
+    },
+    {
+      "code": "UM10432",
+      "display": "thousand units per day"
+    },
+    {
+      "code": "UM10433",
+      "display": "thousand units per hour"
+    },
+    {
+      "code": "UM10434",
+      "display": "thousand units per kilogram"
+    },
+    {
+      "code": "UM10435",
+      "display": "thousand units per kilogram per day"
+    },
+    {
+      "code": "UM10436",
+      "display": "thousand units per kilogram per hour"
+    },
+    {
+      "code": "UM10437",
+      "display": "thousand units per kilogram per minute"
+    },
+    {
+      "code": "UM10438",
+      "display": "thousand units per meter squared"
+    },
+    {
+      "code": "UM10439",
+      "display": "thousand units per meter squared per day"
+    },
+    {
+      "code": "UM10440",
+      "display": "thousand units per minute"
+    },
+    {
+      "code": "UM10441",
+      "display": "tissue culture infective dose"
+    },
+    {
+      "code": "UM10442",
+      "display": "tissue culture infective dose 50"
+    },
+    {
+      "code": "UM10443",
+      "display": "tissue culture infective dose per milliliter"
+    },
+    {
+      "code": "UM10444",
+      "display": "towelette"
+    },
+    {
+      "code": "UM10445",
+      "display": "towelette/day"
+    },
+    {
+      "code": "UM10446",
+      "display": "towelettes"
+    },
+    {
+      "code": "UM10447",
+      "display": "troche"
+    },
+    {
+      "code": "UM10448",
+      "display": "tube"
+    },
+    {
+      "code": "UM10449",
+      "display": "tube/day"
+    },
+    {
+      "code": "UM10450",
+      "display": "tuberculin unit"
+    },
+    {
+      "code": "UM10451",
+      "display": "IU"
+    },
+    {
+      "code": "UM10452",
+      "display": "unit per day"
+    },
+    {
+      "code": "UM10453",
+      "display": "unit per gram of carbohydrate"
+    },
+    {
+      "code": "UM10454",
+      "display": "unit per hour"
+    },
+    {
+      "code": "UM10455",
+      "display": "unit per kilogram"
+    },
+    {
+      "code": "UM10456",
+      "display": "unit per kilogram per day"
+    },
+    {
+      "code": "UM10457",
+      "display": "unit per kilogram per hour"
+    },
+    {
+      "code": "UM10458",
+      "display": "unit per kilogram per minute"
+    },
+    {
+      "code": "UM10459",
+      "display": "unit per meter squared"
+    },
+    {
+      "code": "UM10460",
+      "display": "unit per meter squared per day"
+    },
+    {
+      "code": "UM10461",
+      "display": "unit per meter squared per hour"
+    },
+    {
+      "code": "UM10462",
+      "display": "unit per minute"
+    },
+    {
+      "code": "UM10463",
+      "display": "vaginal insert"
+    },
+    {
+      "code": "UM10464",
+      "display": "vaginal insert/day"
+    },
+    {
+      "code": "UM10465",
+      "display": "vaginal inserts"
+    },
+    {
+      "code": "UM10466",
+      "display": "vaginal kit"
+    },
+    {
+      "code": "UM10467",
+      "display": "vaginal kit per day"
+    },
+    {
+      "code": "UM10468",
+      "display": "vaginal ring"
+    },
+    {
+      "code": "UM10469",
+      "display": "vaginal ring per day"
+    },
+    {
+      "code": "UM10470",
+      "display": "vaginal rings"
+    },
+    {
+      "code": "UM10471",
+      "display": "vaginal suppository"
+    },
+    {
+      "code": "UM10472",
+      "display": "vaginal suppository per day"
+    },
+    {
+      "code": "UM10473",
+      "display": "vector genome"
+    },
+    {
+      "code": "UM10474",
+      "display": "vector genome per day"
+    },
+    {
+      "code": "UM10475",
+      "display": "vial"
+    },
+    {
+      "code": "UM10476",
+      "display": "vial per day"
+    },
+    {
+      "code": "UM10477",
+      "display": "vial per hour"
+    },
+    {
+      "code": "UM10478",
+      "display": "vial per kilogram"
+    },
+    {
+      "code": "UM10479",
+      "display": "vial per kilogram per day"
+    },
+    {
+      "code": "UM10480",
+      "display": "vial per meter squared"
+    },
+    {
+      "code": "UM10481",
+      "display": "vial per meter squared per day"
+    },
+    {
+      "code": "UM10482",
+      "display": "viral particle"
+    },
+    {
+      "code": "UM10483",
+      "display": "viral particle per kilogram"
+    },
+    {
+      "code": "UM10484",
+      "display": "viral particle per milliliter"
+    },
+    {
+      "code": "UM10485",
+      "display": "wafer"
+    },
+    {
+      "code": "UM10486",
+      "display": "wafer per day"
+    },
+    {
+      "code": "UM10487",
+      "display": "wafers"
+    },
+    {
+      "code": "UM10488",
+      "display": "week"
+    },
+    {
+      "code": "UM10489",
+      "display": "weeks"
+    },
+    {
+      "code": "UM10490",
+      "display": "whole tablet"
+    },
+    {
+      "code": "UM10491",
+      "display": "whole tablet per day"
+    },
+    {
+      "code": "UM10492",
+      "display": "yard"
+    },
+    {
+      "code": "UM10493",
+      "display": "yrs"
+    },
+    {
+      "code": "UM10494",
+      "display": "box"
+    },
+    {
+      "code": "UM10495",
+      "display": "slv"
+    },
+    {
+      "code": "UM10496",
+      "display": "MEGA"
+    },
+    {
+      "code": "UM10497",
+      "display": "IU"
+    },
+    {
+      "code": "UM10498",
+      "display": "bottle"
+    }
+  ]
+}
