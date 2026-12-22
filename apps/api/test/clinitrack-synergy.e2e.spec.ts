@@ -161,6 +161,46 @@ run('CliniTrack companion protocol', () => {
     expect(ret).toEqual([expect.objectContaining({ orderItemId: placed.itemIds[0], quantity: 6, reason: 'Course stopped by doctor' })]);
   });
 
+  it('reports an adverse drug reaction as adverse-event.reported on the CliniTrack line, and again once assessed and filed with PPB', async () => {
+    const line = await prisma.dispenseLine.findFirstOrThrow({ where: { dispenseOrderId: orderId, hptCode: 'GE10160' } });
+    const adr = (
+      await api()
+        .post('/api/v1/adrs')
+        .set(PHARMACIST)
+        .send({ patientId: placed.patientId, encounterId: placed.encounterId, hptCode: 'GE10160', dispenseLineId: line.id, onsetDate: new Date().toISOString(), description: 'Urticaria after the second dose', seriousness: 'NON_SERIOUS', actionTaken: 'Drug stopped' })
+        .expect(201)
+    ).body;
+    await app.get(OutboxService).dispatchDue();
+    const reported = () => sent.filter((s) => s.body.type === 'adverse-event.reported').map((s) => s.body);
+    expect(reported()).toHaveLength(1);
+    const first = reported()[0];
+    expect(first.correlation).toMatchObject({ orderId: placed.orderId, patientId: placed.patientId });
+    expect(first.resource).toMatchObject({
+      resourceType: 'AdverseEvent',
+      id: adr.id,
+      extension: [{ url: 'urn:synergyone:fhir:StructureDefinition/prescription', valueReference: { reference: `MedicationRequest/${placed.itemIds[0]}` } }, { valueString: 'Drug stopped' }],
+      actuality: 'actual',
+      event: { text: 'Urticaria after the second dose' },
+      seriousness: { coding: [{ code: 'Non-serious' }] },
+      outcome: { coding: [{ code: 'unknown' }] },
+      suspectEntity: [{ instance: { reference: '#med' } }],
+    });
+    expect(first.resource.suspectEntity[0].causality).toBeUndefined();
+
+    await api().patch(`/api/v1/adrs/${adr.id}/assessment`).set(PHARMACIST).send({ causality: 'PROBABLE', outcome: 'RECOVERED' }).expect(200);
+    await api().post(`/api/v1/adrs/${adr.id}/ppb-submitted`).set(PHARMACIST).send({ ppbReference: 'PV-2026-77' }).expect(201);
+    await app.get(OutboxService).dispatchDue();
+    expect(reported()).toHaveLength(3);
+    const last = reported()[2];
+    expect(new Set(reported().map((r) => r.messageId)).size).toBe(3);
+    expect(last.resource).toMatchObject({
+      id: adr.id,
+      identifier: { system: 'urn:synergyone:ppb:pv-report', value: 'PV-2026-77' },
+      outcome: { coding: [{ code: 'resolved' }] },
+      suspectEntity: [{ causality: [{ assessment: { coding: [{ code: 'Probably-Likely' }] } }] }],
+    });
+  });
+
   it('cancels one line when CliniTrack cancels it, and reports the other as not dispensed when the pharmacy cancels the fill', async () => {
     const second = orderPlaced({ items: [metformin, { ...amox }] });
     await post(second.env).expect(200);

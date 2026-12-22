@@ -2,10 +2,10 @@ import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ClinitrackClient } from '../clinitrack.client';
 import { callJson, IntegrationError } from '../http';
-import { dispensedResource, envelope, notDispensedResource, returnedResource, SynergyEnvelope } from './fhir-messages';
+import { adverseEventResource, dispensedResource, envelope, notDispensedResource, returnedResource, SynergyEnvelope } from './fhir-messages';
 
 /** Events of PharmTrack's own contract that CliniTrack's companion protocol has no message for. */
-export const NOT_IN_COMPANION_PROTOCOL = ['prescription.accepted', 'drug.upserted', 'price.updated', 'allergy.recorded', 'adr.reported', 'report.submitted'];
+export const NOT_IN_COMPANION_PROTOCOL = ['prescription.accepted', 'drug.upserted', 'price.updated', 'allergy.recorded', 'report.submitted'];
 
 type Line = { dispenseLineId: string; quantity: number; batchNumber: string; expiryDate: string; hptCode: string; atcCode: string; genericName?: string; strength?: string };
 
@@ -43,6 +43,9 @@ export class SynergyClinitrackClient extends ClinitrackClient {
         return this.returned(p, idempotencyKey);
       case 'dispense.cancelled':
         return this.cancelled(p, idempotencyKey);
+      case 'adr.reported':
+      case 'adr.updated':
+        return this.adverseReaction(p, idempotencyKey);
       default:
         if (NOT_IN_COMPANION_PROTOCOL.includes(type)) {
           this.log.debug(`${type} has no CliniTrack companion message; not sent.`);
@@ -152,6 +155,50 @@ export class SynergyClinitrackClient extends ClinitrackClient {
         encounterId: rx?.encounterId,
       });
     }
+  }
+
+  /**
+   * An adverse drug reaction, as `adverse-event.reported`, built from the
+   * report as it stands now: CliniTrack keeps it as its own record and updates
+   * it when the same report comes again (assessed, or filed with PPB). It names
+   * the CliniTrack prescription line the drug was supplied on: the dispense
+   * line's, or else the patient's latest CliniTrack line for that drug. A
+   * reaction to a drug CliniTrack never prescribed has no line and is not sent.
+   */
+  private async adverseReaction(p: Record<string, any>, key: string) {
+    const adr = await this.prisma.adverseDrugReaction.findUnique({ where: { id: p.adrId }, include: { drug: true } });
+    if (!adr) throw new IntegrationError(`ADR ${p.adrId} not found`, undefined, false);
+    const lineSelect = { prescriptionItem: { select: { externalRef: true } }, dispenseOrder: { select: { prescription: { select: { externalId: true } } } } } as const;
+    const line =
+      (adr.dispenseLineId ? await this.prisma.dispenseLine.findUnique({ where: { id: adr.dispenseLineId }, select: lineSelect }) : null) ??
+      (await this.prisma.dispenseLine.findFirst({
+        where: { drugId: adr.drugId, prescriptionItem: { externalRef: { not: null } }, dispenseOrder: { prescription: { patientId: adr.patientId } } },
+        orderBy: { dispensedAt: 'desc' },
+        select: lineSelect,
+      }));
+    const ref = line?.prescriptionItem.externalRef;
+    if (!ref) {
+      this.log.debug(`ADR ${adr.id}: no CliniTrack prescription line for ${adr.drug.genericName}; not sent.`);
+      return;
+    }
+    await this.send(
+      'adverse-event.reported',
+      key,
+      adverseEventResource({
+        id: adr.id,
+        ref,
+        description: adr.description,
+        onsetDate: adr.onsetDate.toISOString(),
+        seriousness: adr.seriousness,
+        outcome: adr.outcome,
+        causality: adr.causality,
+        actionTaken: adr.actionTaken,
+        ppbReference: adr.ppbReference,
+        reportedBy: adr.reportedBy,
+        medication: { hptCode: adr.drug.hptCode, atcCode: adr.drug.atcCode ?? undefined, name: [adr.drug.genericName, adr.drug.strength].filter(Boolean).join(' ') },
+      }),
+      { prescriptionExternalId: line?.dispenseOrder.prescription.externalId, patientId: adr.patientId, encounterId: adr.encounterId },
+    );
   }
 
   private whole(q: number, ref: string) {

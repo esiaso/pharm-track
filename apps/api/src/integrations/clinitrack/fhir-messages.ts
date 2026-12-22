@@ -8,7 +8,9 @@
  *        MedicationRequest per order item) and `order.cancelled` (a collection
  *        of the cancelled MedicationRequests).
  * - Out: `medication.dispensed`, `medication.not-dispensed`, `medication.returned`
- *        (each a MedicationDispense naming `MedicationRequest/<order item id>`).
+ *        (each a MedicationDispense naming `MedicationRequest/<order item id>`),
+ *        and `adverse-event.reported` (an AdverseEvent naming the order item in
+ *        the `prescription` extension, as AdverseEvent has no request element).
  */
 
 export interface SynergyEnvelope {
@@ -290,6 +292,64 @@ export function returnedResource(ref: string, quantity: number, reason: string, 
     authorizingPrescription: [{ reference: `MedicationRequest/${ref}` }],
     quantity: { value: quantity },
     note: [{ text: reason }],
+  };
+}
+
+const T = 'http://terminology.hl7.org/CodeSystem';
+/** On an AdverseEvent: the CliniTrack prescription line the suspect drug was supplied on. */
+export const PRESCRIPTION_EXT = 'urn:synergyone:fhir:StructureDefinition/prescription';
+const ADR_SERIOUSNESS: Record<string, string> = {
+  NON_SERIOUS: 'Non-serious',
+  SERIOUS_HOSPITALISATION: 'SeriousResultsInHospitalization',
+  SERIOUS_LIFE_THREATENING: 'SeriousIsLifeThreatening',
+  SERIOUS_DISABILITY: 'SeriousResultsInPersistentDisability',
+  SERIOUS_CONGENITAL_ANOMALY: 'SeriousIsBirthDefect',
+  SERIOUS_DEATH: 'SeriousResultsInDeath',
+};
+const ADR_OUTCOME: Record<string, string> = { RECOVERED: 'resolved', RECOVERING: 'recovering', NOT_RECOVERED: 'ongoing', RECOVERED_WITH_SEQUELAE: 'resolvedWithSequelae', FATAL: 'fatal', UNKNOWN: 'unknown' };
+/** WHO-UMC categories, as FHIR's adverse-event-causality-assess codes. */
+const ADR_CAUSALITY: Record<string, string> = { CERTAIN: 'Certain', PROBABLE: 'Probably-Likely', POSSIBLE: 'Possible', UNLIKELY: 'Unlikely', CONDITIONAL: 'Conditional-Classified', UNASSESSABLE: 'Unassessable-Unclassifiable' };
+
+export interface AdverseReactionReport {
+  /** PharmTrack's report id: CliniTrack updates its record when the same id comes again. */
+  id: string;
+  /** CliniTrack's order item the suspect drug was supplied on. */
+  ref: string;
+  description: string;
+  onsetDate: string;
+  seriousness: string;
+  outcome: string;
+  causality: string;
+  actionTaken?: string | null;
+  ppbReference?: string | null;
+  reportedBy: string;
+  medication: DispenseReply['medication'];
+}
+
+/** `adverse-event.reported`: an adverse drug reaction, kept by CliniTrack as its own record and served there as FHIR AdverseEvent. */
+export function adverseEventResource(r: AdverseReactionReport) {
+  const causality = ADR_CAUSALITY[r.causality];
+  return {
+    resourceType: 'AdverseEvent',
+    id: r.id,
+    extension: [
+      { url: PRESCRIPTION_EXT, valueReference: { reference: `MedicationRequest/${r.ref}` } },
+      ...(r.actionTaken ? [{ url: 'urn:synergyone:fhir:StructureDefinition/action-taken', valueString: r.actionTaken }] : []),
+    ],
+    ...(r.ppbReference ? { identifier: { system: 'urn:synergyone:ppb:pv-report', value: r.ppbReference } } : {}),
+    actuality: 'actual',
+    contained: [medication(r.medication)],
+    event: { text: r.description },
+    date: r.onsetDate,
+    seriousness: { coding: [{ system: `${T}/adverse-event-seriousness`, code: ADR_SERIOUSNESS[r.seriousness] ?? 'Non-serious' }] },
+    outcome: { coding: [{ system: `${T}/adverse-event-outcome`, code: ADR_OUTCOME[r.outcome] ?? 'unknown' }] },
+    recorder: { display: r.reportedBy },
+    suspectEntity: [
+      {
+        instance: { reference: '#med' },
+        ...(causality ? { causality: [{ assessment: { coding: [{ system: `${T}/adverse-event-causality-assess`, code: causality }] }, method: { text: 'WHO-UMC' } }] } : {}),
+      },
+    ],
   };
 }
 

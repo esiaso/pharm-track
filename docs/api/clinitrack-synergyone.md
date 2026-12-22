@@ -64,7 +64,8 @@ is the outbox key plus the order item id, so a retry is a duplicate to CliniTrac
 | `dispense.completed` | `medication.dispensed` per line: the quantity, the earliest-expiring batch in `contained[Medication].batch` (others in `note`), `whenHandedOver`, the dispenser as `performer`, the drug coded by HPT and ATC. A refill carries `type` `RF` (HL7 v3 ActPharmacySupplyType) and names the same order item as the first fill |
 | `dispense.returned` | `medication.returned` with the units returned and the reason, for any fill |
 | `dispense.cancelled` (first fill) | `medication.not-dispensed` with the reason, for each line not dispensed at all |
-| `prescription.accepted`, `drug.upserted`, `price.updated`, `allergy.recorded`, `adr.reported`, `report.submitted` | not sent: CliniTrack has no message for them (marked delivered) |
+| `adr.reported`, `adr.updated` (assessed, or filed with PPB) | `adverse-event.reported`: an AdverseEvent with PharmTrack's report id as `id`, what happened, onset, seriousness, outcome, WHO-UMC causality, the PPB report number, and the drug in `contained[Medication]`. It names the CliniTrack order item in the extension `urn:synergyone:fhir:StructureDefinition/prescription` (AdverseEvent has no request element): the reaction's dispense line, or else the patient's latest CliniTrack line for that drug. CliniTrack keeps it as its own record, updates it when the same id comes again, and serves it on its FHIR API as AdverseEvent. A reaction to a drug CliniTrack never prescribed has no line and is not sent |
+| `prescription.accepted`, `drug.upserted`, `price.updated`, `allergy.recorded`, `report.submitted` | not sent: CliniTrack has no message for them (marked delivered) |
 
 ## Refills and top-ups
 
