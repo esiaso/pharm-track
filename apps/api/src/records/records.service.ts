@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { AdverseDrugReaction, Allergy, Drug } from '@prisma/client';
+import { AdverseDrugReaction, Allergy, Drug, Prisma } from '@prisma/client';
 import { Actor } from '../common/auth';
 import { AuditService } from '../common/audit.service';
 import { atcLevel, normaliseAtc, normaliseHpt } from '../domain/codes';
@@ -136,6 +136,7 @@ export class RecordsService {
     return this.prisma.$transaction(async (tx) => {
       const adr = await tx.adverseDrugReaction.update({ where: { id }, data: dto });
       await this.audit.log(tx, actor, 'adr.assess', 'AdverseDrugReaction', id, before, adr);
+      await this.adrUpdated(tx, adr.id, 'assessed');
       return adr;
     });
   }
@@ -158,12 +159,15 @@ export class RecordsService {
 
   async markAdrSubmitted(id: string, dto: MarkAdrSubmittedDto, actor: Actor) {
     await this.getAdr(id);
-    const adr = await this.prisma.adverseDrugReaction.update({
-      where: { id },
-      data: { ppbReportStatus: 'SUBMITTED', ppbReference: dto.ppbReference },
+    return this.prisma.$transaction(async (tx) => {
+      const adr = await tx.adverseDrugReaction.update({
+        where: { id },
+        data: { ppbReportStatus: 'SUBMITTED', ppbReference: dto.ppbReference },
+      });
+      await this.audit.log(tx, actor, 'adr.submitted', 'AdverseDrugReaction', id, undefined, { ppbReference: dto.ppbReference });
+      await this.adrUpdated(tx, adr.id, 'submitted');
+      return adr;
     });
-    await this.audit.log(this.prisma, actor, 'adr.submitted', 'AdverseDrugReaction', id, undefined, { ppbReference: dto.ppbReference });
-    return adr;
   }
 
   async markAdrAcknowledged(id: string, dto: MarkAdrAcknowledgedDto, actor: Actor) {
@@ -173,6 +177,11 @@ export class RecordsService {
     const adr = await this.prisma.adverseDrugReaction.update({ where: { id }, data: { ppbReportStatus: 'ACKNOWLEDGED', ppbReference } });
     await this.audit.log(this.prisma, actor, 'adr.acknowledged', 'AdverseDrugReaction', id, { ppbReportStatus: 'SUBMITTED' }, { ppbReportStatus: 'ACKNOWLEDGED', ppbAcknowledgement: dto.ppbAcknowledgement });
     return adr;
+  }
+
+  /** CliniTrack keeps its own copy of each report (FHIR AdverseEvent there): tell it when the report changes. */
+  private adrUpdated(tx: Prisma.TransactionClient, adrId: string, what: string) {
+    return this.outbox.enqueue(tx, 'CLINITRACK', 'adr.updated', `adr.updated:${adrId}:${what}:${Date.now()}`, { adrId });
   }
 
   private async getAdr(id: string) {
