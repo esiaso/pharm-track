@@ -2,10 +2,10 @@ import { Body, Controller, Get, HttpCode, Param, Post, Query, Req, Res } from '@
 import type { Request, Response } from 'express';
 import { ApiTags } from '@nestjs/swagger';
 import { DispenseStatus } from '@prisma/client';
-import { Actor, CurrentActor, IdempotencyKey, Role, Roles } from '../common/auth';
+import { Actor, CurrentActor, IdempotencyKey, Role, Roles, scopedFacility } from '../common/auth';
 import { PatientData } from '../common/patient-access';
 import { CancelDto } from '../prescriptions/prescriptions.dto';
-import { BillingStatusDto, DispenseDto, LabelQuery, LabelRequestDto, ReturnDto, VerifyDto } from './dispensing.dto';
+import { BillingStatusDto, DispenseDto, LabelQuery, LabelRequestDto, ReturnableQuery, ReturnDto, ReturnsDto, VerifyDto } from './dispensing.dto';
 import { LabelsService } from './labels.service';
 import { DispensingService } from './dispensing.service';
 
@@ -61,6 +61,13 @@ export class DispensingController {
     return this.service.get(id);
   }
 
+  /** Live SupplyTrack stock for each medicine still to be dispensed on the order, and for its substitutes. */
+  @Get('orders/:id/stock')
+  @Roles(...PHARMACY)
+  stock(@Param('id') id: string, @CurrentActor() actor: Actor) {
+    return this.service.stockForOrder(id, actor);
+  }
+
   @Post('orders/:id/start-verification')
   @HttpCode(200)
   @Roles(Role.PHARMACIST)
@@ -100,6 +107,21 @@ export class DispensingController {
   @Roles(Role.PHARMACIST)
   returnLine(@Param('lineId') lineId: string, @Body() dto: ReturnDto, @CurrentActor() actor: Actor) {
     return this.service.returnLine(lineId, dto, actor);
+  }
+
+  /** Dispensed medicines that can still come back, by full patient or prescription number. */
+  @Get('returnable')
+  @PatientData('returns.search')
+  @Roles(Role.PHARMACIST)
+  returnable(@Query() q: ReturnableQuery, @CurrentActor() actor: Actor) {
+    return this.service.returnable(q.q, scopedFacility(actor, q.facilityId));
+  }
+
+  /** Takes back several medicines at once: each goes back to stock in SupplyTrack and is credited in CliniTrack. */
+  @Post('returns')
+  @Roles(Role.PHARMACIST)
+  returnMany(@Body() dto: ReturnsDto, @CurrentActor() actor: Actor) {
+    return this.service.returnMany(dto, actor);
   }
 
   /** CliniTrack callback with billing references / outcomes. */

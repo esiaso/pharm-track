@@ -35,6 +35,67 @@ test('a pharmacist verifies and dispenses a prescription from CliniTrack, then g
   expect(errors).toEqual([]);
 });
 
+test('the pharmacist sees SupplyTrack stock before dispensing, and it moves with a dispense and a ward return', async ({ page, request }) => {
+  const { externalId } = await receivePrescription(request, {
+    patientId: 'PAT-STOCK',
+    items: [
+      { ref: 'L1', hptCode: 'PH10348', atcCode: 'C08CA01', dose: 5, doseUnit: 'mg', frequency: 'OD', frequencyPerDay: 1, route: 'ORAL', durationDays: 30, quantity: 30 },
+      { ref: 'L2', hptCode: 'GE10160', atcCode: 'J01CA04', dose: 500, doseUnit: 'mg', frequency: 'TDS', frequencyPerDay: 3, route: 'ORAL', durationDays: 7, quantity: 21 },
+    ],
+  });
+  const errors = consoleErrors(page);
+  await signIn(page, 'PHARMACIST');
+  await page.goto('/dispensing');
+  await page.getByRole('row').filter({ hasText: externalId }).getByRole('link').first().click();
+  // Shown already before verification.
+  await expect(page.getByText(/^1,040 tablet in stock/)).toBeVisible();
+  await page.getByRole('button', { name: 'Run checks and verify' }).click();
+  await page.getByRole('button', { name: 'Dispense', exact: true }).click();
+  await expect(page.getByText(/^Dispensed\. Stock deduction and billing/)).toBeVisible();
+
+  await page.getByRole('navigation').getByRole('link', { name: 'Ward returns' }).click();
+  await page.getByLabel('Patient or prescription number').fill('PAT-STOCK');
+  await page.getByRole('button', { name: 'Find medicines' }).click();
+  const save = page.getByRole('button', { name: 'Record return' });
+  await page.getByRole('spinbutton', { name: /Units back: Amlodipine/ }).fill('31');
+  await expect(page.getByText('Whole units, up to 30')).toBeVisible();
+  await expect(save).toBeDisabled();
+  await page.getByRole('spinbutton', { name: /Units back: Amlodipine/ }).fill('12');
+  await page.getByRole('row').filter({ hasText: 'Amoxicillin' }).getByRole('button', { name: 'All' }).click();
+  await page.getByLabel('Ward', { exact: true }).fill('Ward 3B');
+  await page.getByLabel('Reason').fill('Patient discharged');
+  await page.getByRole('checkbox').check();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/ward-returns.png`, fullPage: true });
+  await save.click();
+  await expect(page.getByText(/^2 medicines returned from Ward 3B/)).toBeVisible();
+  await expect(page.getByText('12 of 30 already returned')).toBeVisible();
+  await expect(page.getByRole('row').filter({ hasText: 'Amoxicillin' })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('an item that is short says so, and a failed stock check does not block the order', async ({ page, request }) => {
+  const { orderId } = await receivePrescription(request, { patientId: 'PAT-SHORT' });
+  await signIn(page, 'PHARMACIST');
+  const stock = (options: Record<string, unknown>) => (route: import('@playwright/test').Route) =>
+    route.fetch().then(async (res) => {
+      const body = await res.json();
+      Object.assign(body.items[0].options[0], options);
+      await route.fulfill({ response: res, json: body });
+    });
+  await page.route('**/stock', stock({ status: 'LOW', available: 25, usable: 15 }));
+  await page.goto(`/dispensing/${orderId}`);
+  await expect(page.getByText('Low stock')).toBeVisible();
+  await expect(page.getByText(/10 more expire before the course ends/)).toBeVisible();
+  await page.getByRole('button', { name: 'Run checks and verify' }).click();
+  await expect(page.getByText(/^Only 15 tablet can be dispensed now/)).toBeVisible();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/stock-while-dispensing.png`, fullPage: true });
+  await page.unroute('**/stock');
+  await page.route('**/stock', (route) => route.fulfill({ status: 503, json: { message: 'Service unavailable' } }));
+  await page.getByRole('button', { name: 'Check stock again' }).click();
+  await expect(page.getByText(/Stock levels could not be read/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Dispense', exact: true })).toBeEnabled();
+});
+
 test('where the facility allows it, a pharmacist records a consultant override of a hard stop', async ({ page, request }) => {
   const admin = { 'x-user-id': 'admin-1', 'x-user-roles': 'ADMINISTRATOR', 'x-facility-id': 'FAC-1' };
   expect((await request.put(`${API}/facilities/FAC-1/profile`, { headers: admin, data: { name: 'Riverside Clinic', allowHardStopOverride: true } })).ok()).toBe(true);

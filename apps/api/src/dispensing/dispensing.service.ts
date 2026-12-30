@@ -2,25 +2,48 @@ import { subjectKey } from '../domain/dss-alert-key';
 import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { DispenseStatus, Drug, Prisma, PrescriptionItem } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
-import { Actor } from '../common/auth';
+import { Actor, assertFacilityAllowed } from '../common/auth';
 import { AuditService } from '../common/audit.service';
 import { SafetyBlockedException } from '../common/errors';
 import { normaliseHpt } from '../domain/codes';
-import { allocateFefo, assertTransition, InvalidTransitionError, statusAfterDispense } from '../domain/dispensing';
+import { allocateFefo, assertTransition, InvalidTransitionError, statusAfterDispense, StockBatch } from '../domain/dispensing';
 import { isEarlyRefill } from '../domain/refills';
 import type { SafetyAlert } from '../domain/types';
 import { FormularyService } from '../formulary/formulary.service';
 import { IntegrationsService } from '../integrations/integrations.service';
 import { OutboxService } from '../integrations/outbox.service';
+import { IntegrationError } from '../integrations/http';
 import { SupplyTrackClient } from '../integrations/supplytrack.client';
-import { num, PrismaService } from '../prisma/prisma.service';
+import { UNTRACKED_BATCH } from '../integrations/supplytrack-hmis.client';
+import { num, PrismaService, Tx } from '../prisma/prisma.service';
 import { NotificationsService } from '../refills/notifications.service';
 import { RefillsService } from '../refills/refills.service';
 import { ClinicalContextDto } from '../safety/safety.dto';
 import { SafetyService } from '../safety/safety.service';
-import { BillingStatusDto, DispenseDto, ReturnDto, VerifyDto } from './dispensing.dto';
+import { BillingStatusDto, DispenseDto, ReturnDto, ReturnsDto, VerifyDto } from './dispensing.dto';
 
 type Item = PrescriptionItem & { drug: Drug };
+type ReturnableLine = Prisma.DispenseLineGetPayload<{ include: { dispenseOrder: true; drug: true } }>;
+
+/**
+ * OK: enough to fill what is left. LOW: some, but not enough. OUT: none that
+ * can be used. UNTRACKED: SupplyTrack picks the batches and does not say how
+ * much there is. UNKNOWN: SupplyTrack could not answer.
+ */
+export type StockStatus = 'OK' | 'LOW' | 'OUT' | 'UNTRACKED' | 'UNKNOWN';
+export interface StockOption {
+  hptCode: string;
+  drugId: string;
+  /** A substitute from the same group, not the medicine prescribed. */
+  substitute: boolean;
+  status: StockStatus;
+  /** In the store now, without recalled batches or stock already dispensed. */
+  available: number | null;
+  /** Of that, how much expires late enough for the course. */
+  usable: number | null;
+  nearestExpiry: string | null;
+  message?: string;
+}
 
 @Injectable()
 export class DispensingService {
@@ -128,6 +151,64 @@ export class DispensingService {
   }
 
   /**
+   * Live stock for what is left to dispense on an order, and for the approved
+   * substitutes. If SupplyTrack cannot answer, the item says so and the order
+   * can still be worked on.
+   */
+  async stockForOrder(id: string, actor: Actor) {
+    const order = await this.get(id);
+    assertFacilityAllowed(actor, { query: { facilityId: order.facilityId } });
+    const open = this.itemsForOrder(order)
+      .map((item) => ({ item, needed: num(item.quantity)! - this.dispensedInOrder(order.lines, item.id) }))
+      .filter((x) => x.needed > 0);
+    const groups = [...new Set(open.map((x) => x.item.drug.substitutionGroupId).filter((g): g is string => !!g))];
+    const substitutes = groups.length
+      ? await this.prisma.drug.findMany({ where: { substitutionGroupId: { in: groups }, formularyStatus: { in: ['ACTIVE', 'RESTRICTED'] } } })
+      : [];
+    // Two items can share a medicine or a substitute: SupplyTrack is asked once for each.
+    const asked = new Map<string, Promise<{ batches: StockBatch[] } | { message: string }>>();
+    const ask = (hptCode: string) => {
+      const known = asked.get(hptCode);
+      if (known) return known;
+      const answer = this.availableBatches(order.storeId, hptCode).then(
+        (batches) => ({ batches }),
+        (e: unknown) => {
+          this.logger.warn(`Stock of ${hptCode} in ${order.storeId} not read: ${(e as Error).message}`);
+          if (!(e instanceof IntegrationError)) throw e;
+          return { message: e.status === 404 ? 'SupplyTrack does not know this medicine or store. Check the mappings there.' : 'SupplyTrack did not answer.' };
+        },
+      );
+      asked.set(hptCode, answer);
+      return answer;
+    };
+    const items = await Promise.all(
+      open.map(async ({ item, needed }) => {
+        const drugs = [item.drug, ...substitutes.filter((d) => d.id !== item.drugId && d.substitutionGroupId === item.drug.substitutionGroupId)];
+        const options = await Promise.all(
+          drugs.map(async (d): Promise<StockOption> => {
+            const base = { hptCode: d.hptCode, drugId: d.id, substitute: d.id !== item.drugId };
+            const answer = await ask(d.hptCode);
+            if ('message' in answer) return { ...base, status: 'UNKNOWN', available: null, usable: null, nearestExpiry: null, message: answer.message };
+            if (answer.batches.some((b) => b.batchNumber === UNTRACKED_BATCH)) return { ...base, status: 'UNTRACKED', available: null, usable: null, nearestExpiry: null };
+            const available = answer.batches.reduce((s, b) => s + b.quantityAvailable, 0);
+            // The same rule dispensing uses, so the screen never promises stock that would then be refused.
+            const { allocations, allocated: usable } = allocateFefo(answer.batches, available, { minDaysToExpiry: item.durationDays });
+            return {
+              ...base,
+              status: usable <= 0 ? 'OUT' : usable < needed ? 'LOW' : 'OK',
+              available,
+              usable,
+              nearestExpiry: allocations[0]?.expiryDate.toISOString().slice(0, 10) ?? null,
+            };
+          }),
+        );
+        return { prescriptionItemId: item.id, needed, options };
+      }),
+    );
+    return { storeId: order.storeId, checkedAt: new Date().toISOString(), items };
+  }
+
+  /**
    * Dispenses (fully or partly). For each line: pick batches FEFO from SupplyTrack,
    * reserve them, then in one transaction record the lines and queue the stock
    * deduction (SupplyTrack) and the billable items (CliniTrack) on the outbox.
@@ -161,9 +242,7 @@ export class DispensingService {
           if (!req.witnessedBy) throw new BadRequestException(`${drug.genericName} is a controlled drug and needs a witness.`);
           if (req.witnessedBy === actor.id) throw new BadRequestException('The witness must be a different person from the dispenser.');
         }
-        // Never dispense a recalled batch, even if SupplyTrack still lists it.
-        const recalled = await this.integrations.recalledBatches(drug.hptCode);
-        const batches = (await this.supply.getBatches(order.storeId, drug.hptCode)).filter((b) => !recalled.has(b.batchNumber));
+        const batches = await this.availableBatches(order.storeId, drug.hptCode, planned.map((p) => p.reservationId));
         const fefo = allocateFefo(batches, req.quantity, { minDaysToExpiry: item.durationDays });
         if (fefo.allocated === 0) throw new ConflictException(`${drug.genericName} (${drug.hptCode}) is out of stock in store ${order.storeId}.`);
         const reservation = await this.supply.reserve({
@@ -301,54 +380,120 @@ export class DispensingService {
     return this.get(order.id);
   }
 
-  /** Patient returns medicine: restock via SupplyTrack and reverse the bill in CliniTrack. */
+  /** Medicine comes back on one line: restock via SupplyTrack and reverse the bill in CliniTrack. */
   async returnLine(lineId: string, dto: ReturnDto, actor: Actor) {
-    const line = await this.prisma.dispenseLine.findUnique({ where: { id: lineId }, include: { dispenseOrder: { include: { lines: true } }, drug: true } });
-    if (!line) throw new NotFoundException(`Dispense line ${lineId} not found.`);
-    const returnable = num(line.quantity)! - num(line.quantityReturned)!;
-    if (dto.quantity > returnable) throw new BadRequestException(`Only ${returnable} can be returned on this line.`);
-    // Controlled drugs come back to stock with a second person, as they went out.
-    const controlled = line.drug.controlledSchedule !== 'NONE';
-    if (controlled) {
-      if (!dto.witnessedBy?.trim()) throw new BadRequestException(`${line.drug.genericName} is a controlled drug: a witness must confirm the return.`);
-      if (dto.witnessedBy.trim() === actor.id) throw new BadRequestException('The witness must be a different person from the one recording the return.');
-    }
-    const returnId = randomUUID();
-    await this.prisma.$transaction(async (tx) => {
-      await tx.dispenseLine.update({ where: { id: lineId }, data: { quantityReturned: { increment: dto.quantity } } });
-      await tx.prescriptionItem.update({ where: { id: line.prescriptionItemId }, data: { quantityDispensed: { decrement: dto.quantity } } });
-      await this.outbox.enqueue(tx, 'SUPPLYTRACK', 'stock.return', `stock.return:${returnId}`, {
-        storeId: line.dispenseOrder.storeId,
-        hptCode: line.hptCode,
-        batchNumber: line.batchNumber,
-        quantity: dto.quantity,
-        reason: dto.reason,
-        reference: `dispense-line:${line.id}`,
-        ...(controlled ? { witnessedBy: dto.witnessedBy!.trim() } : {}),
-      });
-      await this.outbox.enqueue(tx, 'CLINITRACK', 'dispense.returned', `dispense.returned:${returnId}`, {
-        returnId,
-        dispenseLineId: line.id,
-        dispenseOrderId: line.dispenseOrderId,
-        billingRef: line.billingRef,
-        hptCode: line.hptCode,
-        atcCode: line.atcCode,
-        quantity: dto.quantity,
-        unitPrice: num(line.unitPrice),
-        currency: line.currency,
-        reason: dto.reason,
-      });
-      const allReturned = line.dispenseOrder.lines.every((l) =>
-        l.id === line.id ? num(l.quantityReturned)! + dto.quantity >= num(l.quantity)! : num(l.quantityReturned)! >= num(l.quantity)!,
-      );
-      // A part-filled order still owes the rest of the fill: returning what was handed over must not close it.
-      if (allReturned && line.dispenseOrder.status === 'DISPENSED') {
-        this.transition(line.dispenseOrder.status, 'RETURNED');
-        await tx.dispenseOrder.update({ where: { id: line.dispenseOrderId }, data: { status: 'RETURNED' } });
-      }
-      await this.audit.log(tx, actor, 'dispense.return', 'DispenseLine', line.id, undefined, dto);
-    });
+    const [line] = await this.returnLines([{ dispenseLineId: lineId, quantity: dto.quantity }], dto.reason, dto.witnessedBy, actor);
     return this.get(line.dispenseOrderId);
+  }
+
+  /** Several medicines come back together, from a ward or the patient. All are recorded, or none. */
+  async returnMany(dto: ReturnsDto, actor: Actor) {
+    const ward = dto.ward?.trim();
+    if (dto.source === 'WARD' && !ward) throw new BadRequestException('Say which ward the medicines came back from.');
+    const reason = dto.source === 'WARD' ? `Ward return (${ward}): ${dto.reason.trim()}` : dto.reason.trim();
+    const lines = await this.returnLines(dto.lines, reason, dto.witnessedBy, actor);
+    return { returned: lines.length, dispenseOrderIds: [...new Set(lines.map((l) => l.dispenseOrderId))] };
+  }
+
+  /** Dispensed lines with something left to return. Matches only a full patient or prescription number, like the search box. */
+  async returnable(q: string, facilityId?: string) {
+    const term = q.trim();
+    const exact = [...new Set([term, term.toUpperCase()])];
+    const lines = await this.prisma.dispenseLine.findMany({
+      where: {
+        quantityReturned: { lt: this.prisma.dispenseLine.fields.quantity },
+        dispenseOrder: { facilityId, prescription: { OR: [{ externalId: { in: exact } }, { patientId: { in: exact } }] } },
+      },
+      include: { drug: true, dispenseOrder: { include: { prescription: { select: { externalId: true, patientId: true } } } } },
+      orderBy: [{ dispensedAt: 'desc' }, { id: 'asc' }],
+      take: 200,
+    });
+    return lines.map((l) => ({
+      dispenseLineId: l.id,
+      dispenseOrderId: l.dispenseOrderId,
+      patientId: l.dispenseOrder.prescription.patientId,
+      prescriptionExternalId: l.dispenseOrder.prescription.externalId,
+      storeId: l.dispenseOrder.storeId,
+      genericName: l.drug.genericName,
+      strength: l.drug.strength,
+      unitOfIssue: l.drug.unitOfIssue,
+      hptCode: l.hptCode,
+      batchNumber: l.batchNumber,
+      expiryDate: l.expiryDate.toISOString().slice(0, 10),
+      dispensedAt: l.dispensedAt.toISOString(),
+      quantity: num(l.quantity)!,
+      quantityReturned: num(l.quantityReturned)!,
+      returnable: num(l.quantity)! - num(l.quantityReturned)!,
+      controlled: l.drug.controlledSchedule !== 'NONE',
+      /** False when the batch was SupplyTrack's own pick: the stock must be put back there by hand. */
+      restocks: l.batchNumber !== UNTRACKED_BATCH,
+    }));
+  }
+
+  private async returnLines(wanted: { dispenseLineId: string; quantity: number }[], reason: string, witnessedBy: string | undefined, actor: Actor) {
+    if (new Set(wanted.map((w) => w.dispenseLineId)).size !== wanted.length) throw new BadRequestException('A dispensed line is listed twice in this return.');
+    const found = await this.prisma.dispenseLine.findMany({
+      where: { id: { in: wanted.map((w) => w.dispenseLineId) } },
+      include: { dispenseOrder: true, drug: true },
+    });
+    const witness = witnessedBy?.trim();
+    const returns = wanted.map(({ dispenseLineId, quantity }) => {
+      const line = found.find((l) => l.id === dispenseLineId);
+      if (!line) throw new NotFoundException(`Dispense line ${dispenseLineId} not found.`);
+      assertFacilityAllowed(actor, { query: { facilityId: line.dispenseOrder.facilityId } });
+      const returnable = num(line.quantity)! - num(line.quantityReturned)!;
+      if (quantity > returnable) throw new BadRequestException(`Only ${returnable} can be returned on this line (${line.drug.genericName}, batch ${line.batchNumber}).`);
+      // Controlled drugs come back to stock with a second person, as they went out.
+      if (line.drug.controlledSchedule !== 'NONE') {
+        if (!witness) throw new BadRequestException(`${line.drug.genericName} is a controlled drug: a witness must confirm the return.`);
+        if (witness === actor.id) throw new BadRequestException('The witness must be a different person from the one recording the return.');
+      }
+      return { line, quantity };
+    });
+    await this.prisma.$transaction(async (tx) => {
+      for (const r of returns) await this.recordReturn(tx, r.line, r.quantity, reason, witness, actor);
+      for (const id of new Set(returns.map((r) => r.line.dispenseOrderId))) {
+        const order = await tx.dispenseOrder.findUniqueOrThrow({ where: { id }, include: { lines: true } });
+        // A part-filled order still owes the rest of the fill: returning what was handed over must not close it.
+        if (order.status !== 'DISPENSED' || !order.lines.every((l) => num(l.quantityReturned)! >= num(l.quantity)!)) continue;
+        this.transition(order.status, 'RETURNED');
+        await tx.dispenseOrder.update({ where: { id }, data: { status: 'RETURNED' } });
+      }
+    });
+    return returns.map((r) => r.line);
+  }
+
+  private async recordReturn(tx: Tx, line: ReturnableLine, quantity: number, reason: string, witness: string | undefined, actor: Actor) {
+    // Only if nobody returned part of the line since it was read, so the same units never come back twice.
+    const claimed = await tx.dispenseLine.updateMany({
+      where: { id: line.id, quantityReturned: line.quantityReturned },
+      data: { quantityReturned: { increment: quantity } },
+    });
+    if (!claimed.count) throw new ConflictException(`${line.drug.genericName}, batch ${line.batchNumber}, was returned by someone else just now. Reload and check what is left.`);
+    await tx.prescriptionItem.update({ where: { id: line.prescriptionItemId }, data: { quantityDispensed: { decrement: quantity } } });
+    const returnId = randomUUID();
+    await this.outbox.enqueue(tx, 'SUPPLYTRACK', 'stock.return', `stock.return:${returnId}`, {
+      storeId: line.dispenseOrder.storeId,
+      hptCode: line.hptCode,
+      batchNumber: line.batchNumber,
+      quantity,
+      reason,
+      reference: `dispense-line:${line.id}`,
+      ...(line.drug.controlledSchedule !== 'NONE' ? { witnessedBy: witness } : {}),
+    });
+    await this.outbox.enqueue(tx, 'CLINITRACK', 'dispense.returned', `dispense.returned:${returnId}`, {
+      returnId,
+      dispenseLineId: line.id,
+      dispenseOrderId: line.dispenseOrderId,
+      billingRef: line.billingRef,
+      hptCode: line.hptCode,
+      atcCode: line.atcCode,
+      quantity,
+      unitPrice: num(line.unitPrice),
+      currency: line.currency,
+      reason,
+    });
+    await this.audit.log(tx, actor, 'dispense.return', 'DispenseLine', line.id, undefined, { quantity, reason, witnessedBy: witness });
   }
 
   async cancel(id: string, reason: string, actor: Actor) {
@@ -422,6 +567,26 @@ export class DispensingService {
   }
 
   // ── helpers ────────────────────────────────────────────────────────────────
+
+  /**
+   * What the store can dispense from now: SupplyTrack's batches, without any
+   * under recall, and without what PharmTrack dispensed but SupplyTrack has not
+   * been told about yet (`reservations`: also taken earlier in this request).
+   */
+  private async availableBatches(storeId: string, hptCode: string, reservations: string[] = []): Promise<StockBatch[]> {
+    // Read first: a deduction that lands in between is then counted twice for a moment, never missed.
+    const waiting = await this.prisma.outboxEvent.findMany({ where: { destination: 'SUPPLYTRACK', type: 'stock.commit', status: 'PENDING' }, select: { payload: true } });
+    const taken = new Map<string, number>();
+    for (const id of [...waiting.map((w) => (w.payload as { reservationId: string }).reservationId), ...reservations]) {
+      const u = this.supply.unreportedStock(id);
+      if (u?.storeId !== storeId || u.hptCode !== hptCode) continue;
+      for (const b of u.batches) taken.set(b.batchNumber, (taken.get(b.batchNumber) ?? 0) + b.quantity);
+    }
+    const [recalled, batches] = await Promise.all([this.integrations.recalledBatches(hptCode), this.supply.getBatches(storeId, hptCode)]);
+    return batches
+      .filter((b) => !recalled.has(b.batchNumber))
+      .map((b) => ({ ...b, quantityAvailable: Math.max(0, b.quantityAvailable - (taken.get(b.batchNumber) ?? 0)) }));
+  }
 
   /** INITIAL orders cover every item; REFILL orders cover only the refill's item. */
   private itemsForOrder(order: Awaited<ReturnType<DispensingService['get']>>): Item[] {

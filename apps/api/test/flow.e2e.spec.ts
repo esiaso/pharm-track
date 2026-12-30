@@ -11,6 +11,7 @@ import { PrismaClient } from '@prisma/client';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { addDays, startOfDay } from '../src/domain/dispensing';
+import { IntegrationError } from '../src/integrations/http';
 import { ClinitrackClient } from '../src/integrations/clinitrack.client';
 import { OutboxService } from '../src/integrations/outbox.service';
 import { SmsProvider } from '../src/integrations/sms.provider';
@@ -24,9 +25,19 @@ const run = process.env.E2E_DATABASE_URL ? describe : describe.skip;
 if (process.env.E2E_DATABASE_URL) process.env.DATABASE_URL = process.env.E2E_DATABASE_URL;
 
 class FakeSupplyTrack extends SupplyTrackClient {
-  reservations: { id: string; hptCode: string; quantity: number; committed: boolean; released: boolean }[] = [];
-  returns: unknown[] = [];
+  reservations: { id: string; storeId: string; hptCode: string; quantity: number; allocations: { batchNumber: string; quantity: number }[]; committed: boolean; released: boolean }[] = [];
+  returns: any[] = [];
+  /** Set to make SupplyTrack fail to answer about stock, or to deduct dispensed stock. */
+  stockError: Error | null = null;
+  commitError: Error | null = null;
+  /** Like SupplyTrack's HMIS API, which holds no reservations. */
+  holdsReservations = true;
+  unreportedStock(id: string) {
+    const r = this.reservations.find((x) => x.id === id);
+    return this.holdsReservations || !r ? null : { storeId: r.storeId, hptCode: r.hptCode, batches: r.allocations };
+  }
   async getBatches() {
+    if (this.stockError) throw this.stockError;
     return [
       { batchNumber: 'LATE', expiryDate: addDays(new Date(), 400), quantityAvailable: 1000 },
       { batchNumber: 'SOON', expiryDate: addDays(new Date(), 200), quantityAvailable: 50 },
@@ -34,10 +45,11 @@ class FakeSupplyTrack extends SupplyTrackClient {
   }
   async reserve(req: Parameters<SupplyTrackClient['reserve']>[0]) {
     const id = `res-${this.reservations.length + 1}`;
-    this.reservations.push({ id, hptCode: req.hptCode, quantity: req.allocations.reduce((s, a) => s + a.quantity, 0), committed: false, released: false });
+    this.reservations.push({ id, storeId: req.storeId, allocations: req.allocations, hptCode: req.hptCode, quantity: req.allocations.reduce((s, a) => s + a.quantity, 0), committed: false, released: false });
     return { reservationId: id, expiresAt: addDays(new Date(), 1).toISOString() };
   }
   async commit(id: string) {
+    if (this.commitError) throw this.commitError;
     this.reservations.find((r) => r.id === id)!.committed = true;
   }
   async release(id: string) {
@@ -480,6 +492,136 @@ run('PharmTrack end-to-end', () => {
     expect(back.body.status).toBe('PARTIALLY_DISPENSED');
     const rest = await api().post(`/api/v1/dispensing/orders/${id}/dispense`).set(PHARMACIST).send({ lines: [{ prescriptionItemId: itemId, quantity: 6 }] }).expect(200);
     expect(rest.body.status).toBe('DISPENSED');
+  });
+
+  /** A verified order for one patient, ready to dispense. */
+  const verified = async (patientId: string, items: Record<string, unknown>[]) => {
+    const rx = await api().post('/api/v1/prescriptions').set(SYSTEM).send(prescription({ patientId, items })).expect(201);
+    const id = rx.body.dispenseOrders[0].id as string;
+    await api().post(`/api/v1/dispensing/orders/${id}/verify`).set(PHARMACIST).send({}).expect(200);
+    const itemId = (hpt: string) => rx.body.items.find((i: any) => i.hptCode === hpt).id as string;
+    return { id, itemId, externalId: rx.body.externalId as string };
+  };
+  const PARACETAMOL = { ref: 'P', hptCode: 'GE10177', atcCode: 'N02BE01', dose: 500, doseUnit: 'mg', frequency: 'BD', frequencyPerDay: 2, route: 'ORAL', durationDays: 10, quantity: 20 };
+  const AMLODIPINE = { ref: 'A', hptCode: 'PH10348', atcCode: 'C08CA01', dose: 5, doseUnit: 'mg', frequency: 'OD', frequencyPerDay: 1, route: 'ORAL', durationDays: 30, quantity: 30 };
+  const outboxFor = (type: string, path: string, equals: string) => prisma.outboxEvent.findFirstOrThrow({ where: { type, payload: { path: [path], equals } } });
+  const dueNow = () => prisma.outboxEvent.updateMany({ where: { status: 'PENDING' }, data: { nextAttemptAt: new Date(0) } });
+
+  it('shows live SupplyTrack stock for the order and its substitutes', async () => {
+    const o = await verified('PAT-S1', [AMLODIPINE, { ...PARACETAMOL, quantity: 20 }]);
+    const stock = (await api().get(`/api/v1/dispensing/orders/${o.id}/stock`).set(H('PHARMACY_TECHNICIAN', 'u-tech')).expect(200)).body;
+    expect(stock.storeId).toBe('STORE-1');
+    const aml = stock.items.find((i: any) => i.prescriptionItemId === o.itemId('PH10348'));
+    expect(aml.needed).toBe(30);
+    expect(aml.options[0]).toMatchObject({ hptCode: 'PH10348', substitute: false, status: 'OK', available: 1050, usable: 1050, nearestExpiry: addDays(new Date(), 200).toISOString().slice(0, 10) });
+    expect(aml.options.filter((x: any) => x.substitute).length).toBeGreaterThan(0);
+
+    // SupplyTrack not answering leaves the level unknown; the order still opens.
+    supply.stockError = new IntegrationError('GET /stock -> 503: down', 503);
+    try {
+      const down = (await api().get(`/api/v1/dispensing/orders/${o.id}/stock`).set(PHARMACIST).expect(200)).body;
+      expect(down.items[0].options[0]).toMatchObject({ status: 'UNKNOWN', available: null, message: 'SupplyTrack did not answer.' });
+    } finally {
+      supply.stockError = null;
+    }
+    await api().get(`/api/v1/dispensing/orders/${o.id}/stock`).set(H('PRESCRIBER')).expect(403);
+  });
+
+  it('does not count stock already dispensed that SupplyTrack has not deducted yet', async () => {
+    const usable = async (id: string) => (await api().get(`/api/v1/dispensing/orders/${id}/stock`).set(PHARMACIST).expect(200)).body.items[0].options[0].usable;
+    const a = await verified('PAT-S2', [PARACETAMOL]);
+    const b = await verified('PAT-S3', [{ ...PARACETAMOL, quantity: 40 }]);
+    await app.get(OutboxService).dispatchDue();
+    supply.holdsReservations = false;
+    try {
+      expect(await usable(b.id)).toBe(1050);
+      await api().post(`/api/v1/dispensing/orders/${a.id}/dispense`).set(PHARMACIST).send({ lines: [{ prescriptionItemId: a.itemId('GE10177'), quantity: 20 }] }).expect(200);
+      expect(await usable(b.id)).toBe(1030);
+      // 30 are left in the batch expiring first, so the next patient gets the last 10 from the other one.
+      const next = await api().post(`/api/v1/dispensing/orders/${b.id}/dispense`).set(PHARMACIST).send({ lines: [{ prescriptionItemId: b.itemId('GE10177'), quantity: 40 }] }).expect(200);
+      expect(next.body.lines.map((l: any) => [l.batchNumber, Number(l.quantity)])).toEqual([['SOON', 30], ['LATE', 10]]);
+    } finally {
+      supply.holdsReservations = true;
+      await app.get(OutboxService).dispatchDue();
+    }
+  });
+
+  it('takes several medicines back from a ward: all restocked and credited, or none', async () => {
+    const o = await verified('PAT-WARD', [PARACETAMOL, AMLODIPINE]);
+    const done = await api().post(`/api/v1/dispensing/orders/${o.id}/dispense`).set(PHARMACIST)
+      .send({ lines: [{ prescriptionItemId: o.itemId('GE10177'), quantity: 20 }, { prescriptionItemId: o.itemId('PH10348'), quantity: 30 }] }).expect(200);
+    const line = (hpt: string) => done.body.lines.find((l: any) => l.hptCode === hpt).id as string;
+    await app.get(OutboxService).dispatchDue();
+
+    const find = async (q: string, who = PHARMACIST) => (await api().get('/api/v1/dispensing/returnable').query({ q }).set(who).expect(200)).body;
+    expect((await find('pat-ward')).map((l: any) => [l.hptCode, l.returnable]).sort()).toEqual([['GE10177', 20], ['PH10348', 30]]);
+    expect(await find(o.externalId)).toHaveLength(2);
+    expect(await find('PAT-WAR')).toEqual([]);
+    expect((await api().get('/api/v1/dispensing/returnable').query({ q: 'PAT-WARD', facilityId: 'FAC-OTHER' }).set(PHARMACIST).expect(200)).body).toEqual([]);
+    await api().get('/api/v1/dispensing/returnable').query({ q: 'PAT-WARD' }).set(H('PHARMACY_TECHNICIAN', 'u-tech')).expect(403);
+    expect(await prisma.patientAccessLog.count({ where: { patientId: 'PAT-WARD', action: 'returns.search' } })).toBeGreaterThan(0);
+
+    const back = (body: Record<string, unknown>) => api().post('/api/v1/dispensing/returns').set(PHARMACIST).send({ source: 'WARD', ward: 'Ward 3B', reason: 'Patient discharged', ...body });
+    // One quantity too many: nothing at all is recorded.
+    await back({ lines: [{ dispenseLineId: line('GE10177'), quantity: 5 }, { dispenseLineId: line('PH10348'), quantity: 31 }] }).expect(400);
+    await back({ lines: [{ dispenseLineId: line('GE10177'), quantity: 5 }, { dispenseLineId: line('GE10177'), quantity: 5 }] }).expect(400);
+    await back({ ward: ' ', lines: [{ dispenseLineId: line('GE10177'), quantity: 5 }] }).expect(400);
+    expect((await find('PAT-WARD')).map((l: any) => l.quantityReturned)).toEqual([0, 0]);
+
+    const part = await back({ lines: [{ dispenseLineId: line('GE10177'), quantity: 5 }, { dispenseLineId: line('PH10348'), quantity: 30 }] }).expect(201);
+    expect(part.body).toEqual({ returned: 2, dispenseOrderIds: [o.id] });
+    await app.get(OutboxService).dispatchDue();
+    expect(supply.returns).toContainEqual(expect.objectContaining({ hptCode: 'GE10177', batchNumber: 'SOON', quantity: 5, storeId: 'STORE-1', reason: 'Ward return (Ward 3B): Patient discharged' }));
+    expect(clinitrack.events.filter((e) => e.type === 'dispense.returned' && [line('GE10177'), line('PH10348')].includes(e.payload.dispenseLineId))).toHaveLength(2);
+
+    // Only the medicine that came back whole has its bill reversed.
+    const after = (await api().get(`/api/v1/dispensing/orders/${o.id}`).set(PHARMACIST).expect(200)).body;
+    expect(after.status).toBe('DISPENSED');
+    expect(Object.fromEntries(after.lines.map((l: any) => [l.hptCode, l.billingStatus]))).toEqual({ GE10177: 'SENT', PH10348: 'REVERSED' });
+
+    // Two people returning the last units at the same moment: one of them is told no.
+    const twice = await Promise.all([1, 2].map(() => back({ lines: [{ dispenseLineId: line('GE10177'), quantity: 15 }] })));
+    expect(twice.filter((x) => x.status === 201)).toHaveLength(1);
+    expect(twice.filter((x) => [400, 409].includes(x.status))).toHaveLength(1);
+    expect((await api().get(`/api/v1/dispensing/orders/${o.id}`).set(PHARMACIST).expect(200)).body.status).toBe('RETURNED');
+    expect(await find('PAT-WARD')).toEqual([]);
+  });
+
+  it('needs a witness when a controlled drug is among the ward returns', async () => {
+    const morphine = await prisma.dispenseLine.findFirstOrThrow({ where: { hptCode: 'GE12856', quantityReturned: { lt: prisma.dispenseLine.fields.quantity } } });
+    const back = (witnessedBy?: string) => api().post('/api/v1/dispensing/returns').set(PHARMACIST).send({ source: 'WARD', ward: 'Ward 1', reason: 'Not used', witnessedBy, lines: [{ dispenseLineId: morphine.id, quantity: 1 }] });
+    await back().expect(400);
+    await back('u-pharm-1').expect(400);
+    await back('u-pharm-2').expect(201);
+  });
+
+  it('holds a return until the dispense it undoes has reached SupplyTrack and CliniTrack', async () => {
+    const o = await verified('PAT-ORDER', [PARACETAMOL]);
+    await app.get(OutboxService).dispatchDue();
+    supply.commitError = new IntegrationError('down', 503);
+    try {
+      const done = await api().post(`/api/v1/dispensing/orders/${o.id}/dispense`).set(PHARMACIST).send({ lines: [{ prescriptionItemId: o.itemId('GE10177'), quantity: 20 }] }).expect(200);
+      const lineId = done.body.lines[0].id as string;
+      // CliniTrack's message is held back as if its delivery had failed.
+      await prisma.outboxEvent.updateMany({ where: { type: 'dispense.completed', status: 'PENDING' }, data: { nextAttemptAt: addDays(new Date(), 1) } });
+      await api().post(`/api/v1/dispensing/lines/${lineId}/returns`).set(PHARMACIST).send({ quantity: 20, reason: 'Refused by the patient' }).expect(201);
+      const returnsBefore = supply.returns.length;
+      await app.get(OutboxService).dispatchDue();
+      const stockReturn = () => outboxFor('stock.return', 'reference', `dispense-line:${lineId}`);
+      const billReturn = () => outboxFor('dispense.returned', 'dispenseLineId', lineId);
+      expect(supply.returns).toHaveLength(returnsBefore);
+      expect(await stockReturn()).toMatchObject({ status: 'PENDING', attempts: 0 });
+      expect(await billReturn()).toMatchObject({ status: 'PENDING', attempts: 0 });
+
+      supply.commitError = null;
+      await dueNow();
+      await app.get(OutboxService).dispatchDue();
+      expect((await stockReturn()).status).toBe('DELIVERED');
+      expect((await billReturn()).status).toBe('DELIVERED');
+      expect((await prisma.dispenseLine.findUniqueOrThrow({ where: { id: lineId } })).billingStatus).toBe('REVERSED');
+    } finally {
+      supply.commitError = null;
+    }
   });
 
   it('records stock-out alerts from SupplyTrack and rejects malformed events', async () => {

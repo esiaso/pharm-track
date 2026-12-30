@@ -2378,6 +2378,30 @@
         ]
       }
     },
+    "/api/v1/dispensing/orders/{id}/stock": {
+      "get": {
+        "operationId": "DispensingController_stock",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Live SupplyTrack stock for each medicine still to be dispensed on the order, and for its substitutes.",
+        "tags": [
+          "dispensing"
+        ]
+      }
+    },
     "/api/v1/dispensing/orders/{id}/start-verification": {
       "post": {
         "operationId": "DispensingController_start",
@@ -2579,6 +2603,66 @@
             }
           }
         },
+        "tags": [
+          "dispensing"
+        ]
+      }
+    },
+    "/api/v1/dispensing/returnable": {
+      "get": {
+        "operationId": "DispensingController_returnable",
+        "parameters": [
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "description": "A full patient number or prescription number.",
+            "schema": {
+              "minLength": 2,
+              "maxLength": 80,
+              "type": "string"
+            }
+          },
+          {
+            "name": "facilityId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Dispensed medicines that can still come back, by full patient or prescription number.",
+        "tags": [
+          "dispensing"
+        ]
+      }
+    },
+    "/api/v1/dispensing/returns": {
+      "post": {
+        "operationId": "DispensingController_returnMany",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Takes back several medicines at once: each goes back to stock in SupplyTrack and is credited in CliniTrack.",
         "tags": [
           "dispensing"
         ]
@@ -2849,6 +2933,7 @@
             }
           }
         },
+        "summary": "Not per facility, so pharmacists only (not facility administrators).",
         "tags": [
           "reports"
         ]
@@ -3915,6 +4000,71 @@
         ]
       }
     },
+    "/api/v1/auth/config": {
+      "get": {
+        "operationId": "StaffController_authConfig",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "How the web app signs people in: oidc (SynergyOne ID), local (PharmTrack passwords) or dev-headers.",
+        "tags": [
+          "staff"
+        ]
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "StaffController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "PharmTrack password sign-in (AUTH_MODE=local). Returns a bearer token for the other calls.",
+        "tags": [
+          "staff"
+        ]
+      }
+    },
+    "/api/v1/auth/password": {
+      "post": {
+        "operationId": "StaffController_changePassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Changes the signed-in person's own password. Returns a new token; other sign-ins end.",
+        "tags": [
+          "staff"
+        ]
+      }
+    },
     "/api/v1/me": {
       "get": {
         "operationId": "StaffController_me",
@@ -3924,7 +4074,7 @@
             "description": ""
           }
         },
-        "summary": "Who is signed in, with their PharmTrack roles and the facilities they may work at.",
+        "summary": "Who is signed in, with their PharmTrack roles, facility and pharmacy.",
         "tags": [
           "staff"
         ]
@@ -3940,12 +4090,16 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
                 }
               }
             }
           }
         },
+        "summary": "Everyone for a system administrator; the people of their own facility for a facility administrator.",
         "tags": [
           "staff"
         ]
@@ -3965,7 +4119,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -3998,11 +4159,200 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
         },
         "tags": [
           "staff"
+        ]
+      }
+    },
+    "/api/v1/facilities": {
+      "get": {
+        "operationId": "FacilitiesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Every facility for a system administrator; a facility administrator sees their own (to pick pharmacies for users).",
+        "tags": [
+          "facilities"
+        ]
+      },
+      "post": {
+        "operationId": "FacilitiesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFacilityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "facilities"
+        ]
+      }
+    },
+    "/api/v1/facilities/{id}": {
+      "patch": {
+        "operationId": "FacilitiesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateFacilityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "facilities"
+        ]
+      }
+    },
+    "/api/v1/facilities/{facilityId}/pharmacies": {
+      "post": {
+        "operationId": "FacilitiesController_addPharmacy",
+        "parameters": [
+          {
+            "name": "facilityId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePharmacyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "facilities"
+        ]
+      }
+    },
+    "/api/v1/facilities/{facilityId}/pharmacies/{pharmacyId}": {
+      "patch": {
+        "operationId": "FacilitiesController_updatePharmacy",
+        "parameters": [
+          {
+            "name": "facilityId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pharmacyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePharmacyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "facilities"
         ]
       }
     }
@@ -5291,6 +5641,62 @@
           "reason"
         ]
       },
+      "ReturnLineDto": {
+        "type": "object",
+        "properties": {
+          "dispenseLineId": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "dispenseLineId",
+          "quantity"
+        ]
+      },
+      "ReturnsDto": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "WARD",
+              "PATIENT"
+            ]
+          },
+          "ward": {
+            "type": "string",
+            "description": "Which ward sent them back.",
+            "maxLength": 80
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300
+          },
+          "witnessedBy": {
+            "type": "string",
+            "description": "Controlled drugs: who witnessed the return (not the person recording it).",
+            "maxLength": 120
+          },
+          "lines": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReturnLineDto"
+            }
+          }
+        },
+        "required": [
+          "source",
+          "reason",
+          "lines"
+        ]
+      },
       "BillingStatusLineDto": {
         "type": "object",
         "properties": {
@@ -5505,6 +5911,44 @@
           "servicePointCode"
         ]
       },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ]
+      },
+      "ChangePasswordDto": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "newPassword": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ]
+      },
       "CreateStaffDto": {
         "type": "object",
         "properties": {
@@ -5515,7 +5959,7 @@
           },
           "username": {
             "type": "string",
-            "description": "SynergyOne ID username. Give this, the employee number, or both.",
+            "description": "Sign-in name: the SynergyOne ID username, or the PharmTrack username for a password sign-in. Give this, the employee number, or both.",
             "maxLength": 200
           },
           "employeeNumber": {
@@ -5533,19 +5977,31 @@
                 "PHARMACIST",
                 "PHARMACY_TECHNICIAN",
                 "STORE_KEEPER",
+                "FACILITY_ADMIN",
                 "ADMINISTRATOR",
                 "SYSTEM"
               ]
             }
           },
           "facilityIds": {
-            "description": "Facilities the person may work at; empty or left out = any.",
+            "description": "Facilities the person may work at; empty or left out = any. A password sign-in has exactly one.",
             "uniqueItems": true,
+            "maxItems": 50,
             "type": "array",
             "items": {
               "type": "string",
               "pattern": "^\\S+$"
             }
+          },
+          "storeId": {
+            "type": "string",
+            "description": "The pharmacy (store) the person works in.",
+            "maxLength": 64
+          },
+          "password": {
+            "type": "string",
+            "description": "Sets a PharmTrack password (AUTH_MODE=local): 10+ characters with a letter and a digit.",
+            "maxLength": 200
           },
           "active": {
             "type": "boolean"
@@ -5584,6 +6040,7 @@
                 "PHARMACIST",
                 "PHARMACY_TECHNICIAN",
                 "STORE_KEEPER",
+                "FACILITY_ADMIN",
                 "ADMINISTRATOR",
                 "SYSTEM"
               ]
@@ -5591,11 +6048,22 @@
           },
           "facilityIds": {
             "uniqueItems": true,
+            "maxItems": 50,
             "type": "array",
             "items": {
               "type": "string",
               "pattern": "^\\S+$"
             }
+          },
+          "storeId": {
+            "type": "string",
+            "description": "Empty string clears it.",
+            "maxLength": 64
+          },
+          "password": {
+            "type": "string",
+            "description": "Sets a new PharmTrack password; the person's other sign-ins end.",
+            "maxLength": 200
           },
           "active": {
             "type": "boolean"
@@ -5603,6 +6071,113 @@
           "unlink": {
             "type": "boolean",
             "description": "Forget the SynergyOne ID account matched at the first sign-in, so the next sign-in matches again."
+          }
+        }
+      },
+      "CreateFacilityDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "PharmTrack facility id, e.g. FAC-2. Cannot be changed later."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "mflCode": {
+            "type": "string",
+            "description": "Kenya Master Facility List code.",
+            "pattern": "^\\d{4,10}$"
+          },
+          "hmisConnector": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "CLINITRACK_SYNERGYONE",
+              "CLINITRACK_PHARMTRACK_V1"
+            ]
+          },
+          "hmisFacilityCode": {
+            "type": "string",
+            "description": "The facility's code in the HMIS (e.g. CliniTrack's DEMO). Needed for a CliniTrack connector."
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "hmisConnector"
+        ]
+      },
+      "UpdateFacilityDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "mflCode": {
+            "type": "string",
+            "description": "Empty string clears it.",
+            "pattern": "^(\\d{4,10})?$"
+          },
+          "hmisConnector": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "CLINITRACK_SYNERGYONE",
+              "CLINITRACK_PHARMTRACK_V1"
+            ]
+          },
+          "hmisFacilityCode": {
+            "type": "string",
+            "description": "Empty string clears it.",
+            "pattern": "^([A-Za-z0-9][A-Za-z0-9._-]{0,63})?$"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CreatePharmacyDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Store id, as on orders and in SupplyTrack, e.g. STORE-MP. Cannot be changed later."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "isDefault": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "UpdatePharmacyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "active": {
+            "type": "boolean"
           }
         }
       }

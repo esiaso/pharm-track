@@ -21,6 +21,14 @@ export abstract class SupplyTrackClient {
   /** Deducts reserved stock (dispensed). */
   abstract commit(reservationId: string, idempotencyKey: string): Promise<void>;
   abstract release(reservationId: string, idempotencyKey: string): Promise<void>;
+  /**
+   * What a reservation will take out of stock that SupplyTrack does not know
+   * about yet. Null when SupplyTrack itself holds the reservation, because its
+   * batch quantities already leave reserved stock out.
+   */
+  unreportedStock(_reservationId: string): { storeId: string; hptCode: string; batches: { batchNumber: string; quantity: number }[] } | null {
+    return null;
+  }
   /** Restocks returned medicine into a batch. */
   abstract returnStock(req: {
     storeId: string;

@@ -112,6 +112,45 @@ export interface DispenseOrder {
   lines: DispenseLine[];
 }
 
+/** Live SupplyTrack stock of a medicine in the order's store (GET /dispensing/orders/:id/stock). */
+export interface StockOption {
+  hptCode: string;
+  drugId: string;
+  substitute: boolean;
+  status: 'OK' | 'LOW' | 'OUT' | 'UNTRACKED' | 'UNKNOWN';
+  available: number | null;
+  usable: number | null;
+  nearestExpiry: string | null;
+  message?: string;
+}
+
+export interface OrderStock {
+  storeId: string;
+  checkedAt: string;
+  items: { prescriptionItemId: string; needed: number; options: StockOption[] }[];
+}
+
+/** A dispensed line that can still come back (GET /dispensing/returnable). */
+export interface ReturnableLine {
+  dispenseLineId: string;
+  dispenseOrderId: string;
+  patientId: string;
+  prescriptionExternalId: string;
+  storeId: string;
+  genericName: string;
+  strength: string;
+  unitOfIssue: string;
+  hptCode: string;
+  batchNumber: string;
+  expiryDate: string;
+  dispensedAt: string;
+  quantity: number;
+  quantityReturned: number;
+  returnable: number;
+  controlled: boolean;
+  restocks: boolean;
+}
+
 export interface QueueOrder {
   id: string;
   kind: 'INITIAL' | 'REFILL';
