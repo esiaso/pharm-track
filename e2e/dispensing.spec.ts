@@ -76,21 +76,22 @@ test('the pharmacist sees SupplyTrack stock before dispensing, and it moves with
 test('an item that is short says so, and a failed stock check does not block the order', async ({ page, request }) => {
   const { orderId } = await receivePrescription(request, { patientId: 'PAT-SHORT' });
   await signIn(page, 'PHARMACIST');
-  const stock = (options: Record<string, unknown>) => (route: import('@playwright/test').Route) =>
-    route.fetch().then(async (res) => {
-      const body = await res.json();
-      Object.assign(body.items[0].options[0], options);
-      await route.fulfill({ response: res, json: body });
-    });
-  await page.route('**/stock', stock({ status: 'LOW', available: 25, usable: 15 }));
+  // One handler throughout: swapping it could cut off a stock check still on its way.
+  let answering = true;
+  await page.route('**/stock', async (route) => {
+    if (!answering) return route.fulfill({ status: 503, json: { message: 'Service unavailable' } });
+    const res = await route.fetch();
+    const body = await res.json();
+    Object.assign(body.items[0].options[0], { status: 'LOW', available: 25, usable: 15 });
+    return route.fulfill({ response: res, json: body });
+  });
   await page.goto(`/dispensing/${orderId}`);
   await expect(page.getByText('Low stock')).toBeVisible();
   await expect(page.getByText(/10 more expire before the course ends/)).toBeVisible();
   await page.getByRole('button', { name: 'Run checks and verify' }).click();
   await expect(page.getByText(/^Only 15 tablet can be dispensed now/)).toBeVisible();
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/stock-while-dispensing.png`, fullPage: true });
-  await page.unroute('**/stock');
-  await page.route('**/stock', (route) => route.fulfill({ status: 503, json: { message: 'Service unavailable' } }));
+  answering = false;
   await page.getByRole('button', { name: 'Check stock again' }).click();
   await expect(page.getByText(/Stock levels could not be read/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Dispense', exact: true })).toBeEnabled();
