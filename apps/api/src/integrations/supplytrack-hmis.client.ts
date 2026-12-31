@@ -12,6 +12,7 @@ import { SupplyTrackClient } from './supplytrack.client';
  *   POST /integration/hmis/pricelist/item   is the item known (HPT code as item code, GTIN or HMIS DRUG mapping)
  *   POST /integration/hmis/stocklevel       take dispensed stock out of the batches PharmTrack chose, idempotent on `reference`
  *   POST /integration/hmis/returns          put returned stock back on its batch, idempotent on `reference`
+ *   POST /integration/hmis/receipts         add stock that reached the pharmacy, idempotent on `reference`
  *
  * Every call carries the API key (scope `hmis`) in `x-api-key`. PharmTrack's
  * store id is sent as SupplyTrack's `storeCode` (a store code or an HMIS
@@ -122,6 +123,27 @@ export class HmisApiSupplyTrackClient extends SupplyTrackClient {
         ...(req.witnessedBy ? { witnessName: req.witnessedBy } : {}),
       },
     });
+  }
+
+  /** Adds stock as a posted SupplyTrack receipt. */
+  async addStock(req: Parameters<SupplyTrackClient['addStock']>[0]) {
+    const res = await callJson<{ receiptNumber: string; itemCode: string; stockLevels: { onHand: number }[] }>(this.base, 'POST', '/integration/hmis/receipts', {
+      headers: this.headers,
+      body: {
+        reference: stockReference(req.idempotencyKey),
+        storeCode: req.storeId,
+        item: req.hptCode,
+        ...(req.itemCode ? { itemCode: req.itemCode } : {}),
+        batchNumber: req.batchNumber,
+        expiryDate: req.expiryDate,
+        quantity: req.quantity,
+        ...(req.unitCost !== undefined ? { unitCost: req.unitCost } : {}),
+        source: req.source,
+        addedBy: req.addedBy.slice(0, 100),
+        ...(req.witnessedBy ? { witnessName: req.witnessedBy } : {}),
+      },
+    });
+    return { receiptNumber: res.receiptNumber, itemCode: res.itemCode, onHand: res.stockLevels?.[0]?.onHand };
   }
 
   /**

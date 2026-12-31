@@ -58,6 +58,14 @@ class FakeSupplyTrack extends SupplyTrackClient {
   async returnStock(req: unknown) {
     this.returns.push(req);
   }
+  added: Parameters<SupplyTrackClient['addStock']>[0][] = [];
+  /** Set to make SupplyTrack refuse stock, or not answer. */
+  addError: Error | null = null;
+  async addStock(req: Parameters<SupplyTrackClient['addStock']>[0]) {
+    if (this.addError) throw this.addError;
+    this.added.push(req);
+    return { receiptNumber: `SR-${this.added.length}`, itemCode: 'ITEM-1', onHand: 1050 + req.quantity };
+  }
   stockOutReports: unknown[] = [];
   async submitStockOutReport(report: unknown) {
     this.stockOutReports.push(report);
@@ -593,6 +601,64 @@ run('PharmTrack end-to-end', () => {
     await back().expect(400);
     await back('u-pharm-1').expect(400);
     await back('u-pharm-2').expect(201);
+  });
+
+  describe('adding stock', () => {
+    const body = { storeId: 'STORE-1', hptCode: 'GE10177', batchNumber: ' NEW-1 ', expiryDate: '2099-08-31', quantity: 200, source: 'Delivery note 4471' };
+    const add = (over: Record<string, unknown> = {}, who = PHARMACIST) => api().post('/api/v1/dispensing/stock').set(who).send({ ...body, ...over });
+
+    it('shows what the store holds, and adds to it in SupplyTrack at once, once per key', async () => {
+      const now = await api().get('/api/v1/dispensing/stock').query({ storeId: 'STORE-1', hptCode: 'ge10177' }).set(PHARMACIST).expect(200);
+      expect(now.body).toMatchObject({ available: expect.any(Number), batches: [{ batchNumber: 'LATE' }, { batchNumber: 'SOON' }] });
+
+      const first = await add().set('idempotency-key', 'add-1').expect(201);
+      expect(first.body).toEqual({ storeId: 'STORE-1', hptCode: 'GE10177', batchNumber: 'NEW-1', quantity: 200, receiptNumber: 'SR-1', onHand: 1250 });
+      const again = await add().set('idempotency-key', 'add-1').expect(201);
+      expect(again.body).toEqual(first.body);
+      expect(supply.added).toEqual([expect.objectContaining({ storeId: 'STORE-1', hptCode: 'GE10177', batchNumber: 'NEW-1', expiryDate: '2099-08-31', quantity: 200, addedBy: 'u-pharm-1', idempotencyKey: 'stock.add:u-pharm-1:add-1' })]);
+      const log = await prisma.auditLog.findFirstOrThrow({ where: { action: 'stock.add' } });
+      expect(log).toMatchObject({ actorId: 'u-pharm-1', entityId: 'STORE-1/GE10177/NEW-1', after: expect.objectContaining({ quantity: 200, receiptNumber: 'SR-1', source: 'Delivery note 4471' }) });
+    });
+
+    it('refuses expired, recalled and unwitnessed stock, other roles, and pharmacies that are switched off', async () => {
+      const before = supply.added.length;
+      await add({ expiryDate: '2020-01-31' }).expect(400);
+      await add({ expiryDate: '31/08/2099' }).expect(400);
+      await add({ quantity: 0 }).expect(400);
+      await add({ source: '   ' }).expect(400);
+      await add({ hptCode: 'GE00000' }).expect(404);
+      await add({}, H('PHARMACY_TECHNICIAN', 'u-tech')).expect(403);
+      await prisma.batchRecall.create({ data: { hptCode: 'GE10177', batchNumber: 'BAD-1', reason: 'Contaminated' } });
+      expect((await add({ batchNumber: 'BAD-1' }).expect(409)).body.message).toMatch(/recalled/);
+      await add({ hptCode: 'GE12856' }).expect(400);
+      await add({ hptCode: 'GE12856', witnessedBy: 'u-pharm-1' }).expect(400);
+      const off = await prisma.pharmacy.create({ data: { id: 'STORE-OFF', name: 'Old pharmacy', active: false, facility: { connectOrCreate: { where: { id: 'FAC-1' }, create: { id: 'FAC-1', name: 'FAC-1' } } } } });
+      await add({ storeId: off.id }).expect(400);
+      await prisma.pharmacy.delete({ where: { id: off.id } });
+      expect(supply.added).toHaveLength(before);
+      await add({ hptCode: 'GE12856', witnessedBy: 'u-pharm-2' }).expect(201);
+      expect(supply.added.at(-1)).toMatchObject({ hptCode: 'GE12856', witnessedBy: 'u-pharm-2' });
+    });
+
+    it("passes on SupplyTrack's refusals, and says a lost answer is safe to try again", async () => {
+      const refuse = async (e: IntegrationError) => {
+        supply.addError = e;
+        try {
+          return await add().set('idempotency-key', 'add-2');
+        } finally {
+          supply.addError = null;
+        }
+      };
+      const candidates = [{ itemCode: 'PARA-A', name: 'Brand A' }, { itemCode: 'PARA-B', name: 'Brand B' }];
+      const choose = await refuse(new IntegrationError('x', 400, false, { message: 'Say which one was added', code: 'ITEM_CHOICE_REQUIRED', candidates }));
+      expect(choose).toMatchObject({ status: 400, body: { message: 'Say which one was added', code: 'ITEM_CHOICE_REQUIRED', candidates } });
+      expect(await refuse(new IntegrationError('x', 403, false))).toMatchObject({ status: 502, body: { message: expect.stringMatching(/permission to add stock/) } });
+      expect(await refuse(new IntegrationError('POST -> 404: Cannot POST /x', 404, false))).toMatchObject({ status: 502, body: { message: expect.stringMatching(/updated first/) } });
+      expect(await refuse(new IntegrationError('timed out'))).toMatchObject({ status: 502, body: { message: expect.stringMatching(/never added twice/) } });
+      // The same key goes through afterwards.
+      await add({ itemCode: 'PARA-A' }).set('idempotency-key', 'add-2').expect(201);
+      expect(supply.added.at(-1)).toMatchObject({ itemCode: 'PARA-A', idempotencyKey: 'stock.add:u-pharm-1:add-2' });
+    });
   });
 
   it('holds a return until the dispense it undoes has reached SupplyTrack and CliniTrack', async () => {
