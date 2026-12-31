@@ -20,6 +20,7 @@ const apiEnv = {
   SUPPLYTRACK_BASE_URL: 'http://localhost:5000/api/v1',
   SMS_PROVIDER: 'log',
   NODE_ENV: 'development',
+  CONNECTOR_SECRETS_KEY: 'browser-tests-only-0123456789abcdef',
 };
 
 export default defineConfig({

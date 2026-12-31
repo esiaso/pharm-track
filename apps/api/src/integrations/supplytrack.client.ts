@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { BatchAllocation, StockBatch } from '../domain/dispensing';
+import { connection } from './connectors/settings';
 import { callJson } from './http';
 
 /**
@@ -73,8 +74,12 @@ interface BatchDto {
 
 @Injectable()
 export class HttpSupplyTrackClient extends SupplyTrackClient {
-  private readonly base = process.env.SUPPLYTRACK_BASE_URL ?? 'http://localhost:5000/api/v1';
-  private readonly token = process.env.SUPPLYTRACK_TOKEN;
+  private get base() {
+    return connection('SUPPLYTRACK', 'pharmtrack-v1').baseUrl;
+  }
+  private get token() {
+    return connection('SUPPLYTRACK', 'pharmtrack-v1').secret;
+  }
 
   async getBatches(storeId: string, hptCode: string): Promise<StockBatch[]> {
     const res = await callJson<{ batches: BatchDto[] }>(
@@ -86,7 +91,7 @@ export class HttpSupplyTrackClient extends SupplyTrackClient {
     return res.batches.map((b) => ({ ...b, expiryDate: new Date(b.expiryDate) }));
   }
 
-  reserve(req: Parameters<SupplyTrackClient['reserve']>[0]) {
+  async reserve(req: Parameters<SupplyTrackClient['reserve']>[0]) {
     const { idempotencyKey, allocations, witnessedBy: _witness, ...rest } = req;
     return callJson<{ reservationId: string; expiresAt: string }>(this.base, 'POST', '/reservations', {
       idempotencyKey,
@@ -126,7 +131,7 @@ export class HttpSupplyTrackClient extends SupplyTrackClient {
     return (await callJson<{ receiptNumber?: string; itemCode?: string; onHand?: number } | undefined>(this.base, 'POST', '/stock/receipts', { idempotencyKey, token: this.token, body })) ?? {};
   }
 
-  submitStockOutReport(report: unknown, idempotencyKey: string) {
+  async submitStockOutReport(report: unknown, idempotencyKey: string) {
     return callJson<{ reference?: string }>(this.base, 'POST', '/reports/stock-outs', { idempotencyKey, token: this.token, body: report });
   }
 }

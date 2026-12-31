@@ -45,6 +45,7 @@ export default function IntegrationsPage() {
       <div className="row">
         <h1>Integrations</h1>
         <span className="spacer" />
+        {hasRole(session, 'ADMINISTRATOR') && <Link href="/connectors">Set up connections</Link>}
         <button onClick={() => { void summary.reload(); void outbox.reload(); void recalls.reload(); void stock.reload(); }}>Refresh</button>
       </div>
       <ErrorBox error={summary.error ?? error} />

@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ClinitrackClient } from '../clinitrack.client';
+import { connection } from '../connectors/settings';
 import { callJson, IntegrationError } from '../http';
 import { adverseEventResource, dispensedResource, envelope, notDispensedResource, returnedResource, SynergyEnvelope } from './fhir-messages';
 
@@ -27,8 +28,6 @@ type Line = { dispenseLineId: string; quantity: number; batchNumber: string; exp
 @Injectable()
 export class SynergyClinitrackClient extends ClinitrackClient {
   private readonly log = new Logger('CliniTrack');
-  private readonly base = process.env.CLINITRACK_BASE_URL ?? 'http://localhost:4000/api/v1';
-  private readonly token = process.env.CLINITRACK_TOKEN;
 
   constructor(private readonly prisma: PrismaService) {
     super();
@@ -212,9 +211,10 @@ export class SynergyClinitrackClient extends ClinitrackClient {
       encounterId: p.encounterId ?? null,
       patientId: p.patientId ?? null,
     });
-    return callJson<{ status?: string }>(this.base, 'POST', '/integration/inbound/pharmtrack', {
+    const { baseUrl, secret } = connection('CLINITRACK');
+    return callJson<{ status?: string }>(baseUrl, 'POST', '/integration/inbound/pharmtrack', {
       idempotencyKey: messageId,
-      token: this.token,
+      token: secret,
       // CliniTrack's body parser reads application/json only; FHIR JSON sent as fhir+json arrives empty (422).
       headers: { 'content-type': 'application/json' },
       body: env,

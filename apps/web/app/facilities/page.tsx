@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { FormEvent, useState } from 'react';
 import { Empty, ErrorBox, Field } from '../../components/ui';
 import { api, useApi } from '../../lib/api';
@@ -179,7 +180,7 @@ function FacilityForm({ facility, onDone, onCancel }: { facility: Facility | nul
           <Field label="Facility code in CliniTrack"><input name="hmisFacilityCode" defaultValue={facility?.hmisFacilityCode ?? ''} required maxLength={64} placeholder="e.g. DEMO" /></Field>
         )}
       </div>
-      <p className="muted small" style={{ margin: 0 }}>{CONNECTORS.find(([k]) => k === connector)?.[2]} The connection itself (CliniTrack&apos;s address and tokens) is set in the server settings and shared by all facilities.</p>
+      <p className="muted small" style={{ margin: 0 }}>{CONNECTORS.find(([k]) => k === connector)?.[2]} The connection itself (CliniTrack&apos;s address and keys) is shared by all facilities: see <Link href="/connectors">Connectors</Link>.</p>
       <label className="row small" style={{ gap: 6 }}><input type="checkbox" name="active" defaultChecked={facility?.active ?? true} /> Active</label>
       <div className="row">
         <button className="primary" disabled={busy}>{facility ? 'Save' : 'Add'}</button>

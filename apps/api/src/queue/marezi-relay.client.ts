@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { connection } from '../integrations/connectors/settings';
 
 /** A refusal or failure from CliniTrack's eQMS relay, with the message CliniTrack (or Marezi) gave. */
 export class RelayError extends Error {
@@ -52,16 +53,12 @@ export abstract class MareziRelayClient {
 
 @Injectable()
 export class HttpMareziRelayClient extends MareziRelayClient {
-  private get base() {
-    return (process.env.CLINITRACK_BASE_URL ?? 'http://localhost:4000/api/v1').replace(/\/+$/, '');
-  }
-
   private async send<T>(facilityCode: string, method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), Number(process.env.MAREZI_RELAY_TIMEOUT_MS ?? 10_000));
-    const token = process.env.CLINITRACK_TOKEN;
     try {
-      const res = await fetch(`${this.base}/integration/eqms-relay/pharmtrack/${encodeURIComponent(facilityCode)}/${path}`, {
+      const { baseUrl, secret: token } = connection('CLINITRACK');
+      const res = await fetch(`${baseUrl}/integration/eqms-relay/pharmtrack/${encodeURIComponent(facilityCode)}/${path}`, {
         method,
         signal: ctrl.signal,
         headers: {
@@ -114,6 +111,6 @@ export function relayMessage(status: number, text: string): string {
   } catch {
     /* not JSON */
   }
-  if (status === 401) return 'CliniTrack refused PharmTrack\'s token (check CLINITRACK_TOKEN)';
+  if (status === 401) return 'CliniTrack refused PharmTrack\'s token (check the CliniTrack key under Administration > Connectors, or CLINITRACK_TOKEN)';
   return `CliniTrack answered ${status}`;
 }

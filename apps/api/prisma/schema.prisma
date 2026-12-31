@@ -1251,3 +1251,28 @@ model Pharmacy {
 
   @@index([facilityId])
 }
+
+/// How PharmTrack connects to CliniTrack or SupplyTrack, saved under
+/// Administration > Connectors. No row: the server settings (.env) apply.
+model IntegrationConnector {
+  system              String   @id // CLINITRACK | SUPPLYTRACK
+  protocol            String // CLINITRACK_PROTOCOL / SUPPLYTRACK_PROTOCOL values
+  baseUrl             String
+  /// The key PharmTrack sends, encrypted. Null: the server settings' key, when it is for the same address.
+  secretSealed        String?
+  /// The token the other system sends to PharmTrack, encrypted. Null: the server settings' token.
+  inboundSecretSealed String?
+  /// SupplyTrack's HMIS API only: api | untracked.
+  batches             String?
+  updatedBy           String
+  updatedAt           DateTime @updatedAt
+}
+
+/// The last connection test of the settings in use.
+model ConnectorCheck {
+  system    String   @id
+  status    String // OK | PARTIAL | FAILED
+  steps     Json
+  checkedBy String
+  checkedAt DateTime @default(now())
+}
