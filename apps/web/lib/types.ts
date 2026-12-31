@@ -261,6 +261,7 @@ export interface Allergy {
   id: string;
   agentType: string;
   agentText: string;
+  drugId: string | null;
   atcPrefix: string | null;
   reaction: string | null;
   severity: string;

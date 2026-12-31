@@ -209,6 +209,7 @@ export interface AllergyRow {
   drugId?: string | null;
   drug?: DrugRow | null;
   atcPrefix?: string | null;
+  atcPrefixes?: string[];
   agentText: string;
   reaction?: string | null;
   severity: string;
@@ -550,7 +551,7 @@ function allergyCode(cfg: FhirConfig, a: AllergyRow) {
   } else if (a.agentType !== 'NON_DRUG') {
     for (const ing of dhaIngredients(a.agentText)) if (ing.coding) codings.push(ing.coding);
   }
-  if (a.atcPrefix && !codings.some((c) => c.system === ATC_SYSTEM && c.code === a.atcPrefix)) codings.push({ system: ATC_SYSTEM, code: a.atcPrefix });
+  for (const code of [a.atcPrefix, ...(a.atcPrefixes ?? [])]) if (code && !codings.some((c) => c.system === ATC_SYSTEM && c.code === code)) codings.push({ system: ATC_SYSTEM, code });
   return compact({ coding: codings, text: a.agentText });
 }
 

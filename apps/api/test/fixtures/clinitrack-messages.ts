@@ -22,7 +22,7 @@ export interface FixtureItem {
   repeats?: number;
 }
 
-export function orderPlaced(opts: { items: FixtureItem[]; facilityCode?: string; encounterType?: string; priority?: string; patientId?: string; orderId?: string; messageId?: string }) {
+export function orderPlaced(opts: { items: FixtureItem[]; facilityCode?: string; encounterType?: string; priority?: string; patientId?: string; orderId?: string; messageId?: string; allergies?: Omit<FixtureAllergy, 'patientId'>[] }) {
   const orderId = opts.orderId ?? randomUUID();
   const patientId = opts.patientId ?? randomUUID();
   const encounterId = randomUUID();
@@ -52,6 +52,7 @@ export function orderPlaced(opts: { items: FixtureItem[]; facilityCode?: string;
           },
         },
         { resource: { resourceType: 'Encounter', id: encounterId, identifier: [{ value: 'V-2026-0001' }], status: 'in-progress', class: { code: encounterType } } },
+        ...(opts.allergies ?? []).map((a) => ({ resource: allergyIntolerance({ ...a, patientId }) })),
         ...items.map((it) => {
           const text = [it.dose, it.route, it.frequency, it.durationDays ? `for ${it.durationDays} days` : null, it.instructions].filter(Boolean).join(', ');
           return {
@@ -77,6 +78,51 @@ export function orderPlaced(opts: { items: FixtureItem[]; facilityCode?: string;
     },
   };
   return { env, orderId, patientId, encounterId, itemIds: items.map((i) => i.id) };
+}
+
+export interface FixtureAllergy {
+  id: string;
+  patientId: string;
+  text: string;
+  coding?: { system: string; code: string }[];
+  category?: string;
+  severity?: string;
+  verification?: string;
+  status?: string;
+  reaction?: string;
+  pharmtrackId?: string;
+  updatedAt?: Date;
+}
+
+/** As CliniTrack's apps/api/src/integration/allergy.ts `companionAllergy` builds it. */
+export function allergyIntolerance(a: FixtureAllergy) {
+  return {
+    resourceType: 'AllergyIntolerance',
+    id: a.id,
+    meta: { lastUpdated: (a.updatedAt ?? new Date()).toISOString() },
+    identifier: [{ system: 'https://clinitrack.synergyone.ke/allergy', value: a.id }, ...(a.pharmtrackId ? [{ system: 'https://pharmtrack.synergyone.ke/allergy', value: a.pharmtrackId }] : [])],
+    ...(a.verification === 'entered-in-error' ? {} : { clinicalStatus: { coding: [{ system: 'http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical', code: a.status ?? 'active' }] } }),
+    verificationStatus: { coding: [{ system: 'http://terminology.hl7.org/CodeSystem/allergyintolerance-verification', code: a.verification ?? 'confirmed' }] },
+    type: 'allergy',
+    ...(a.category ? { category: [a.category] } : {}),
+    code: { ...(a.coding ? { coding: a.coding } : {}), text: a.text },
+    patient: { reference: `Patient/${a.patientId}` },
+    recordedDate: '2026-12-01T08:00:00.000Z',
+    recorder: { display: 'Nurse Triage' },
+    reaction: [{ manifestation: [{ text: a.reaction ?? 'Not recorded' }], severity: a.severity ?? 'severe' }],
+  };
+}
+
+export function allergyRecorded(a: FixtureAllergy) {
+  return {
+    messageId: randomUUID(),
+    type: 'allergy.recorded',
+    version: 1,
+    sentAt: new Date().toISOString(),
+    source: 'clinitrack',
+    correlation: { orderId: null, encounterId: null, patientId: a.patientId, facilityCode: 'DEMO' },
+    resource: allergyIntolerance(a),
+  };
 }
 
 export function orderCancelled(orderId: string, itemIds: string[], reason: string) {

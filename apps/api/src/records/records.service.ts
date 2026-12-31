@@ -68,7 +68,8 @@ export class RecordsService {
     return this.prisma.$transaction(async (tx) => {
       const allergy = await tx.allergy.update({ where: { id }, data: dto });
       await this.audit.log(tx, actor, 'allergy.update', 'Allergy', id, before, allergy);
-      if (allergy.source === 'PHARMTRACK') await this.shareAllergy(tx, allergy);
+      // CliniTrack's own allergy too: it should know the pharmacist confirmed, refuted or closed it.
+      await this.shareAllergy(tx, allergy);
       return allergy;
     });
   }
@@ -77,6 +78,7 @@ export class RecordsService {
     const drug = a.drugId ? await tx.drug.findUnique({ where: { id: a.drugId } }) : null;
     await this.outbox.enqueue(tx, 'CLINITRACK', 'allergy.recorded', `allergy.recorded:${a.id}:${a.updatedAt.toISOString()}`, {
       allergyId: a.id,
+      externalId: a.externalId,
       patientId: a.patientId,
       agentType: a.agentType,
       agentText: a.agentText,
@@ -86,6 +88,7 @@ export class RecordsService {
       severity: a.severity,
       verificationStatus: a.verificationStatus,
       status: a.status,
+      updatedAt: a.updatedAt.toISOString(),
     });
   }
 

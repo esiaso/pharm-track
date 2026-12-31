@@ -3,10 +3,11 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { ClinitrackClient } from '../clinitrack.client';
 import { connection } from '../connectors/settings';
 import { callJson, IntegrationError } from '../http';
+import { allergyResource, OutgoingAllergy } from './allergy-messages';
 import { adverseEventResource, dispensedResource, envelope, notDispensedResource, returnedResource, SynergyEnvelope } from './fhir-messages';
 
 /** Events of PharmTrack's own contract that CliniTrack's companion protocol has no message for. */
-export const NOT_IN_COMPANION_PROTOCOL = ['prescription.accepted', 'drug.upserted', 'price.updated', 'allergy.recorded', 'report.submitted'];
+export const NOT_IN_COMPANION_PROTOCOL = ['prescription.accepted', 'drug.upserted', 'price.updated', 'report.submitted'];
 
 type Line = { dispenseLineId: string; quantity: number; batchNumber: string; expiryDate: string; hptCode: string; atcCode: string; genericName?: string; strength?: string };
 
@@ -45,6 +46,8 @@ export class SynergyClinitrackClient extends ClinitrackClient {
       case 'adr.reported':
       case 'adr.updated':
         return this.adverseReaction(p, idempotencyKey);
+      case 'allergy.recorded':
+        return this.allergy(p as OutgoingAllergy, idempotencyKey);
       default:
         if (NOT_IN_COMPANION_PROTOCOL.includes(type)) {
           this.log.debug(`${type} has no CliniTrack companion message; not sent.`);
@@ -198,6 +201,23 @@ export class SynergyClinitrackClient extends ClinitrackClient {
       }),
       { prescriptionExternalId: line?.dispenseOrder.prescription.externalId, patientId: adr.patientId, encounterId: adr.encounterId },
     );
+  }
+
+  /**
+   * An allergy recorded or changed by the pharmacy. CliniTrack takes it for a
+   * patient it has sent an order for; no other patient is known there.
+   */
+  private async allergy(a: OutgoingAllergy, key: string) {
+    const [rx, row] = await Promise.all([
+      this.prisma.prescription.findFirst({ where: { patientId: a.patientId }, orderBy: { signedAt: 'desc' }, select: { externalId: true, encounterId: true } }),
+      this.prisma.allergy.findUnique({ where: { id: a.allergyId }, select: { recordedBy: true } }),
+    ]);
+    if (!rx) {
+      this.log.debug(`Allergy ${a.allergyId}: CliniTrack has sent no order for the patient; not sent.`);
+      return;
+    }
+    const by = row ? await this.prisma.staffMember.findFirst({ where: { OR: [{ id: row.recordedBy }, { username: row.recordedBy }] }, select: { name: true } }) : null;
+    await this.send('allergy.recorded', key, allergyResource(a, by?.name ?? row?.recordedBy), { prescriptionExternalId: rx.externalId, patientId: a.patientId, encounterId: rx.encounterId });
   }
 
   private whole(q: number, ref: string) {

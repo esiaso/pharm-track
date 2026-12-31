@@ -440,24 +440,29 @@ enum AlertSeverity {
 // ─────────────────────────────────────────────────────────────────────────────
 
 model Allergy {
-  id                 String             @id @default(uuid())
-  patientId          String
-  agentType          AllergyAgentType
+  id                  String             @id @default(uuid())
+  patientId           String
+  agentType           AllergyAgentType
   /// For DRUG agents.
-  drugId             String?
-  drug               Drug?              @relation(fields: [drugId], references: [id])
+  drugId              String?
+  drug                Drug?              @relation(fields: [drugId], references: [id])
   /// For DRUG_CLASS agents (or to widen a DRUG allergy), an ATC prefix such as "J01C".
-  atcPrefix          String?
-  agentText          String
-  reaction           String?
-  severity           AllergySeverity
-  verificationStatus VerificationStatus @default(UNCONFIRMED)
-  status             RecordStatus       @default(ACTIVE)
-  source             SourceSystem       @default(PHARMTRACK)
-  externalId         String?            @unique
-  recordedBy         String
-  recordedAt         DateTime           @default(now())
-  updatedAt          DateTime           @updatedAt
+  atcPrefix           String?
+  /// Every ATC group of a class that has several (NSAIDs: M01A and aspirin's codes), or a further code of a drug.
+  atcPrefixes         String[]           @default([])
+  agentText           String
+  reaction            String?
+  severity            AllergySeverity
+  verificationStatus  VerificationStatus @default(UNCONFIRMED)
+  status              RecordStatus       @default(ACTIVE)
+  source              SourceSystem       @default(PHARMTRACK)
+  /// CliniTrack's id for it.
+  externalId          String?            @unique
+  /// When CliniTrack last changed its copy: an older message changes nothing.
+  clinitrackUpdatedAt DateTime?
+  recordedBy          String
+  recordedAt          DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
 
   @@index([patientId])
 }

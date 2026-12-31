@@ -39,7 +39,7 @@ place gets its own drug with its `PH` code, in the generic's substitution group.
 | `formulary/` | Drug master, versioning, facility formularies, substitution groups, price lists, ATC/HPT bulk import. |
 | `safety/` | Loads patient records and rules from the database and runs the safety engine. `POST /safety/check` for the prescription pad. |
 | `dss/` | Decision support: knowledge releases of the active medication rules for CliniTrack (`/dss/knowledge/releases`). See [dss/README.md](dss/README.md). |
-| `records/` | Allergies (shared with CliniTrack) and ADRs with PPB export. |
+| `records/` | Allergies (shared with CliniTrack both ways) and ADRs with PPB export. |
 | `prescriptions/` | Receives signed prescriptions from CliniTrack, idempotently. Medication history. |
 | `dispensing/` | Queue, verification, FEFO dispensing via SupplyTrack, billing to CliniTrack, returns, controlled-drug register. |
 | `refills/` | Refill schedules, refill requests, daily reminders, SMS notifications and consent. |

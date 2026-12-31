@@ -61,6 +61,16 @@
         "INACTIVE",
         "ENTERED_IN_ERROR"
       ]
+    },
+    "externalId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
     }
   },
   "required": [
@@ -73,7 +83,9 @@
     "reaction",
     "severity",
     "verificationStatus",
-    "status"
+    "status",
+    "externalId",
+    "updatedAt"
   ],
   "additionalProperties": false,
   "title": "allergy.recorded"

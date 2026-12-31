@@ -68,11 +68,10 @@ function checkFormulary(item: ProposedItem): SafetyAlert[] {
   }
 }
 
-/** The allergy classes an allergen (a drug's ATC code or a class prefix) belongs to. */
-function classesOf(allergen: string | null | undefined, classes: AllergyClassRule[]): Set<string> {
+/** The allergy classes the allergens (a drug's ATC code or class prefixes) belong to. */
+function classesOf(allergens: string[], classes: AllergyClassRule[]): Set<string> {
   const out = new Set<string>();
-  if (!allergen) return out;
-  for (const c of classes) if (c.relation === 'MEMBER' && atcMatches(c.atcPrefix, allergen)) out.add(c.classCode);
+  for (const c of classes) if (c.relation === 'MEMBER' && allergens.some((x) => atcMatches(c.atcPrefix, x))) out.add(c.classCode);
   return out;
 }
 
@@ -82,8 +81,9 @@ function checkAllergies(patient: PatientSafetyContext, item: ProposedItem, class
     if (a.agentType === 'NON_DRUG' || a.verificationStatus === 'REFUTED') continue;
     const atc = item.drug.atcCode;
     const byDrug = (a.drugId != null && a.drugId === item.drug.id) || (!!a.atcCode && a.atcCode.toUpperCase() === atc.toUpperCase());
-    const byPrefix = a.atcPrefix != null && atcMatches(a.atcPrefix, atc);
-    const allergenClasses = classesOf(a.atcCode ?? a.atcPrefix, classes);
+    const prefixes = [...new Set([a.atcPrefix, ...(a.atcPrefixes ?? [])])].filter((p): p is string => !!p);
+    const byPrefix = prefixes.some((p) => atcMatches(p, atc));
+    const allergenClasses = classesOf(a.atcCode ? [a.atcCode] : prefixes, classes);
     const classRow = !byDrug && !byPrefix ? classes.find((c) => c.relation === 'MEMBER' && allergenClasses.has(c.classCode) && atcMatches(c.atcPrefix, atc)) : undefined;
     const crossRow =
       !byDrug && !byPrefix && !classRow ? classes.find((c) => c.relation === 'CROSS_REACTIVE' && allergenClasses.has(c.classCode) && atcMatches(c.atcPrefix, atc)) : undefined;

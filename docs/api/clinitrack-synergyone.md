@@ -49,7 +49,8 @@ already applied, `401` for a wrong token, `422 {message}` for a message refused
 
 | Message | What PharmTrack does |
 |---|---|
-| `order.placed` | One prescription per CliniTrack order (`externalId` = order id), one line per `MedicationRequest` (`externalRef` = order item id), queued for dispensing in the store for its category. Dose, frequency (OD, BD, TDS, QID, Q8H, 1x3…), route and duration are read from `dosageInstruction` and `dispenseRequest`; where CliniTrack sent no structure, the drug master fills in and the line's instructions say so. Safety checks run and the alerts are recorded, but nothing is refused: CliniTrack's pad never saw PharmTrack's checks, so the pharmacist resolves each alert at verification, which blocks dispensing until they do. The Patient's name and file number are kept and shown on screens and labels; a newer order updates them, and an older message arriving late does not. |
+| `order.placed` | One prescription per CliniTrack order (`externalId` = order id), one line per `MedicationRequest` (`externalRef` = order item id), queued for dispensing in the store for its category. Dose, frequency (OD, BD, TDS, QID, Q8H, 1x3…), route and duration are read from `dosageInstruction` and `dispenseRequest`; where CliniTrack sent no structure, the drug master fills in and the line's instructions say so. Safety checks run and the alerts are recorded, but nothing is refused: CliniTrack's pad never saw PharmTrack's checks, so the pharmacist resolves each alert at verification, which blocks dispensing until they do. The Patient's name and file number are kept and shown on screens and labels; a newer order updates them, and an older message arriving late does not. The patient's allergies (one `AllergyIntolerance` each, closed ones too) are saved before the safety checks, which use them; one PharmTrack cannot read is left out and counted in the reply, and never holds up the order. |
+| `allergy.recorded` | An allergy added or changed after the order: one `AllergyIntolerance`, saved by its CliniTrack id. An order not verified yet is checked against it at verification. An older message arriving late changes nothing. |
 | `order.cancelled` | The listed lines are cancelled. If none is left, the whole prescription is cancelled. Lines already dispensed stay as they are and are listed in the reply. A cancel for an order PharmTrack never took is accepted and does nothing. |
 
 ## PharmTrack → CliniTrack
@@ -65,7 +66,34 @@ is the outbox key plus the order item id, so a retry is a duplicate to CliniTrac
 | `dispense.returned` | `medication.returned` with the units returned and the reason, for any fill. Sent after the line's own dispense. CliniTrack credits the units and marks the bill line as returned or partly returned; the line's billing here becomes `REVERSED` once all of it is back |
 | `dispense.cancelled` (first fill) | `medication.not-dispensed` with the reason, for each line not dispensed at all |
 | `adr.reported`, `adr.updated` (assessed, or filed with PPB) | `adverse-event.reported`: an AdverseEvent with PharmTrack's report id as `id`, what happened, onset, seriousness, outcome, WHO-UMC causality, the PPB report number, and the drug in `contained[Medication]`. It names the CliniTrack order item in the extension `urn:synergyone:fhir:StructureDefinition/prescription` (AdverseEvent has no request element): the reaction's dispense line, or else the patient's latest CliniTrack line for that drug. CliniTrack keeps it as its own record, updates it when the same id comes again, and serves it on its FHIR API as AdverseEvent. A reaction to a drug CliniTrack never prescribed has no line and is not sent |
-| `prescription.accepted`, `drug.upserted`, `price.updated`, `allergy.recorded`, `report.submitted` | not sent: CliniTrack has no message for them (marked delivered) |
+| `allergy.recorded` | `allergy.recorded`: an allergy recorded in PharmTrack, or a change made here to any allergy, CliniTrack's included. Only for a patient CliniTrack has sent an order for |
+| `prescription.accepted`, `drug.upserted`, `price.updated`, `report.submitted` | not sent: CliniTrack has no message for them (marked delivered) |
+
+## Allergies
+
+Both systems keep the list, and a change in either reaches the other.
+
+- **Identity.** `identifier` holds the sender's id and, once known, the other's:
+  systems `https://clinitrack.synergyone.ke/allergy` and
+  `https://pharmtrack.synergyone.ke/allergy`. CliniTrack answers each allergy
+  from here with its own copy, which links the two. An allergy both had recorded
+  is linked, not repeated.
+- **Order.** `meta.lastUpdated` is when the allergy last changed. Older messages
+  are ignored, and CliniTrack keeps a change its staff made after the pharmacy's.
+  What CliniTrack sends is never sent back.
+- **What is checked.** The drug by its code (as for order lines), else every ATC
+  code sent (a class such as NSAIDs is several), else a medicine from the drug
+  master named in the text. Anything else is kept as text, and the patient page
+  says orders are not checked against it.
+- **Severity.** CliniTrack grades up to severe. Life-threatening goes as `severe`
+  with the extension `https://pharmtrack.synergyone.ke/fhir/StructureDefinition/life-threatening`,
+  and stays life-threatening here.
+- **First upgrade.** Upgrade CliniTrack first: it retries what an older PharmTrack
+  refuses, while an older CliniTrack refuses PharmTrack's for good (a dead letter
+  to retry on the Integrations screen). Allergies recorded in PharmTrack earlier
+  are queued once by the migration.
+
+An allergy that arrives after an order is verified does not reopen that order.
 
 ## Refills and top-ups
 
@@ -99,8 +127,7 @@ marked failed, so they are seen rather than lost:
 1. **Part units.** CliniTrack counts whole units only; PharmTrack refuses to send
    a fraction rather than round it.
 
-And not covered by either side yet: allergy and patient contact sync (PharmTrack's
-`allergy.recorded`, CliniTrack's patient data), price lists, the monthly pharmacy
+And not covered by either side yet: patient contact sync, price lists, the monthly pharmacy
 return for SHA/DHA, and the real-time safety check on CliniTrack's prescription
 pad (`POST /safety/check` in PharmTrack's contract), which would let the
 prescriber see and override PharmTrack's alerts before signing.

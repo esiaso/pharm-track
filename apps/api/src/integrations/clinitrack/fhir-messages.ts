@@ -4,9 +4,10 @@
  * reading CliniTrack's FHIR R4 order messages, and building the
  * MedicationDispense replies CliniTrack accepts. No database, no network.
  *
- * - In:  `order.placed` (a message Bundle: Patient, Encounter, one
- *        MedicationRequest per order item) and `order.cancelled` (a collection
- *        of the cancelled MedicationRequests).
+ * - In:  `order.placed` (a message Bundle: Patient, Encounter, the patient's
+ *        allergies, one MedicationRequest per order item) and `order.cancelled`
+ *        (a collection of the cancelled MedicationRequests).
+ * - Both ways: `allergy.recorded` (see allergy-messages.ts).
  * - Out: `medication.dispensed`, `medication.not-dispensed`, `medication.returned`
  *        (each a MedicationDispense naming `MedicationRequest/<order item id>`),
  *        and `adverse-event.reported` (an AdverseEvent naming the order item in
@@ -61,6 +62,8 @@ export interface PlacedOrder {
   authoredOn: string;
   prescriber: string;
   lines: OrderLine[];
+  /** The patient's AllergyIntolerance resources, as sent. */
+  allergies: Record<string, unknown>[];
 }
 
 export const SERVICE_ITEM_SYSTEM = 'https://clinitrack.synergyone.ke/fhir/CodeSystem/service-item';
@@ -215,6 +218,7 @@ export function readPlacedOrder(env: SynergyEnvelope): PlacedOrder {
     authoredOn: str(first.authoredOn) || env.sentAt,
     prescriber: str(first.requester?.display) || str(first.requester?.reference) || 'CliniTrack prescriber',
     lines,
+    allergies: all.filter((r) => r.resourceType === 'AllergyIntolerance'),
   };
 }
 

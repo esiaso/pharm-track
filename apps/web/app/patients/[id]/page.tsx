@@ -52,7 +52,7 @@ export default function PatientPage() {
           <tbody>
             {allergies.data?.map((a) => (
               <tr key={a.id}>
-                <td>{a.agentText}{a.atcPrefix && <span className="mono muted"> ATC {a.atcPrefix}</span>}</td>
+                <td>{a.agentText}{a.atcPrefix && <span className="mono muted"> ATC {a.atcPrefix}</span>}{!a.drugId && !a.atcPrefix && <div className="small muted">Not matched to a medicine, so orders are not checked against it.</div>}</td>
                 <td>{a.reaction ?? '–'}</td>
                 <td><Badge value={a.severity} /></td>
                 <td><Badge value={a.verificationStatus} /></td>
@@ -60,7 +60,7 @@ export default function PatientPage() {
                 <td className="small">{a.source === 'CLINITRACK' ? 'CliniTrack' : 'PharmTrack'}</td>
                 <td>
                   {a.status === 'ACTIVE' && a.verificationStatus === 'UNCONFIRMED' && (
-                    <button className="link" onClick={async () => { await api(`/allergies/${a.id}`, { method: 'PATCH', body: { verificationStatus: 'CONFIRMED' } }); setNotice('Allergy confirmed and shared with CliniTrack.'); allergies.reload(); }}>Confirm</button>
+                    <button className="link" onClick={async () => { await api(`/allergies/${a.id}`, { method: 'PATCH', body: { verificationStatus: 'CONFIRMED' } }); setNotice('Allergy confirmed. The change is on its way to CliniTrack.'); allergies.reload(); }}>Confirm</button>
                   )}
                 </td>
               </tr>
@@ -69,7 +69,7 @@ export default function PatientPage() {
         </table>
         {allergies.data?.length === 0 && <Empty>No known allergies recorded.</Empty>}
       </div>
-      <AddAllergy patientId={pid} onSaved={() => { setNotice('Allergy recorded and shared with CliniTrack.'); allergies.reload(); }} />
+      <AddAllergy patientId={pid} onSaved={() => { setNotice('Allergy recorded. It is on its way to CliniTrack.'); allergies.reload(); }} />
 
       <h2>Medication history</h2>
       <ErrorBox error={history.error} />

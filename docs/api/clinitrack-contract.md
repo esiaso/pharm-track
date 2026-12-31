@@ -102,7 +102,7 @@ are retried with backoff; other `4xx` are not.
 | **`dispense.completed`** | **Each dispense (initial or refill)** | see below |
 | `dispense.cancelled` | A fill cancelled before (all of) it was dispensed | dispenseOrderId, prescriptionExternalId, fillType, reason, items (externalRef, hptCode, atcCode, quantityOutstanding) |
 | `dispense.returned` | Patient return | dispenseLineId, billingRef, hptCode, atcCode, quantity, unitPrice, reason |
-| `allergy.recorded` | Allergy recorded/changed in PharmTrack | allergyId, patientId, agentType, agentText, hptCode, atcCode, severity, verificationStatus, status |
+| `allergy.recorded` | Allergy recorded/changed in PharmTrack | allergyId, externalId (CliniTrack's id, when it came from there), patientId, agentType, agentText, hptCode, atcCode, severity, verificationStatus, status, updatedAt |
 | `adr.reported` | ADR captured | adrId, patientId, encounterId, hptCode, atcCode, seriousness, onsetDate |
 
 The exact shape of the envelope and each payload is a JSON Schema in

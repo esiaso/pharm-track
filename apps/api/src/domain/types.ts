@@ -43,6 +43,8 @@ export interface PatientSafetyContext {
     /** ATC code of the drug the patient is allergic to (for a DRUG allergy), used to find its allergy class. */
     atcCode?: string | null;
     atcPrefix?: string | null;
+    /** Further ATC groups, for a class that has several. */
+    atcPrefixes?: string[];
     agentText: string;
     severity: 'MILD' | 'MODERATE' | 'SEVERE' | 'LIFE_THREATENING';
     verificationStatus: 'UNCONFIRMED' | 'CONFIRMED' | 'REFUTED';
