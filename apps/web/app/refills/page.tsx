@@ -7,6 +7,7 @@ import { api, useApi } from '../../lib/api';
 import { date } from '../../lib/format';
 import { useSession } from '../../lib/session';
 import type { DispenseOrder, RefillSchedule, RefillSummary } from '../../lib/types';
+import { PatientLink } from '../../components/PatientName';
 
 const PAGE = 100;
 const STATUSES = ['DUE', 'OVERDUE', 'UPCOMING', 'COMPLETED', 'EXPIRED', 'CANCELLED'] as const;
@@ -24,7 +25,7 @@ export default function RefillsPage() {
   useEffect(() => setPage(0), [status, patient, session.facilityId]);
   const facility = encodeURIComponent(session.facilityId);
   const { data, error, loading, reload } = useApi<RefillSchedule[]>(
-    `/refills?facilityId=${facility}${status ? `&status=${status}` : ''}${patient ? `&patientId=${encodeURIComponent(patient)}` : ''}&limit=${PAGE}&offset=${page * PAGE}`,
+    `/refills?facilityId=${facility}${status ? `&status=${status}` : ''}${patient ? `&patientNumber=${encodeURIComponent(patient)}` : ''}&limit=${PAGE}&offset=${page * PAGE}`,
   );
   const summary = useApi<RefillSummary>(`/refills/summary?facilityId=${facility}`);
   // Totals come from the summary; a patient search is short enough to count directly.
@@ -49,7 +50,7 @@ export default function RefillsPage() {
         <h1>Refills</h1>
         <span className="spacer" />
         <span className="muted small">Facility {session.facilityId}</span>
-        <input aria-label="Patient id" placeholder="Patient id" size={12} defaultValue="" onKeyDown={(e) => e.key === 'Enter' && setPatient(e.currentTarget.value.trim())} onBlur={(e) => setPatient(e.currentTarget.value.trim())} />
+        <input aria-label="File number or patient id" placeholder="File number" size={16} defaultValue="" onKeyDown={(e) => e.key === 'Enter' && setPatient(e.currentTarget.value.trim())} onBlur={(e) => setPatient(e.currentTarget.value.trim())} />
         <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">Open (upcoming, due, overdue){summary.data ? ` · ${summary.data.open.toLocaleString()}` : ''}</option>
           {STATUSES.map((s) => (
@@ -68,7 +69,7 @@ export default function RefillsPage() {
           <tbody>
             {data?.map((r) => (
               <tr key={r.id}>
-                <td><Link href={`/patients/${encodeURIComponent(r.patientId)}`}>{r.patientId}</Link></td>
+                <td><PatientLink p={r} /></td>
                 <td><Link href={`/refills/${r.id}`}>{r.prescriptionItem?.drug.genericName} {r.prescriptionItem?.drug.strength}</Link></td>
                 <td><Badge value={r.status} /></td>
                 <td>{r.nextDueDate ? date(r.nextDueDate) : <span className="muted">After first fill</span>}</td>

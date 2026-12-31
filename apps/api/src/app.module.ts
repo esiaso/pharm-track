@@ -18,6 +18,8 @@ import { SafetyModule } from './safety/safety.module';
 import { ContentModule } from './content/content.module';
 import { DssModule } from './dss/dss.module';
 import { PatientAccessInterceptor } from './common/patient-access';
+import { PatientNamesInterceptor } from './patients/patient-names';
+import { PatientsModule } from './patients/patients.module';
 import { FhirModule } from './fhir/fhir.module';
 import { PrivacyModule } from './privacy/privacy.module';
 import { SearchModule } from './search/search.module';
@@ -58,6 +60,7 @@ class HealthController {
     SafetyModule,
     FormularyModule,
     RecordsModule,
+    PatientsModule,
     PrescriptionsModule,
     ClinitrackModule,
     RefillsModule,
@@ -74,6 +77,7 @@ class HealthController {
     { provide: APP_GUARD, useClass: RolesGuard },
     { provide: APP_INTERCEPTOR, useClass: IdempotencyInterceptor },
     { provide: APP_INTERCEPTOR, useClass: PatientAccessInterceptor },
+    { provide: APP_INTERCEPTOR, useClass: PatientNamesInterceptor },
   ],
 })
 export class AppModule {}

@@ -46,6 +46,10 @@ export class QueueTokenDto {
 export class SignedPrescriptionDto {
   @IsString() externalId: string;
   @IsString() patientId: string;
+  /** Full name, shown to pharmacy staff to confirm the patient. */
+  @IsOptional() @IsString() @MaxLength(200) patientName?: string;
+  /** CliniTrack file number, shown and searched instead of the internal id. */
+  @IsOptional() @IsString() @MaxLength(60) patientFileNumber?: string;
   @IsString() encounterId: string;
   @IsString() prescriberId: string;
   @IsString() facilityId: string;

@@ -235,4 +235,23 @@ run('CliniTrack companion protocol', () => {
     const r = await post({ messageId: 'm-1', type: 'result', resource: { resourceType: 'DiagnosticReport' } }).expect(422);
     expect(r.body.message).toMatch(/does not take/);
   });
+
+  it('shows the full name and file number CliniTrack sent, and logs who read them', async () => {
+    const o = orderPlaced({ items: [metformin] });
+    await post(o.env).expect(200);
+    const who = { patientId: o.patientId, patientName: 'Akinyi Otieno', patientFileNumber: 'F-000123' };
+
+    const queue = await api().get('/api/v1/dispensing/queue?storeId=STORE-1').set(PHARMACIST).expect(200);
+    expect(queue.body.map((q: any) => q.prescription)).toContainEqual(expect.objectContaining(who));
+    expect(await prisma.patientAccessLog.count({ where: { patientId: o.patientId, action: 'dispensing-queue.list' } })).toBe(1);
+    expect((await api().get(`/api/v1/patients/${o.patientId}/identity`).set(PHARMACIST).expect(200)).body).toEqual(who);
+
+    // A later order with a corrected name and no file number changes the name only.
+    const next = orderPlaced({ items: [metformin], patientId: o.patientId });
+    const patient = (next.env.resource.entry[0] as any).resource;
+    patient.name = [{ family: 'Otieno', given: ['Akinyi', 'Grace'] }];
+    patient.identifier = [];
+    await post(next.env).expect(200);
+    expect((await api().get(`/api/v1/patients/${o.patientId}/identity`).set(PHARMACIST).expect(200)).body).toEqual({ ...who, patientName: 'Akinyi Grace Otieno' });
+  });
 });

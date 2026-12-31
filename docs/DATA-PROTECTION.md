@@ -12,6 +12,7 @@ health data and are worth checking alongside.
 | Data | Why | Where from |
 |---|---|---|
 | Patient id, encounter id (CliniTrack ids) | Link prescriptions, fills and safety records to a patient | CliniTrack |
+| Full name, file number | Staff confirm the patient before dispensing; shown on screens and medicine labels | CliniTrack (sent with each prescription) |
 | Prescriptions, dispensing, batches, labels, counselling notes | Dispensing and medication safety | CliniTrack and pharmacy staff |
 | Allergies, adverse drug reactions | Safety checks, PPB pharmacovigilance | CliniTrack and pharmacy staff |
 | Clinical context sent with a prescription (age, weight, pregnancy, renal function, diagnoses) | Safety checks | CliniTrack |
@@ -20,9 +21,9 @@ health data and are worth checking alongside.
 | SMS messages sent | Delivery tracking | PharmTrack |
 | Access log, audit log | Accountability | PharmTrack |
 
-PharmTrack holds **no names (beyond the SMS first name), national ids,
-addresses or dates of birth**. Demographics stay in CliniTrack (data
-minimisation, DPA s.25(c)).
+PharmTrack holds **no national ids, addresses or dates of birth**. Those stay in
+CliniTrack (data minimisation, DPA s.25(c)). The full name is held so that staff
+can confirm they are dispensing to the right patient.
 
 Health data is **sensitive personal data** (s.2, s.44). Processing it is allowed
 here because it is done by or under the responsibility of health care providers
@@ -35,12 +36,12 @@ for care, under a duty of confidentiality (s.46), and to meet legal obligations
 |---|---|
 | **Lawful basis and purpose** (s.25, s.30, s.46) | Data is used for dispensing, safety, billing through CliniTrack, legal registers and reporting. Reports to SHA/DHA and SupplyTrack carry codes and counts, not patient ids. |
 | **Consent for SMS** (s.30, s.32) | SMS goes only to patients who opted in (mirrored from CliniTrack). **New:** consent is checked again when each message is sent, withdrawing consent stops messages already waiting, and the original consent time is kept while consent continues. |
-| **Data minimisation** (s.25(c)) | Only the SMS first name is kept. **New:** FHIR searches on patient data must name a patient, so the facade cannot be used to copy every patient's records. |
+| **Data minimisation** (s.25(c)) | Of the patient's demographics, only the full name and file number (to confirm the patient) and the SMS first name are kept. The Marezi panel, which refreshes every few seconds, shows file numbers and no names. **New:** FHIR searches on patient data must name a patient, so the facade cannot be used to copy every patient's records. |
 | **Accountability: who saw what** (s.25, s.41) | **New:** a patient access log. Every API or FHIR response that returns a patient's data writes who, when, what, from which facility and for what stated purpose (`x-purpose-of-use`). If the log cannot be written, the data is not returned. Administrators search it on the Data protection screen. Changes were already in the audit log. |
 | **Right of access** (s.26(b)) | **New:** a full JSON export of everything PharmTrack holds for a patient, including who has read their data. |
 | **Rectification** (s.40) | Allergies and ADRs can be corrected or marked entered in error; every change is audited. Prescriptions are corrected in CliniTrack. |
-| **Erasure** (s.40) | **New:** SMS contact details can be erased on request (phone number and first name removed, SMS stopped, phone numbers removed from past messages). Clinical records are kept: they are needed for care and legal registers, which s.40 allows. |
-| **Retention** (s.39) | **New:** a nightly retention job, off until `RETENTION_ENABLED=true`, with a preview and a manual run. Policy: patient records and logs are kept for **7 years**. A patient's records (prescriptions, dispensing, controlled-drug entries, allergies, ADRs, refills, SMS, contact details) are removed together once the patient has had no activity in PharmTrack for 7 years, so nothing is removed while a patient is still in care. The access log and audit log keep 7 years. Short-lived copies go sooner: SMS text and number 90 days; delivered integration payloads and stored retry replies 90 days; contact details 30 days after opt-out. |
+| **Erasure** (s.40) | **New:** SMS contact details can be erased on request (phone number and first name removed, SMS stopped, phone numbers removed from past messages). Clinical records, with the patient's name and file number, are kept: they are needed for care and legal registers, which s.40 allows. |
+| **Retention** (s.39) | **New:** a nightly retention job, off until `RETENTION_ENABLED=true`, with a preview and a manual run. Policy: patient records and logs are kept for **7 years**. A patient's records (prescriptions, dispensing, controlled-drug entries, allergies, ADRs, refills, SMS, contact details, name and file number) are removed together once the patient has had no activity in PharmTrack for 7 years, so nothing is removed while a patient is still in care. The access log and audit log keep 7 years. Short-lived copies go sooner: SMS text and number 90 days; delivered integration payloads and stored retry replies 90 days; contact details 30 days after opt-out. |
 | **Security by design** (s.41) | SSO with roles, every write audited, idempotent integrations, dev-header sign-in refused in production. Encryption at rest and backups belong to the hosting setup (see open items). |
 | **Breach notification** (s.43: Data Commissioner within 72 hours) | The access and audit logs give the evidence needed. A breach procedure for the suite is still needed. |
 | **Data protection impact assessment** (s.31) | Done once for the whole SynergyOne suite (CliniTrack, PharmTrack, SupplyTrack), not per module. This review is PharmTrack's input to it. |

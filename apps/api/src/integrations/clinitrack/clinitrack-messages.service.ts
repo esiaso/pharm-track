@@ -92,6 +92,8 @@ export class ClinitrackMessagesService {
     const dto: SignedPrescriptionDto = {
       externalId: order.orderId,
       patientId: order.patient.id,
+      patientName: order.patient.fullName,
+      patientFileNumber: order.patient.fileNumber,
       encounterId: order.encounterId,
       prescriberId: order.prescriber.slice(0, 120),
       facilityId,

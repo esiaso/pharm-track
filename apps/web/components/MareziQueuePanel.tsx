@@ -8,6 +8,7 @@ import { hasRole, useSession } from '../lib/session';
 import type { QueueOrderRef, QueuePanelData } from '../lib/types';
 import { IconMegaphone, IconPause, IconQueue, IconUserX } from './Icons';
 import { Badge } from './ui';
+import { patientName } from './PatientName';
 
 type On = Extract<QueuePanelData, { on: true }>;
 
@@ -171,7 +172,7 @@ export function MareziQueuePanel() {
                 {p.waiting.map((w) => (
                   <li key={w.tokenId ?? w.tokenNumber}>
                     <span className="mono eq-num">{w.tokenNumber}</span>
-                    <span className="small">{w.orders[0] ? <Link href={`/dispensing/${w.orders[0].orderId}`}>{w.orders[0].patientId}</Link> : w.fileNumber ? `File ${w.fileNumber}` : <span className="muted">No file number yet</span>}</span>
+                    <span className="small">{w.orders[0] ? <Link href={`/dispensing/${w.orders[0].orderId}`}>{patientName(w.orders[0])}</Link> : w.fileNumber ? `File ${w.fileNumber}` : <span className="muted">No file number yet</span>}</span>
                     <span className="muted small">{w.waitMinutes != null ? `${w.waitMinutes} min` : ''}</span>
                     {w.tokenId != null ? (
                       <button onClick={() => void run(`tokens/${w.tokenId}/call`, {}, called)} disabled={busy || !!s} title="Call out of turn">Call</button>
@@ -210,7 +211,7 @@ function Orders({ orders, empty }: { orders: QueueOrderRef[]; empty: string }) {
     <ul className="eq-orders">
       {orders.map((o) => (
         <li key={o.orderId}>
-          <Link href={`/dispensing/${o.orderId}`}>{o.patientId}</Link>
+          <Link href={`/dispensing/${o.orderId}`}>{patientName(o)}</Link>
           <span className="mono">{o.externalId}</span>
           <span className="small muted">{o.kind === 'REFILL' ? `Refill ${o.fillSequence}` : 'First fill'} · {o.storeId}</span>
           <Badge value={o.status} />

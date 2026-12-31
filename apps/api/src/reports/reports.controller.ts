@@ -3,6 +3,7 @@ import { ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { Actor, assertFacilityAllowed, CurrentActor, Role, Roles, scopedFacility } from '../common/auth';
 import { PatientData } from '../common/patient-access';
+import { WithPatientNames } from '../patients/patient-names';
 import { AdrBatchDto, ControlledRegisterQuery, PagedPeriodQuery, GenerateReportDto, ListRunsQuery, PeriodQuery, StockOutQuery, SubmitReportDto } from './reports.dto';
 import { adherenceCsv, consumptionCsv, controlledRegisterCsv, prescribingCsv, ReportsService, stockOutCsv } from './reports.service';
 
@@ -62,6 +63,7 @@ export class ReportsController {
   /** Refill adherence per patient item (PDC, late refills). Defaults to the last 90 days. Names patients, so access is logged. */
   @Get('adherence')
   @PatientData('reports.adherence')
+  @WithPatientNames()
   async adherence(@CurrentActor() actor: Actor, @Query() q: PagedPeriodQuery, @Req() req: Request & { patientAccess?: string[] }, @Res({ passthrough: true }) res: Response) {
     const to = q.to ? new Date(q.to) : new Date();
     const from = q.from ? new Date(q.from) : new Date(to.getTime() - 90 * 86_400_000);
@@ -74,6 +76,7 @@ export class ReportsController {
   /** Controlled-drug register with dual sign-off. Names patients, so access is logged. */
   @Get('controlled-drugs')
   @PatientData('reports.controlled-drugs')
+  @WithPatientNames()
   async controlledDrugs(@CurrentActor() actor: Actor, @Query() q: ControlledRegisterQuery, @Req() req: Request & { patientAccess?: string[] }, @Res({ passthrough: true }) res: Response) {
     const csv = q.format === 'csv';
     const r = await this.service.controlledRegister({ facilityId: scopedFacility(actor, q.facilityId), storeId: q.storeId, drugId: q.drugId, ...period(q.from, q.to), limit: csv ? undefined : (q.limit ?? 200), offset: csv ? 0 : q.offset });
@@ -85,6 +88,7 @@ export class ReportsController {
   // ADR reporting to PPB
   @Get('adrs/ppb-queue')
   @PatientData('adrs.ppb-queue')
+  @WithPatientNames()
   @Roles(Role.PHARMACIST)
   adrQueue() {
     return this.service.adrQueue();

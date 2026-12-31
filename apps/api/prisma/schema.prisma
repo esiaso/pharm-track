@@ -817,6 +817,16 @@ enum RefillStatus {
   EXPIRED
 }
 
+/// Full name and file number, as CliniTrack last sent them, for staff to confirm the patient before dispensing.
+model PatientIdentity {
+  patientId  String   @id
+  fullName   String?
+  fileNumber String?
+  updatedAt  DateTime @updatedAt
+
+  @@index([fileNumber])
+}
+
 /// SMS contact and consent per patient (mirrored from CliniTrack).
 model PatientContactPreference {
   patientId         String       @id

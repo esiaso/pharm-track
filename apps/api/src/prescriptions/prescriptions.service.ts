@@ -6,6 +6,7 @@ import { SafetyBlockedException } from '../common/errors';
 import { addDays } from '../domain/dispensing';
 import { normaliseAtc } from '../domain/codes';
 import { OutboxService } from '../integrations/outbox.service';
+import { PatientsService } from '../patients/patients.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { SafetyService } from '../safety/safety.service';
 import { CancelDto, SignedPrescriptionDto } from './prescriptions.dto';
@@ -14,6 +15,7 @@ import { CancelDto, SignedPrescriptionDto } from './prescriptions.dto';
 export class PrescriptionsService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly patients: PatientsService,
     private readonly safety: SafetyService,
     private readonly audit: AuditService,
     private readonly outbox: OutboxService,
@@ -64,6 +66,7 @@ export class PrescriptionsService {
             queueTokenNumber: dto.queue?.tokenNumber ?? null,
           },
         });
+        await this.patients.save(tx, dto.patientId, { fullName: dto.patientName, fileNumber: dto.patientFileNumber });
         for (const l of lines) {
           const sent = dto.items.find((i) => i.ref === l.ref)!;
           const item = await tx.prescriptionItem.create({

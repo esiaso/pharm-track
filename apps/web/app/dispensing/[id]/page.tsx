@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { HARD_STOP_REASON_MIN, SafetyAlerts } from '../../../components/SafetyAlerts';
+import { patientName } from '../../../components/PatientName';
 import { Badge, Dl, Empty, ErrorBox, Field } from '../../../components/ui';
 import { api, ApiError, download, useApi } from '../../../lib/api';
 import { date, dateTime, label, n } from '../../../lib/format';
@@ -58,7 +59,7 @@ export default function OrderPage() {
         <div>
           <Link href="/dispensing" className="small">← Dispensing queue</Link>
           <h1>
-            {rx.patientId} · {order.kind === 'REFILL' ? `Refill ${order.fillSequence}` : 'First fill'}
+            {patientName(rx)} · {order.kind === 'REFILL' ? `Refill ${order.fillSequence}` : 'First fill'}
           </h1>
         </div>
         <span className="spacer" />
@@ -68,6 +69,8 @@ export default function OrderPage() {
       <div className="card">
         <Dl
           items={[
+            ['Patient', <strong key="p">{patientName(rx)}</strong>],
+            ['File number', rx.patientFileNumber ?? '–'],
             ['Prescription', <span className="mono" key="x">{rx.externalId}</span>],
             ['Prescriber', rx.prescriberId],
             ['Signed', dateTime(rx.signedAt)],
@@ -115,7 +118,7 @@ export default function OrderPage() {
       <h2>Dispensed</h2>
       <DispensedLines order={order} onChanged={(msg) => run(async () => {}, msg)} />
 
-      {order.lines.length > 0 && <ZebraLabels orderId={id} storeId={order.storeId} onDone={(msg) => setNotice(msg)} onError={setActionError} />}
+      {order.lines.length > 0 && <ZebraLabels printedName={patientName(rx)} orderId={id} storeId={order.storeId} onDone={(msg) => setNotice(msg)} onError={setActionError} />}
 
       <div className="row no-print">
         {order.lines.length > 0 && <button onClick={() => window.print()}>Print labels (A4 / browser)</button>}
@@ -134,7 +137,7 @@ export default function OrderPage() {
         <div className="print-only stack">
           {order.lines.map((l) => (
             <div key={l.id} className="label-preview">
-              {rx.patientId}{'\n'}{l.labelText}{'\n'}Batch {l.batchNumber} · Exp {date(l.expiryDate)} · Qty {n(l.quantity)}
+              {patientName(rx)}{'\n'}{l.labelText}{'\n'}Batch {l.batchNumber} · Exp {date(l.expiryDate)} · Qty {n(l.quantity)}
             </div>
           ))}
         </div>
@@ -521,13 +524,13 @@ function CancelButton({ onCancel }: { onCancel: (reason: string) => void }) {
 }
 
 /** Zebra label printing: straight to the store's network printer, or a .zpl file. */
-function ZebraLabels({ orderId, storeId, onDone, onError }: { orderId: string; storeId: string; onDone: (msg: string) => void; onError: (e: string | null) => void }) {
+function ZebraLabels({ orderId, storeId, printedName, onDone, onError }: { orderId: string; storeId: string; printedName: string; onDone: (msg: string) => void; onError: (e: string | null) => void }) {
   const printers = useApi<{ stores: string[] }>('/dispensing/label-printers');
-  const [patientName, setPatientName] = useState('');
+  const [typedName, setTypedName] = useState('');
   const [copies, setCopies] = useState(1);
   const [busy, setBusy] = useState(false);
   const hasPrinter = !!printers.data?.stores.includes(storeId);
-  const body = { ...(patientName.trim() ? { patientName: patientName.trim() } : {}), copies };
+  const body = { ...(typedName.trim() ? { patientName: typedName.trim() } : {}), copies };
 
   async function print() {
     setBusy(true);
@@ -552,7 +555,7 @@ function ZebraLabels({ orderId, storeId, onDone, onError }: { orderId: string; s
     <div className="card stack no-print">
       <h3>Zebra labels</h3>
       <div className="row" style={{ alignItems: 'flex-end' }}>
-        <Field label="Patient name on the label (optional)"><input value={patientName} maxLength={60} onChange={(e) => setPatientName(e.target.value)} placeholder="Patient id is printed if left blank" /></Field>
+        <Field label="Different name on the label (optional)"><input value={typedName} maxLength={60} onChange={(e) => setTypedName(e.target.value)} placeholder={printedName} /></Field>
         <Field label="Copies"><input type="number" min={1} max={20} value={copies} onChange={(e) => setCopies(Math.max(1, Math.min(20, Number(e.target.value) || 1)))} style={{ width: 80 }} /></Field>
       </div>
       <div className="row">

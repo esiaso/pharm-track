@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, ParseIntPipe, Post, Put } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Actor, CurrentActor, Role, Roles } from '../common/auth';
+import { WithPatientNames } from '../patients/patient-names';
 import { ChooseCounterDto, HoldDto, QueueSettingsDto, SendOnDto } from './queue.dto';
 import { QueueService } from './queue.service';
 
@@ -8,6 +9,8 @@ const PHARMACY = [Role.PHARMACIST, Role.PHARMACY_TECHNICIAN];
 
 /** The Marezi eQMS queue panel: the user's facility comes from their sign-in (or x-facility-id). */
 @ApiTags('queue')
+// File numbers only: the panel polls every few seconds, too often to log each read of a name.
+@WithPatientNames('file-number')
 @Controller()
 export class QueueController {
   constructor(private readonly queue: QueueService) {}

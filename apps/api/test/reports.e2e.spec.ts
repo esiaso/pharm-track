@@ -242,13 +242,13 @@ run('Reporting end-to-end', () => {
     const s = (q: string, facilityId = 'FAC-1') => api().get('/api/v1/search').query({ q, facilityId }).set(PHARMACIST).expect(200);
 
     const byPatient = await s('pat-s1');
-    expect(byPatient.body.patients).toEqual([{ patientId: 'PAT-S1' }]);
+    expect(byPatient.body.patients).toEqual([{ patientId: 'PAT-S1', patientName: null, patientFileNumber: null }]);
     expect(await prisma.patientAccessLog.count({ where: { patientId: 'PAT-S1', action: 'search' } })).toBe(1);
     expect((await s('PAT-S')).body.patients).toEqual([]);
     expect((await s('PAT-S1', 'FAC-2')).body.patients).toEqual([]);
 
     const byRx = await s(rx.externalId);
-    expect(byRx.body.prescriptions).toEqual([{ externalId: rx.externalId, patientId: 'PAT-S1', status: expect.any(String), orderId: rx.dispenseOrders[0].id }]);
+    expect(byRx.body.prescriptions).toEqual([{ externalId: rx.externalId, patientId: 'PAT-S1', patientName: null, patientFileNumber: null, status: expect.any(String), orderId: rx.dispenseOrders[0].id }]);
 
     const byName = await s('amoxi');
     expect(byName.body.drugs.map((d: any) => d.hptCode)).toContain('GE10160');

@@ -3,6 +3,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { NotificationPurpose } from '@prisma/client';
 import { Actor, CurrentActor, Role, Roles, Webhook } from '../common/auth';
 import { PatientData } from '../common/patient-access';
+import { WithPatientNames } from '../patients/patient-names';
 import { NotificationsService } from './notifications.service';
 import { ContactPreferenceDto, DeliveryReportDto, FacilityProfileDto, RefillListQuery, RequestRefillDto, SmsTemplateDto } from './refills.dto';
 import { RefillsService } from './refills.service';
@@ -18,6 +19,8 @@ export class RefillsController {
   ) {}
 
   @Get('refills')
+  @PatientData('refills.list')
+  @WithPatientNames()
   @Roles(...PHARMACY, Role.SYSTEM, Role.PRESCRIBER)
   list(@Query() q: RefillListQuery) {
     return this.refills.list(q);
@@ -32,6 +35,7 @@ export class RefillsController {
 
   @Get('refills/:id')
   @PatientData('refill.read')
+  @WithPatientNames()
   @Roles(...PHARMACY, Role.SYSTEM, Role.PRESCRIBER)
   get(@Param('id') id: string) {
     return this.refills.get(id);

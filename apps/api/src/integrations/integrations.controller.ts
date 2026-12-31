@@ -1,6 +1,8 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Actor, CurrentActor, Role, Roles, ServiceToken } from '../common/auth';
+import { PatientData } from '../common/patient-access';
+import { WithPatientNames } from '../patients/patient-names';
 import { SupplyTrackEventDto } from './integrations.dto';
 import { IntegrationsService } from './integrations.service';
 
@@ -48,6 +50,8 @@ export class IntegrationsController {
   }
 
   @Get('recalls/:id')
+  @PatientData('recall.read')
+  @WithPatientNames()
   @Roles(Role.PHARMACIST, Role.PHARMACY_TECHNICIAN)
   recall(@Param('id') id: string) {
     return this.service.getRecall(id);

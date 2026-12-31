@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { PatientsService } from '../patients/patients.service';
 import { PrismaService } from '../prisma/prisma.service';
 
 export type SearchResults = {
@@ -17,16 +18,20 @@ const MAX_DRUGS = 6;
  */
 @Injectable()
 export class SearchService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly patients: PatientsService,
+  ) {}
 
   async search(q: string, facilityId?: string): Promise<SearchResults> {
     const term = q.trim().slice(0, 80);
     if (term.length < 2) return EMPTY;
     const exact = [...new Set([term, term.toUpperCase()])];
+    const patientIds = await this.patients.idsFor(term);
     const atFacility = facilityId ? { facilityId } : {};
 
     const [patient, prescriptions, drugs] = await Promise.all([
-      this.prisma.prescription.findFirst({ where: { patientId: { in: exact }, ...atFacility }, select: { patientId: true } }),
+      this.prisma.prescription.findFirst({ where: { patientId: { in: patientIds }, ...atFacility }, select: { patientId: true } }),
       this.prisma.prescription.findMany({
         where: { externalId: { in: exact }, ...atFacility },
         select: {

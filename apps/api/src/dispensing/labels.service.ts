@@ -3,6 +3,7 @@ import { Socket } from 'node:net';
 import { Actor } from '../common/auth';
 import { AuditService } from '../common/audit.service';
 import { LabelSize, labelSizeFromEnv, printersFromEnv, zplLabel } from '../domain/labels';
+import { PatientsService } from '../patients/patients.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { LabelRequestDto } from './dispensing.dto';
 
@@ -17,6 +18,7 @@ export class LabelsService {
 
   constructor(
     private readonly prisma: PrismaService,
+    private readonly patients: PatientsService,
     private readonly audit: AuditService,
   ) {}
 
@@ -37,7 +39,8 @@ export class LabelsService {
     const lines = req.lineIds?.length ? order.lines.filter((l) => req.lineIds!.includes(l.id)) : order.lines;
     if (!lines.length) throw new BadRequestException('Nothing has been dispensed on this order yet, so there are no labels to print.');
     const facility = await this.prisma.facilityProfile.findUnique({ where: { facilityId: order.facilityId } });
-    const patient = req.patientName?.trim() || order.prescription.patientId;
+    const held = await this.patients.get(order.prescription.patientId);
+    const patient = req.patientName?.trim() || held.patientName || held.patientFileNumber || held.patientId;
     const zpl = lines
       .map((l) => {
         const net = Number(l.quantity) - Number(l.quantityReturned);

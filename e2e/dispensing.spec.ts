@@ -54,7 +54,7 @@ test('the pharmacist sees SupplyTrack stock before dispensing, and it moves with
   await expect(page.getByText(/^Dispensed\. Stock deduction and billing/)).toBeVisible();
 
   await page.getByRole('navigation').getByRole('link', { name: 'Ward returns' }).click();
-  await page.getByLabel('Patient or prescription number').fill('PAT-STOCK');
+  await page.getByLabel('File or prescription number').fill('PAT-STOCK');
   await page.getByRole('button', { name: 'Find medicines' }).click();
   const save = page.getByRole('button', { name: 'Record return' });
   await page.getByRole('spinbutton', { name: /Units back: Amlodipine/ }).fill('31');

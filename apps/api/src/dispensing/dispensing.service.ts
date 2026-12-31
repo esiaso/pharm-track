@@ -1,3 +1,4 @@
+import { PatientsService } from '../patients/patients.service';
 import { subjectKey } from '../domain/dss-alert-key';
 import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { DispenseStatus, Drug, Prisma, PrescriptionItem } from '@prisma/client';
@@ -51,6 +52,7 @@ export class DispensingService {
 
   constructor(
     private readonly prisma: PrismaService,
+    private readonly patients: PatientsService,
     private readonly safety: SafetyService,
     private readonly supply: SupplyTrackClient,
     private readonly outbox: OutboxService,
@@ -395,14 +397,15 @@ export class DispensingService {
     return { returned: lines.length, dispenseOrderIds: [...new Set(lines.map((l) => l.dispenseOrderId))] };
   }
 
-  /** Dispensed lines with something left to return. Matches only a full patient or prescription number, like the search box. */
+  /** Dispensed lines with something left to return. Matches only a full file, patient or prescription number, like the search box. */
   async returnable(q: string, facilityId?: string) {
     const term = q.trim();
     const exact = [...new Set([term, term.toUpperCase()])];
+    const patientIds = await this.patients.idsFor(term);
     const lines = await this.prisma.dispenseLine.findMany({
       where: {
         quantityReturned: { lt: this.prisma.dispenseLine.fields.quantity },
-        dispenseOrder: { facilityId, prescription: { OR: [{ externalId: { in: exact } }, { patientId: { in: exact } }] } },
+        dispenseOrder: { facilityId, prescription: { OR: [{ externalId: { in: exact } }, { patientId: { in: patientIds } }] } },
       },
       include: { drug: true, dispenseOrder: { include: { prescription: { select: { externalId: true, patientId: true } } } } },
       orderBy: [{ dispensedAt: 'desc' }, { id: 'asc' }],

@@ -97,10 +97,9 @@ export interface DispenseOrder {
   cancelReason: string | null;
   createdAt: string;
   refillSchedule: RefillSchedule | null;
-  prescription: {
+  prescription: PatientRef & {
     id: string;
     externalId: string;
-    patientId: string;
     encounterId: string;
     prescriberId: string;
     facilityId: string;
@@ -137,10 +136,9 @@ export interface StoreStock {
 }
 
 /** A dispensed line that can still come back (GET /dispensing/returnable). */
-export interface ReturnableLine {
+export interface ReturnableLine extends PatientRef {
   dispenseLineId: string;
   dispenseOrderId: string;
-  patientId: string;
   prescriptionExternalId: string;
   storeId: string;
   genericName: string;
@@ -164,14 +162,13 @@ export interface QueueOrder {
   priority: string;
   status: string;
   createdAt: string;
-  prescription: { patientId: string; externalId: string; prescriberId: string; queueTokenNumber?: string | null };
+  prescription: PatientRef & { externalId: string; prescriberId: string; queueTokenNumber?: string | null };
 }
 
 /** An open fill a Marezi token is matched to. */
-export interface QueueOrderRef {
+export interface QueueOrderRef extends PatientRef {
   orderId: string;
   externalId: string;
-  patientId: string;
   status: string;
   kind: 'INITIAL' | 'REFILL';
   fillSequence: number;
@@ -220,10 +217,9 @@ export interface QueueSettings {
   updatedAt: string;
 }
 
-export interface RefillSchedule {
+export interface RefillSchedule extends PatientRef {
   id: string;
   prescriptionItemId: string;
-  patientId: string;
   facilityId: string;
   refillsAuthorised: number;
   refillsUsed: number;
@@ -265,4 +261,11 @@ export interface RefillSummary {
   counts: Record<'UPCOMING' | 'DUE' | 'OVERDUE' | 'COMPLETED' | 'CANCELLED' | 'EXPIRED', number>;
   /** Upcoming, due and overdue together. */
   open: number;
+}
+
+/** A patient in an API response. CliniTrack's name and file number are null when it has not sent them. */
+export interface PatientRef {
+  patientId: string;
+  patientName?: string | null;
+  patientFileNumber?: string | null;
 }

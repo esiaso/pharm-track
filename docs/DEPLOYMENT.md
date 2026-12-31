@@ -130,7 +130,8 @@ Label size defaults to 76 x 51 mm (3 x 2 in) at 203 dpi. Change it with
 
 - the facility name and phone, from the facility profile (set on the
   **Settings** screen by an administrator);
-- the patient name (if typed on the screen) or the patient id;
+- the patient's full name from CliniTrack, or another name typed on the screen
+  (the file number or patient id if CliniTrack sent no name);
 - the medicine, strength, form and quantity;
 - the directions and any counselling notes;
 - "Keep out of reach of children", plus "CONTROLLED DRUG" when it applies;

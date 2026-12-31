@@ -15,7 +15,7 @@ workflow. The brief is in [PROMPT.md](PROMPT.md).
 | Refill schedules and patient SMS reminders | **PharmTrack** | Everything (SMS consent mirrored from CliniTrack) |
 | Prescription pad UI | CliniTrack | Signed prescriptions it receives |
 | Billing, invoicing, payment, SHA/DHA claims and reports | CliniTrack | Billing reference and status per dispensed line |
-| Patients and encounters | CliniTrack | Patient id, encounter id, SMS first name / phone / consent |
+| Patients and encounters | CliniTrack | Patient id, full name, file number, encounter id, SMS first name / phone / consent |
 | Stock levels, batches, expiry, stores, procurement | SupplyTrack | Batch number, expiry and reservation id per dispensed line |
 
 The **PPB HPT code** is the drug identifier in every message between the three

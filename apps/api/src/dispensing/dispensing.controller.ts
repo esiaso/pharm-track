@@ -4,6 +4,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { DispenseStatus } from '@prisma/client';
 import { Actor, CurrentActor, IdempotencyKey, Role, Roles, scopedFacility } from '../common/auth';
 import { PatientData } from '../common/patient-access';
+import { WithPatientNames } from '../patients/patient-names';
 import { CancelDto } from '../prescriptions/prescriptions.dto';
 import { AddStockDto, BillingStatusDto, DispenseDto, LabelQuery, LabelRequestDto, ReturnableQuery, ReturnDto, ReturnsDto, StockQuery, VerifyDto } from './dispensing.dto';
 import { LabelsService } from './labels.service';
@@ -50,6 +51,8 @@ export class DispensingController {
   }
 
   @Get('queue')
+  @PatientData('dispensing-queue.list')
+  @WithPatientNames()
   @Roles(...PHARMACY)
   queue(@Query('storeId') storeId: string, @Query('status') status?: string) {
     const statuses = status ? (status.split(',') as DispenseStatus[]) : undefined;
@@ -58,6 +61,7 @@ export class DispensingController {
 
   @Get('orders/:id')
   @PatientData('dispense-order.read')
+  @WithPatientNames()
   @Roles(...PHARMACY, Role.SYSTEM)
   get(@Param('id') id: string) {
     return this.service.get(id);
@@ -114,6 +118,7 @@ export class DispensingController {
   /** Dispensed medicines that can still come back, by full patient or prescription number. */
   @Get('returnable')
   @PatientData('returns.search')
+  @WithPatientNames()
   @Roles(Role.PHARMACIST)
   returnable(@Query() q: ReturnableQuery, @CurrentActor() actor: Actor) {
     return this.service.returnable(q.q, scopedFacility(actor, q.facilityId));

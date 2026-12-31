@@ -1,3 +1,4 @@
+import { PatientsService } from '../patients/patients.service';
 import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { Drug, PrescriptionItem, RefillSchedule, RefillStatus } from '@prisma/client';
@@ -17,16 +18,17 @@ export class RefillsService {
 
   constructor(
     private readonly prisma: PrismaService,
+    private readonly patients: PatientsService,
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
   ) {}
 
   /** Refill queue for a facility: due and overdue first. */
-  list(filter: { facilityId?: string; patientId?: string; status?: RefillStatus; limit?: number; offset?: number }) {
+  async list(filter: { facilityId?: string; patientId?: string; patientNumber?: string; status?: RefillStatus; limit?: number; offset?: number }) {
     return this.prisma.refillSchedule.findMany({
       where: {
         facilityId: filter.facilityId,
-        patientId: filter.patientId,
+        patientId: filter.patientNumber ? { in: await this.patients.idsFor(filter.patientNumber) } : filter.patientId,
         status: filter.status ?? { in: OPEN },
       },
       // id breaks ties so pages don't overlap or skip rows that share a due date.

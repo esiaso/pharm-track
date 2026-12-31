@@ -53,7 +53,8 @@ export class PrivacyService {
 
   /** Everything PharmTrack holds about a patient, for a data subject access request. */
   async exportPatient(patientId: string, actor: Actor) {
-    const [contact, allergies, adrs, prescriptions, refills, notifications, controlled, access] = await Promise.all([
+    const [identity, contact, allergies, adrs, prescriptions, refills, notifications, controlled, access] = await Promise.all([
+      this.prisma.patientIdentity.findUnique({ where: { patientId } }),
       this.prisma.patientContactPreference.findUnique({ where: { patientId } }),
       this.prisma.allergy.findMany({ where: { patientId }, include: { drug: { select: { genericName: true, strength: true, hptCode: true } } }, orderBy: { recordedAt: 'asc' } }),
       this.prisma.adverseDrugReaction.findMany({ where: { patientId }, include: { drug: { select: { genericName: true, strength: true, hptCode: true } } }, orderBy: { reportedAt: 'asc' } }),
@@ -77,7 +78,8 @@ export class PrivacyService {
       patientId,
       generatedAt: new Date().toISOString(),
       generatedBy: actor.id,
-      note: 'Data held by PharmTrack (the SynergyOne pharmacy module). Demographics and clinical notes are held by CliniTrack.',
+      note: 'Data held by PharmTrack (the SynergyOne pharmacy module). Other demographics and clinical notes are held by CliniTrack.',
+      identity,
       contactPreferences: contact,
       allergies,
       adverseDrugReactions: adrs,
@@ -219,6 +221,7 @@ export class PrivacyService {
     await tx.prescription.deleteMany({ where: { patientId: { in: patientIds } } });
     await tx.allergy.deleteMany({ where: { patientId: { in: patientIds } } });
     await tx.adverseDrugReaction.deleteMany({ where: { patientId: { in: patientIds } } });
+    await tx.patientIdentity.deleteMany({ where: { patientId: { in: patientIds } } });
     await tx.patientContactPreference.deleteMany({ where: { patientId: { in: patientIds } } });
   }
 

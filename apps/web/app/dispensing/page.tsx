@@ -8,6 +8,7 @@ import { useApi } from '../../lib/api';
 import { dateTime } from '../../lib/format';
 import { useSession } from '../../lib/session';
 import type { QueueOrder } from '../../lib/types';
+import { patientName } from '../../components/PatientName';
 
 const VIEWS: Record<string, string> = {
   open: 'PENDING,IN_VERIFICATION,VERIFIED,PARTIALLY_DISPENSED',
@@ -47,7 +48,7 @@ export default function DispensingQueue() {
             {data?.map((o) => (
               <tr key={o.id} className="clickable" onClick={() => router.push(`/dispensing/${o.id}`)}>
                 <td><Badge value={o.priority} /></td>
-                <td><a href={`/dispensing/${o.id}`} onClick={(e) => e.preventDefault()}>{o.prescription.patientId}</a>{o.prescription.queueTokenNumber && <span className="token-chip" title="Marezi token">{o.prescription.queueTokenNumber}</span>}</td>
+                <td><a href={`/dispensing/${o.id}`} onClick={(e) => e.preventDefault()}>{patientName(o.prescription)}</a>{o.prescription.queueTokenNumber && <span className="token-chip" title="Marezi token">{o.prescription.queueTokenNumber}</span>}{o.prescription.patientName && o.prescription.patientFileNumber && <div className="small muted">File {o.prescription.patientFileNumber}</div>}</td>
                 <td className="mono">{o.prescription.externalId}</td>
                 <td>{o.kind === 'REFILL' ? `Refill ${o.fillSequence}` : 'First fill'}</td>
                 <td>{o.prescription.prescriberId}</td>

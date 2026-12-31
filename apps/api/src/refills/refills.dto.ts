@@ -42,6 +42,8 @@ export class DeliveryReportDto {
 export class RefillListQuery {
   @IsOptional() @IsString() facilityId?: string;
   @IsOptional() @IsString() patientId?: string;
+  /** File number or patient id, in full. */
+  @IsOptional() @IsString() patientNumber?: string;
   @IsOptional() @IsEnum(RefillStatus) status?: RefillStatus;
   /** Page size, 1 to 500. Default 500. */
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(500) limit?: number;

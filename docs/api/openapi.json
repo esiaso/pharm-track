@@ -1622,6 +1622,29 @@
         ]
       }
     },
+    "/api/v1/patients/{patientId}/identity": {
+      "get": {
+        "operationId": "PatientsController_identity",
+        "parameters": [
+          {
+            "name": "patientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "patients"
+        ]
+      }
+    },
     "/api/v1/prescriptions": {
       "post": {
         "operationId": "PrescriptionsController_receive",
@@ -1869,6 +1892,15 @@
             }
           },
           {
+            "name": "patientNumber",
+            "required": false,
+            "in": "query",
+            "description": "File number or patient id, in full.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "status",
             "required": false,
             "in": "query",
@@ -1912,7 +1944,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
                 }
               }
             }
@@ -3924,7 +3959,7 @@
             }
           }
         },
-        "summary": "The search box: an exact patient or prescription number, or part of a medicine's name.",
+        "summary": "The search box: an exact patient file number, patient id or prescription number, or part of a medicine's name.",
         "tags": [
           "search"
         ]
@@ -5556,6 +5591,16 @@
           },
           "patientId": {
             "type": "string"
+          },
+          "patientName": {
+            "type": "string",
+            "description": "Full name, shown to pharmacy staff to confirm the patient.",
+            "maxLength": 200
+          },
+          "patientFileNumber": {
+            "type": "string",
+            "description": "CliniTrack file number, shown and searched instead of the internal id.",
+            "maxLength": 60
           },
           "encounterId": {
             "type": "string"

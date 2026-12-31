@@ -7,6 +7,8 @@ import { Badge, Empty, ErrorBox, Field } from '../../../components/ui';
 import { api, useApi } from '../../../lib/api';
 import { date, label, n } from '../../../lib/format';
 import type { Allergy, PrescriptionItem, RefillSchedule } from '../../../lib/types';
+import { patientName } from '../../../components/PatientName';
+import type { PatientRef } from '../../../lib/types';
 
 type HistoryRx = {
   id: string;
@@ -22,6 +24,7 @@ type Contact = { firstName: string | null; phoneE164: string | null; smsOptIn: b
 export default function PatientPage() {
   const { id } = useParams<{ id: string }>();
   const pid = decodeURIComponent(id);
+  const who = useApi<PatientRef>(`/patients/${encodeURIComponent(pid)}/identity`);
   const allergies = useApi<Allergy[]>(`/patients/${encodeURIComponent(pid)}/allergies?includeInactive=true`);
   const history = useApi<HistoryRx[]>(`/patients/${encodeURIComponent(pid)}/medication-history`);
   const adrs = useApi<Adr[]>(`/adrs?patientId=${encodeURIComponent(pid)}`);
@@ -32,7 +35,8 @@ export default function PatientPage() {
     <section className="stack">
       <div>
         <Link href="/patients" className="small">← Patients</Link>
-        <h1>{pid}</h1>
+        <h1>{who.data ? patientName(who.data) : who.error ? pid : 'Loading…'}</h1>
+        {who.data?.patientName && who.data.patientFileNumber && <p className="muted small">File {who.data.patientFileNumber}</p>}
         <p className="muted small">
           SMS reminders:{' '}
           {contact.data?.smsOptIn ? `on (${contact.data.phoneE164}, ${contact.data.language === 'sw' ? 'Kiswahili' : 'English'})` : 'off. Consent is recorded in CliniTrack.'}

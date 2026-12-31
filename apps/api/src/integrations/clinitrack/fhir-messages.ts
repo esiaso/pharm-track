@@ -53,7 +53,7 @@ export interface PlacedOrder {
   orderId: string;
   orderNumber?: string;
   facilityCode: string;
-  patient: { id: string; birthDate?: string; gender?: string; fileNumber?: string };
+  patient: { id: string; birthDate?: string; gender?: string; fullName?: string; fileNumber?: string };
   encounterId: string;
   priority: 'ROUTINE' | 'URGENT' | 'STAT';
   authoredOn: string;
@@ -140,6 +140,12 @@ function entries(bundle: Res): Res[] {
   return Array.isArray(bundle.entry) ? bundle.entry.map((e: Res) => e?.resource).filter((r: unknown) => r && typeof r === 'object') : [];
 }
 
+/** A FHIR HumanName as one line: given names, then the family name. */
+function humanName(name: Res | undefined): string | undefined {
+  const given = Array.isArray(name?.given) ? name.given.map(str) : [];
+  return [...given, str(name?.family)].filter(Boolean).join(' ') || str(name?.text) || undefined;
+}
+
 /** Reads an `order.placed` message. Throws MessageRefused when it is not a pharmacy order PharmTrack can take. */
 export function readPlacedOrder(env: SynergyEnvelope): PlacedOrder {
   const b = env.resource as Res;
@@ -198,6 +204,7 @@ export function readPlacedOrder(env: SynergyEnvelope): PlacedOrder {
       id: patientId,
       birthDate: str(patient?.birthDate) || undefined,
       gender: str(patient?.gender) || undefined,
+      fullName: humanName(patient?.name?.[0]),
       fileNumber: str(patient?.identifier?.[0]?.value) || undefined,
     },
     encounterId,

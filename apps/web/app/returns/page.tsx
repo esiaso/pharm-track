@@ -7,6 +7,7 @@ import { api } from '../../lib/api';
 import { date, dateTime } from '../../lib/format';
 import { useSession } from '../../lib/session';
 import type { ReturnableLine } from '../../lib/types';
+import { patientName } from '../../components/PatientName';
 
 /** Unused medicine coming back from a ward: several lines at once, back to stock and off the bill. */
 export default function ReturnsPage() {
@@ -98,7 +99,7 @@ export default function ReturnsPage() {
       <h1>Ward returns</h1>
       <p className="muted small">Medicine a ward sends back unused. It goes back on its batch in SupplyTrack, and CliniTrack credits the bill and marks the item as returned.</p>
       <form className="row" onSubmit={search} style={{ alignItems: 'flex-end' }}>
-        <Field label="Patient or prescription number"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Full number" size={26} /></Field>
+        <Field label="File or prescription number"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Full number" size={26} /></Field>
         <button className="primary" disabled={busy || q.trim().length < 2}>Find medicines</button>
       </form>
       <ErrorBox error={error} />
@@ -123,7 +124,7 @@ export default function ReturnsPage() {
                       </td>
                       <td>
                         <Link href={`/dispensing/${l.dispenseOrderId}`} className="mono">{l.prescriptionExternalId}</Link>
-                        <div className="small muted">Patient {l.patientId}</div>
+                        <div className="small muted">{patientName(l)}{l.patientName && l.patientFileNumber && ` · File ${l.patientFileNumber}`}</div>
                       </td>
                       <td><span className="mono">{l.batchNumber}</span><div className="small muted">Exp {date(l.expiryDate)}</div></td>
                       <td>{dateTime(l.dispensedAt)}</td>

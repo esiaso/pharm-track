@@ -6,6 +6,8 @@ import { Badge, Empty, ErrorBox, Field } from '../../components/ui';
 import { api, ApiError, download, useApi } from '../../lib/api';
 import { date, dateTime, label } from '../../lib/format';
 import { hasRole, useSession } from '../../lib/session';
+import { PatientLink } from '../../components/PatientName';
+import type { PatientRef } from '../../lib/types';
 
 type Tab = 'returns' | 'stock-outs' | 'prescribing' | 'adherence' | 'controlled' | 'adrs';
 const TABS: [Tab, string][] = [['returns', 'Monthly returns'], ['stock-outs', 'Stock-outs'], ['prescribing', 'Prescribing'], ['adherence', 'Adherence'], ['controlled', 'Controlled drugs'], ['adrs', 'ADRs to PPB']];
@@ -33,15 +35,15 @@ type Run = {
 type StockOut = { storeId: string; hptCode: string; genericName: string | null; strength: string | null; episodes: number; daysOut: number; outAtEnd: boolean; prescriptionItemsAffected: number; firstOutAt: string };
 type Indicators = { encounters: number; items: number; avgMedicinesPerEncounter: number; pctEncountersWithAntibiotic: number; pctEncountersWithInjection: number; pctItemsOnFormulary: number; pctEncountersWithAntimicrobial: number; overridesPer100Items: number };
 type Prescribing = { facility: Indicators; prescribers: ({ prescriberId: string } & Indicators)[] };
-type AdherenceRow = { scheduleId: string; patientId: string; hptCode: string; genericName: string; strength: string; fills: number; daysOfSupplyPerFill: number; observedDays: number; pdc: number; adherent: boolean; lateRefills: number; averageDaysLate: number; status: string };
+type AdherenceRow = PatientRef & { scheduleId: string; hptCode: string; genericName: string; strength: string; fills: number; daysOfSupplyPerFill: number; observedDays: number; pdc: number; adherent: boolean; lateRefills: number; averageDaysLate: number; status: string };
 type AdherenceReport = { threshold: number; totalRows: number; summary: { items: number; patients: number; medianPdc: number | null; pctAdherent: number; lateRefills: number; overdueNow: number }; rows: AdherenceRow[] };
-type RegisterEntry = {
+type RegisterEntry = PatientRef & {
   id: string; recordedAt: string; storeId: string; drugId: string; hptCode: string; genericName: string; strength: string; unitOfIssue: string; schedule: string;
-  patientId: string; prescriptionRef: string; prescriberId: string; orderId: string; batchNumber: string; quantity: number; quantityReturned: number; dispensedBy: string; witnessedBy: string;
+  prescriptionRef: string; prescriberId: string; orderId: string; batchNumber: string; quantity: number; quantityReturned: number; dispensedBy: string; witnessedBy: string;
 };
 type RegisterTotal = { drugId: string; hptCode: string; genericName: string; strength: string; unitOfIssue: string; schedule: string; entries: number; issued: number; returned: number; net: number };
 type Register = { entries: RegisterEntry[]; totals: RegisterTotal[]; total: number; truncated: boolean };
-type AdrRow = { id: string; patientId: string; seriousness: string; description: string; reportedAt: string; reportedBy: string; ppbReportStatus: string; dueBy: string; overdue: boolean; drug: { genericName: string; strength: string; hptCode: string } };
+type AdrRow = PatientRef & { id: string; seriousness: string; description: string; reportedAt: string; reportedBy: string; ppbReportStatus: string; dueBy: string; overdue: boolean; drug: { genericName: string; strength: string; hptCode: string } };
 type AdrQueue = { targets: { serious: number; nonSerious: number }; pending: AdrRow[]; counts: { pending: number; overdue: number; submitted: number; acknowledged: number } };
 
 const KIND_LABEL = { PHARMACY_RETURN: 'Pharmacy return (to CliniTrack for SHA/DHA)', STOCK_OUT: 'Stock-out report (to SupplyTrack)' };
@@ -417,7 +419,7 @@ function AdherenceTab() {
                 <tbody>
                   {rows.map((r) => (
                     <tr key={r.scheduleId}>
-                      <td><Link href={`/patients/${encodeURIComponent(r.patientId)}`}>{r.patientId}</Link></td>
+                      <td><PatientLink p={r} /></td>
                       <td><Link href={`/refills/${encodeURIComponent(r.scheduleId)}`}>{r.genericName} {r.strength}</Link></td>
                       <td className="right">{r.fills}</td>
                       <td className="right"><strong>{pct(r.pdc)}</strong> {!r.adherent && <Badge value="BELOW_THRESHOLD" />}</td>
@@ -496,7 +498,7 @@ function ControlledTab() {
                   <tr key={e.id}>
                     <td>{dateTime(e.recordedAt)}</td>
                     <td>{e.genericName} {e.strength}</td>
-                    <td><Link href={`/patients/${encodeURIComponent(e.patientId)}`}>{e.patientId}</Link></td>
+                    <td><PatientLink p={e} /></td>
                     <td><Link href={`/dispensing/${encodeURIComponent(e.orderId)}`} className="mono">{e.prescriptionRef}</Link><div className="small muted">{e.prescriberId}</div></td>
                     <td className="mono">{e.batchNumber}</td>
                     <td className="right">{e.quantity}</td>
@@ -643,7 +645,7 @@ function AdrTab() {
                 <td><input type="checkbox" aria-label={`Select ${a.description}`} checked={picked.has(a.id)} onChange={() => toggle(a.id)} /></td>
                 <td>{a.description}</td>
                 <td>{a.drug.genericName} {a.drug.strength}</td>
-                <td><Link href={`/patients/${encodeURIComponent(a.patientId)}`}>{a.patientId}</Link></td>
+                <td><PatientLink p={a} /></td>
                 <td>{a.seriousness === 'NON_SERIOUS' ? <span className="small">Non-serious</span> : <><Badge value="SERIOUS" /> <span className="small">{label(a.seriousness.replace(/^SERIOUS_/, ''))}</span></>}</td>
                 <td className="small">{dateTime(a.reportedAt)}</td>
                 <td>{a.overdue ? <Badge value="OVERDUE" /> : <span className="small">{date(a.dueBy)}</span>}{a.ppbReportStatus === 'EXPORTED' && <div className="small muted">Downloaded</div>}</td>

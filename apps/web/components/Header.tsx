@@ -10,6 +10,8 @@ import {
   IconPlug, IconRepeat, IconReturn, IconSearch, IconSettings, IconShield, IconSun, IconUsers, Logo,
 } from './Icons';
 import { PharmTrackLogo } from './Brand';
+import { patientName } from './PatientName';
+import type { PatientRef } from '../lib/types';
 
 type NavItem = { href: string; label: string; icon: ComponentType<SVGProps<SVGSVGElement>>; roles?: string[] };
 
@@ -183,8 +185,8 @@ function Topbar({ onMenu, onExpand }: { onMenu: () => void; onExpand?: () => voi
 
 type Found = { href: string; label: string; detail?: string; icon: ComponentType<SVGProps<SVGSVGElement>> };
 type SearchResults = {
-  patients: { patientId: string }[];
-  prescriptions: { externalId: string; patientId: string; orderId: string | null; status: string }[];
+  patients: PatientRef[];
+  prescriptions: (PatientRef & { externalId: string; orderId: string | null; status: string })[];
   drugs: { id: string; genericName: string; strength: string; dosageForm: string; hptCode: string }[];
 };
 
@@ -219,11 +221,11 @@ function PageSearch() {
           setFound({
             q: term,
             items: [
-              ...r.patients.map((p) => ({ href: `/patients/${encodeURIComponent(p.patientId)}`, label: `Patient ${p.patientId}`, icon: IconUsers })),
+              ...r.patients.map((p) => ({ href: `/patients/${encodeURIComponent(p.patientId)}`, label: `Patient ${patientName(p)}`, detail: p.patientName && p.patientFileNumber ? `File ${p.patientFileNumber}` : undefined, icon: IconUsers })),
               ...r.prescriptions.map((p) => ({
                 href: p.orderId ? `/dispensing/${p.orderId}` : `/patients/${encodeURIComponent(p.patientId)}`,
                 label: `Prescription ${p.externalId}`,
-                detail: `Patient ${p.patientId}`,
+                detail: `Patient ${patientName(p)}`,
                 icon: IconPill,
               })),
               ...r.drugs.map((d) => ({ href: `/formulary/${d.id}`, label: `${d.genericName} ${d.strength}`, detail: `${d.dosageForm.toLowerCase()} · ${d.hptCode}`, icon: IconBook })),

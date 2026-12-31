@@ -6,6 +6,7 @@ import { Badge, Dl, Empty, ErrorBox } from '../../../components/ui';
 import { useApi } from '../../../lib/api';
 import { date, dateTime, label, n } from '../../../lib/format';
 import type { Notification, RefillSchedule } from '../../../lib/types';
+import { patientName } from '../../../components/PatientName';
 
 type Detail = RefillSchedule & {
   dispenseOrders: { id: string; kind: string; fillSequence: number; status: string; createdAt: string }[];
@@ -24,7 +25,8 @@ export default function RefillDetail() {
     <section className="stack">
       <div>
         <Link href="/refills" className="small">← Refills</Link>
-        <h1>{item.drug.genericName} {item.drug.strength} · {s.patientId}</h1>
+        <h1>{item.drug.genericName} {item.drug.strength} · {patientName(s)}</h1>
+        {s.patientName && s.patientFileNumber && <p className="muted small">File {s.patientFileNumber}</p>}
       </div>
       <div className="card">
         <Dl
