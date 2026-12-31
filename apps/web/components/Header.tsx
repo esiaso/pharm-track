@@ -7,7 +7,7 @@ import { api } from '../lib/api';
 import { hasRole, roleName, ROLES, Session, useSession } from '../lib/session';
 import {
   IconBook, IconBuilding, IconChart, IconChevronDown, IconClose, IconFlask, IconHome, IconMenu, IconMoon, IconPanel, IconPill,
-  IconPlug, IconRepeat, IconSearch, IconSettings, IconShield, IconSun, IconUsers, Logo,
+  IconPlug, IconRepeat, IconReturn, IconSearch, IconSettings, IconShield, IconSun, IconUsers, Logo,
 } from './Icons';
 import { PharmTrackLogo } from './Brand';
 
@@ -23,6 +23,7 @@ const NAV: NavGroup[] = [
       { href: '/', label: 'Overview', icon: IconHome },
       { href: '/dispensing', label: 'Dispensing', icon: IconPill },
       { href: '/refills', label: 'Refills', icon: IconRepeat },
+      { href: '/returns', label: 'Ward returns', icon: IconReturn, roles: ['PHARMACIST'] },
       { href: '/patients', label: 'Patients', icon: IconUsers },
     ],
   },

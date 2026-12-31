@@ -5,6 +5,7 @@ const SCREENS: [string, RegExp][] = [
   ['/', /Overview/],
   ['/dispensing', /Dispensing queue/],
   ['/refills', /Refills/],
+  ['/returns', /Ward returns/],
   ['/patients', /Patients/],
   ['/formulary', /Formulary/],
   ['/reports', /Reports/],

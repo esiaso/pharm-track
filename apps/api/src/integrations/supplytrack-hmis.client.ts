@@ -90,6 +90,14 @@ export class HmisApiSupplyTrackClient extends SupplyTrackClient {
     });
   }
 
+  /** Until `commit` reaches SupplyTrack, its stock still counts what was just dispensed. */
+  unreportedStock(reservationId: string) {
+    // Left from before SUPPLYTRACK_PROTOCOL=hmis-api: SupplyTrack holds that one itself.
+    if (!reservationId.startsWith(PREFIX)) return null;
+    const t = decodeReservation(reservationId);
+    return { storeId: t.s, hptCode: t.h, batches: (t.a ?? []).map((a) => ({ batchNumber: a.b, quantity: a.q })) };
+  }
+
   /** Nothing was held in SupplyTrack, so there is nothing to release. */
   async release() {}
 

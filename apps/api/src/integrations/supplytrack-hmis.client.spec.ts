@@ -41,6 +41,9 @@ describe('HmisApiSupplyTrackClient (SupplyTrack HMIS API)', () => {
     expect(decodeReservation(r.reservationId).q).toBe(60);
     await client.release();
     expect(calls).toHaveLength(2);
+    // What the token will take out of stock, for levels shown before the commit is delivered.
+    expect(client.unreportedStock(r.reservationId)).toEqual({ storeId: 'OPD-PH', hptCode: 'GE10002', batches: [{ batchNumber: 'B', quantity: 50 }, { batchNumber: 'C', quantity: 10 }] });
+    expect(client.unreportedStock('res-1')).toBeNull();
   });
 
   it('sends the controlled-drug witness, and lets SupplyTrack pick FEFO for the untracked placeholder', async () => {

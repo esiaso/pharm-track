@@ -8,13 +8,15 @@ import { Badge, Dl, Empty, ErrorBox, Field } from '../../../components/ui';
 import { api, ApiError, download, useApi } from '../../../lib/api';
 import { date, dateTime, label, n } from '../../../lib/format';
 import { useSession } from '../../../lib/session';
-import type { Alert, DispenseOrder, Drug, PrescriptionItem } from '../../../lib/types';
+import type { Alert, DispenseOrder, Drug, OrderStock, PrescriptionItem, StockOption } from '../../../lib/types';
 
 type Blocked = { blocking: Alert[]; unacknowledged: Alert[]; overridable: string[] };
 
 export default function OrderPage() {
   const { id } = useParams<{ id: string }>();
   const { data: order, error, reload } = useApi<DispenseOrder>(`/dispensing/orders/${id}`);
+  const toFill = !!order && ['PENDING', 'IN_VERIFICATION', 'VERIFIED', 'PARTIALLY_DISPENSED'].includes(order.status);
+  const stock = useApi<OrderStock>(toFill ? `/dispensing/orders/${id}/stock` : null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -31,6 +33,7 @@ export default function OrderPage() {
   const ctx = (rx.clinicalContext ?? {}) as Record<string, any>;
   const dispensedFor = (itemId: string) =>
     order.lines.filter((l) => l.prescriptionItemId === itemId).reduce((s, l) => s + n(l.quantity) - n(l.quantityReturned), 0);
+  const stockOf = (itemId: string) => stock.data?.items.find((s) => s.prescriptionItemId === itemId)?.options;
   const itemName = (ref: string) => {
     const it = rx.items.find((i) => i.id === ref);
     return it ? `${it.drug.genericName} ${it.drug.strength}` : ref;
@@ -43,6 +46,7 @@ export default function OrderPage() {
       await fn();
       setNotice(done);
       await reload();
+      void stock.reload();
     } catch (e) {
       setActionError((e as Error).message);
     }
@@ -83,9 +87,21 @@ export default function OrderPage() {
       <ErrorBox error={actionError} />
       {notice && <div className="notice">{notice}</div>}
 
-      <h2>Items</h2>
+      <div className="row">
+        <h2>Items</h2>
+        <span className="spacer" />
+        {toFill && (
+          <>
+            <span className="muted small" role="status">
+              {stock.loading ? 'Checking SupplyTrack stock…' : stock.data && !stock.error ? `Stock in ${stock.data.storeId} at ${dateTime(stock.data.checkedAt)}` : ''}
+            </span>
+            <button className="no-print" onClick={() => void stock.reload()} disabled={stock.loading}>Check stock again</button>
+          </>
+        )}
+      </div>
+      {toFill && stock.error && <ErrorBox error={`Stock levels could not be read: ${stock.error}`} />}
       {items.map((it) => (
-        <ItemSummary key={it.id} item={it} dispensed={dispensedFor(it.id)} />
+        <ItemSummary key={it.id} item={it} dispensed={dispensedFor(it.id)} stock={toFill && !stock.error ? stockOf(it.id) : undefined} />
       ))}
 
       {(order.status === 'PENDING' || order.status === 'IN_VERIFICATION') && (
@@ -93,7 +109,7 @@ export default function OrderPage() {
       )}
 
       {(order.status === 'VERIFIED' || order.status === 'PARTIALLY_DISPENSED') && (
-        <DispensePanel order={order} items={items} dispensedFor={dispensedFor} onDone={(msg) => run(async () => {}, msg)} />
+        <DispensePanel order={order} items={items} dispensedFor={dispensedFor} stockOf={(itemId) => (stock.error ? undefined : stockOf(itemId))} onDone={(msg) => run(async () => {}, msg)} />
       )}
 
       <h2>Dispensed</h2>
@@ -127,7 +143,25 @@ export default function OrderPage() {
   );
 }
 
-function ItemSummary({ item, dispensed }: { item: PrescriptionItem; dispensed: number }) {
+/** "120 tablet in stock, first expiry 3 Mar 2027", with a badge when there is not enough. */
+function StockLevel({ option, unit }: { option: StockOption; unit: string }) {
+  if (option.status === 'UNTRACKED') return <span className="small muted">SupplyTrack picks the batch, so the stock level is not shown.</span>;
+  if (option.status === 'UNKNOWN') return <span className="small muted">Stock level unknown. {option.message}</span>;
+  const usable = option.usable ?? 0;
+  const soon = (option.available ?? 0) - usable;
+  return (
+    <span className="small">
+      {option.status === 'OUT' && <><Badge value="OUT_OF_STOCK" /> </>}
+      {option.status === 'LOW' && <><Badge value="LOW_STOCK" /> </>}
+      {usable > 0 && <><strong>{usable.toLocaleString()}</strong> {unit} in stock{option.nearestExpiry && <span className="muted">, first expiry {date(option.nearestExpiry)}</span>}</>}
+      {soon > 0 && <span className="muted">{usable > 0 ? ' · ' : ''}{soon.toLocaleString()} more expire before the course ends</span>}
+    </span>
+  );
+}
+
+function ItemSummary({ item, dispensed, stock }: { item: PrescriptionItem; dispensed: number; stock?: StockOption[] }) {
+  const prescribed = stock?.find((o) => !o.substitute);
+  const instead = prescribed && ['OUT', 'LOW'].includes(prescribed.status) ? stock!.filter((o) => o.substitute && (o.usable ?? 0) > 0).length : 0;
   const presc = item.safetyAlerts.filter((a) => a.stage === 'PRESCRIBING');
   const verif = item.safetyAlerts.filter((a) => a.stage === 'VERIFICATION');
   return (
@@ -144,6 +178,12 @@ function ItemSummary({ item, dispensed }: { item: PrescriptionItem; dispensed: n
         {item.refillsAuthorised > 0 && <span className="muted"> · {item.refillsAuthorised} refills</span>}
         {item.instructions && <div className="muted">{item.instructions}</div>}
       </div>
+      {prescribed && (
+        <div>
+          <StockLevel option={prescribed} unit={item.drug.unitOfIssue.toLowerCase()} />
+          {instead > 0 && <span className="small muted"> · {instead === 1 ? 'A substitute is' : `${instead} substitutes are`} in stock</span>}
+        </div>
+      )}
       {[...presc, ...verif].length > 0 && (
         <div className="alerts">
           {[...presc, ...verif].map((a) => (
@@ -238,11 +278,13 @@ function DispensePanel({
   order,
   items,
   dispensedFor,
+  stockOf,
   onDone,
 }: {
   order: DispenseOrder;
   items: PrescriptionItem[];
   dispensedFor: (id: string) => number;
+  stockOf: (id: string) => StockOption[] | undefined;
   onDone: (msg: string) => void;
 }) {
   const open = items.filter((i) => n(i.quantity) - dispensedFor(i.id) > 0);
@@ -303,7 +345,7 @@ function DispensePanel({
       <p className="muted small">Batches are picked earliest-expiry-first from SupplyTrack. Leave an item unticked to dispense it later.</p>
       <ErrorBox error={error} />
       {open.map((i) => (
-        <DispenseItemForm key={i.id} item={i} remaining={n(i.quantity) - dispensedFor(i.id)} form={forms[i.id]!} onChange={(p) => set(i.id, p)} />
+        <DispenseItemForm key={i.id} item={i} remaining={n(i.quantity) - dispensedFor(i.id)} form={forms[i.id]!} stock={stockOf(i.id)} onChange={(p) => set(i.id, p)} />
       ))}
       <div className="row">
         <Field label="Bill against price list">
@@ -319,10 +361,17 @@ function DispensePanel({
   );
 }
 
-function DispenseItemForm({ item, remaining, form, onChange }: { item: PrescriptionItem; remaining: number; form: LineForm; onChange: (p: Partial<LineForm>) => void }) {
+function DispenseItemForm({ item, remaining, form, stock, onChange }: { item: PrescriptionItem; remaining: number; form: LineForm; stock?: StockOption[]; onChange: (p: Partial<LineForm>) => void }) {
   const { session } = useSession();
   const { data: subs } = useApi<Drug[]>(item.drug.substitutionGroupId ? `/formulary/drugs/${item.drugId}/substitutes` : null);
   const controlled = item.drug.controlledSchedule !== 'NONE';
+  const unit = item.drug.unitOfIssue.toLowerCase();
+  const chosen = stock?.find((o) => (form.substituteHptCode ? o.hptCode === form.substituteHptCode : !o.substitute));
+  const short = chosen?.usable != null && Number(form.quantity) > chosen.usable;
+  const inStock = (hpt: string) => {
+    const o = stock?.find((x) => x.hptCode === hpt);
+    return o?.usable == null ? '' : o.usable > 0 ? `, ${o.usable.toLocaleString()} in stock` : ', out of stock';
+  };
   return (
     <fieldset className="card item-card" style={{ margin: 0 }}>
       <label className="row">
@@ -342,7 +391,7 @@ function DispenseItemForm({ item, remaining, form, onChange }: { item: Prescript
                 <select value={form.substituteHptCode} onChange={(e) => onChange({ substituteHptCode: e.target.value })}>
                   <option value="">As prescribed</option>
                   {subs.map((s) => (
-                    <option key={s.id} value={s.hptCode}>{s.genericName} {s.strength} {s.brandNames.join(', ')} ({s.hptCode})</option>
+                    <option key={s.id} value={s.hptCode}>{s.genericName} {s.strength} {s.brandNames.join(', ')} ({s.hptCode}){inStock(s.hptCode)}</option>
                   ))}
                 </select>
               </Field>
@@ -358,6 +407,14 @@ function DispenseItemForm({ item, remaining, form, onChange }: { item: Prescript
               </Field>
             )}
           </div>
+          {chosen && <div><StockLevel option={chosen} unit={unit} /></div>}
+          {short && (
+            <div className="alert warn small" role="status">
+              {chosen.usable! > 0
+                ? `Only ${chosen.usable!.toLocaleString()} ${unit} can be dispensed now. The rest stays on the order.`
+                : 'Nothing can be dispensed from this store now. Untick the item, or choose a substitute that is in stock.'}
+            </div>
+          )}
           <Field label="Label">
             <textarea value={form.labelText} onChange={(e) => onChange({ labelText: e.target.value })} />
           </Field>

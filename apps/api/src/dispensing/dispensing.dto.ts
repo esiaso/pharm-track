@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { ArrayMinSize, IsArray, IsIn, IsInt, IsNumber, IsOptional, IsPositive, IsString, Max, MaxLength, Min, MinLength, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsIn, IsInt, IsNumber, IsOptional, IsPositive, IsString, Max, MaxLength, Min, MinLength, ValidateNested } from 'class-validator';
 import { OverrideDto } from '../safety/safety.dto';
 
 export class VerifyDto {
@@ -30,6 +30,28 @@ export class ReturnDto {
   @IsString() @MinLength(3) reason: string;
   /** Controlled drugs: who witnessed the return (not the person recording it). */
   @IsOptional() @IsString() witnessedBy?: string;
+}
+
+export class ReturnLineDto {
+  @IsString() dispenseLineId: string;
+  @IsNumber() @IsPositive() quantity: number;
+}
+
+/** Several dispensed medicines coming back together, e.g. from a ward. All are recorded, or none. */
+export class ReturnsDto {
+  @IsIn(['WARD', 'PATIENT']) source: 'WARD' | 'PATIENT';
+  /** Which ward sent them back. */
+  @IsOptional() @IsString() @MaxLength(80) ward?: string;
+  @IsString() @MinLength(3) @MaxLength(300) reason: string;
+  /** Controlled drugs: who witnessed the return (not the person recording it). */
+  @IsOptional() @IsString() @MaxLength(120) witnessedBy?: string;
+  @IsArray() @ArrayMinSize(1) @ArrayMaxSize(100) @ValidateNested({ each: true }) @Type(() => ReturnLineDto) lines: ReturnLineDto[];
+}
+
+export class ReturnableQuery {
+  /** A full patient number or prescription number. */
+  @IsString() @MinLength(2) @MaxLength(80) q: string;
+  @IsOptional() @IsString() facilityId?: string;
 }
 
 export class BillingStatusLineDto {
