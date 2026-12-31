@@ -4,6 +4,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { DispenseStatus } from '@prisma/client';
 import { Actor, CurrentActor, IdempotencyKey, Role, Roles, scopedFacility } from '../common/auth';
 import { PatientData } from '../common/patient-access';
+import { PatientsService } from '../patients/patients.service';
 import { CancelDto } from '../prescriptions/prescriptions.dto';
 import { AddStockDto, BillingStatusDto, DispenseDto, LabelQuery, LabelRequestDto, ReturnableQuery, ReturnDto, ReturnsDto, StockQuery, VerifyDto } from './dispensing.dto';
 import { LabelsService } from './labels.service';
@@ -19,6 +20,7 @@ export class DispensingController {
     private readonly service: DispensingService,
     private readonly labels: LabelsService,
     private readonly stockService: StockService,
+    private readonly patients: PatientsService,
   ) {}
 
   /** Stores with a Zebra label printer on the network (LABEL_PRINTERS). */
@@ -51,16 +53,19 @@ export class DispensingController {
 
   @Get('queue')
   @Roles(...PHARMACY)
-  queue(@Query('storeId') storeId: string, @Query('status') status?: string) {
+  async queue(@Query('storeId') storeId: string, @Query('status') status?: string) {
     const statuses = status ? (status.split(',') as DispenseStatus[]) : undefined;
-    return this.service.queue(storeId, statuses);
+    const orders = await this.service.queue(storeId, statuses);
+    const rx = await this.patients.attach(orders.map((o) => o.prescription));
+    return orders.map((o, i) => ({ ...o, prescription: rx[i] }));
   }
 
   @Get('orders/:id')
   @PatientData('dispense-order.read')
   @Roles(...PHARMACY, Role.SYSTEM)
-  get(@Param('id') id: string) {
-    return this.service.get(id);
+  async get(@Param('id') id: string) {
+    const order = await this.service.get(id);
+    return { ...order, prescription: await this.patients.attachOne(order.prescription) };
   }
 
   /** Live SupplyTrack stock for each medicine still to be dispensed on the order, and for its substitutes. */
@@ -111,12 +116,12 @@ export class DispensingController {
     return this.service.returnLine(lineId, dto, actor);
   }
 
-  /** Dispensed medicines that can still come back, by full patient or prescription number. */
+  /** Dispensed medicines that can still come back, by full file number, patient id or prescription number. */
   @Get('returnable')
   @PatientData('returns.search')
   @Roles(Role.PHARMACIST)
-  returnable(@Query() q: ReturnableQuery, @CurrentActor() actor: Actor) {
-    return this.service.returnable(q.q, scopedFacility(actor, q.facilityId));
+  async returnable(@Query() q: ReturnableQuery, @CurrentActor() actor: Actor) {
+    return this.patients.attach(await this.service.returnable(q.q, scopedFacility(actor, q.facilityId)));
   }
 
   /** Takes back several medicines at once: each goes back to stock in SupplyTrack and is credited in CliniTrack. */

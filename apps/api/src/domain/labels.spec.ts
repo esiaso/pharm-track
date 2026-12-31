@@ -1,4 +1,4 @@
-import { directions } from '../dispensing/labels.service';
+import { directions, patientLine } from '../dispensing/labels.service';
 import { labelDate, labelSizeFromEnv, printersFromEnv, zplFits, zplLabel, zplText } from './labels';
 
 const data = {
@@ -61,5 +61,14 @@ describe('Zebra labels', () => {
     expect(directions('Amoxicillin 500 mg. 500 mg TDS for 7 days', 'Amoxicillin', '500 mg')).toBe('500 mg TDS for 7 days');
     expect(directions('Take one daily', 'Amoxicillin', '500 mg')).toBe('Take one daily');
     expect(labelDate(new Date('2026-01-01T00:00:00Z'))).toBe('1 Jan 2026');
+  });
+});
+
+describe('patientLine', () => {
+  it('names the patient with the file number, and never cuts the file number off', () => {
+    expect(patientLine({ name: 'Akinyi Otieno', fileNumber: 'F-000123' })).toBe('Akinyi Otieno (F-000123)');
+    expect(patientLine({ name: 'Wilhelmina Akinyi Atieno Nyar-Gem Otieno', fileNumber: 'F-000123' })).toMatch(/^Wilhelmina Akinyi .{1,20}… \(F-000123\)$/);
+    expect(patientLine({ name: null, fileNumber: 'F-000123' })).toBe('F-000123');
+    expect(patientLine(undefined)).toBe('');
   });
 });

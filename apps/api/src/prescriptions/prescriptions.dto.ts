@@ -42,10 +42,17 @@ export class QueueTokenDto {
   @IsOptional() @IsInt() customerId?: number | null;
 }
 
+/** Who the patient is, so the pharmacy sees a name and not only an id. */
+export class PatientDetailsDto {
+  @IsOptional() @IsString() @MaxLength(200) name?: string;
+  @IsOptional() @IsString() @MaxLength(60) fileNumber?: string;
+}
+
 /** A prescription signed on CliniTrack's prescription pad. */
 export class SignedPrescriptionDto {
   @IsString() externalId: string;
   @IsString() patientId: string;
+  @IsOptional() @ValidateNested() @Type(() => PatientDetailsDto) patient?: PatientDetailsDto;
   @IsString() encounterId: string;
   @IsString() prescriberId: string;
   @IsString() facilityId: string;

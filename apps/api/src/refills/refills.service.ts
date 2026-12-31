@@ -22,11 +22,11 @@ export class RefillsService {
   ) {}
 
   /** Refill queue for a facility: due and overdue first. */
-  list(filter: { facilityId?: string; patientId?: string; status?: RefillStatus; limit?: number; offset?: number }) {
+  list(filter: { facilityId?: string; patientIds?: string[]; status?: RefillStatus; limit?: number; offset?: number }) {
     return this.prisma.refillSchedule.findMany({
       where: {
         facilityId: filter.facilityId,
-        patientId: filter.patientId,
+        patientId: filter.patientIds && { in: filter.patientIds },
         status: filter.status ?? { in: OPEN },
       },
       // id breaks ties so pages don't overlap or skip rows that share a due date.

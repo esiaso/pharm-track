@@ -3,6 +3,7 @@ import { Socket } from 'node:net';
 import { Actor } from '../common/auth';
 import { AuditService } from '../common/audit.service';
 import { LabelSize, labelSizeFromEnv, printersFromEnv, zplLabel } from '../domain/labels';
+import { PatientLabel, PatientsService } from '../patients/patients.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { LabelRequestDto } from './dispensing.dto';
 
@@ -18,6 +19,7 @@ export class LabelsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly patients: PatientsService,
   ) {}
 
   /** Stores with a network label printer configured. */
@@ -37,7 +39,8 @@ export class LabelsService {
     const lines = req.lineIds?.length ? order.lines.filter((l) => req.lineIds!.includes(l.id)) : order.lines;
     if (!lines.length) throw new BadRequestException('Nothing has been dispensed on this order yet, so there are no labels to print.');
     const facility = await this.prisma.facilityProfile.findUnique({ where: { facilityId: order.facilityId } });
-    const patient = req.patientName?.trim() || order.prescription.patientId;
+    const known = (await this.patients.labels([order.prescription.patientId])).get(order.prescription.patientId);
+    const patient = req.patientName?.trim() || patientLine(known) || order.prescription.patientId;
     const zpl = lines
       .map((l) => {
         const net = Number(l.quantity) - Number(l.quantityReturned);
@@ -77,6 +80,13 @@ export class LabelsService {
     await this.audit.log(this.prisma, actor, 'labels.print', 'DispenseOrder', orderId, undefined, { storeId, labels, copies: req.copies ?? 1 });
     return { printed: labels, copies: req.copies ?? 1, storeId, patientId };
   }
+}
+
+/** "Akinyi Otieno (F-000123)": the file number always shows, so a long name is cut to fit the label's one line. */
+export function patientLine(p: PatientLabel | undefined): string {
+  if (!p?.name) return p?.fileNumber ?? '';
+  const name = p.name.length > 34 ? `${p.name.slice(0, 33).trimEnd()}…` : p.name;
+  return p.fileNumber ? `${name} (${p.fileNumber})` : name;
 }
 
 /**

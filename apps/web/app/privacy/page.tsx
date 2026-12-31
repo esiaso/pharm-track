@@ -1,14 +1,16 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { patientLine } from '../../components/PatientName';
 import { Empty, ErrorBox, Field } from '../../components/ui';
 import { api, download, useApi } from '../../lib/api';
 import { dateTime, label } from '../../lib/format';
+import type { Patient } from '../../lib/types';
 
 type Tab = 'access' | 'requests' | 'retention';
 const TABS: [Tab, string][] = [['access', 'Access log'], ['requests', 'Patient requests'], ['retention', 'Retention']];
 
-type AccessRow = { id: string; patientId: string; actorId: string; actorRole: string; facilityId: string | null; action: string; purpose: string | null; path: string; at: string };
+type AccessRow = { id: string; patientId: string; patient?: Patient | null; actorId: string; actorRole: string; facilityId: string | null; action: string; purpose: string | null; path: string; at: string };
 type Counts = { smsContent: number; outboxPayloads: number; idempotencyRecords: number; contactDetails: number; accessLogRows: number; auditLogRows: number; patients: number };
 type Retention = {
   enabled: boolean;
@@ -75,7 +77,7 @@ function AccessTab() {
   return (
     <div className="stack">
       <form className="row" onSubmit={search} style={{ alignItems: 'flex-end' }}>
-        <Field label="Patient id"><input value={patientId} onChange={(e) => setPatientId(e.target.value)} placeholder="e.g. PAT-1" /></Field>
+        <Field label="File number or patient id"><input value={patientId} onChange={(e) => setPatientId(e.target.value)} /></Field>
         <Field label="User"><input value={actorId} onChange={(e) => setActorId(e.target.value)} placeholder="user or service id" /></Field>
         <button className="primary" type="submit">Search</button>
       </form>
@@ -90,7 +92,9 @@ function AccessTab() {
                 {data.rows.map((r) => (
                   <tr key={r.id}>
                     <td>{dateTime(r.at)}</td>
-                    <td className="mono">{r.patientId === '*' ? 'more patients (list cut off)' : r.patientId}</td>
+                    <td>
+                      {r.patientId === '*' ? 'more patients (list cut off)' : <>{r.patient && <div>{patientLine(r)}</div>}<div className="mono small muted">{r.patientId}</div></>}
+                    </td>
                     <td>{r.actorId} <span className="small muted">{label(r.actorRole)}{r.facilityId ? `, ${r.facilityId}` : ''}</span></td>
                     <td title={r.path}>{ACTION_LABEL[r.action.replace(/\.truncated$/, '')] ?? r.action}</td>
                     <td>{r.purpose ? label(r.purpose) : '–'}</td>

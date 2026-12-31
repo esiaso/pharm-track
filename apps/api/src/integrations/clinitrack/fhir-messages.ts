@@ -53,7 +53,9 @@ export interface PlacedOrder {
   orderId: string;
   orderNumber?: string;
   facilityCode: string;
-  patient: { id: string; birthDate?: string; gender?: string; fileNumber?: string };
+  patient: { id: string; birthDate?: string; gender?: string; fileNumber?: string; name?: string };
+  /** When CliniTrack sent the order, so an older message does not replace newer patient details. */
+  sentAt: Date;
   encounterId: string;
   priority: 'ROUTINE' | 'URGENT' | 'STAT';
   authoredOn: string;
@@ -140,6 +142,12 @@ function entries(bundle: Res): Res[] {
   return Array.isArray(bundle.entry) ? bundle.entry.map((e: Res) => e?.resource).filter((r: unknown) => r && typeof r === 'object') : [];
 }
 
+/** "Akinyi Atieno Otieno" from a FHIR HumanName: the given names, then the family name, else its text. */
+function humanName(n: Res | undefined): string | undefined {
+  const parts = [...(Array.isArray(n?.given) ? n.given : []), n?.family].map(str).filter(Boolean);
+  return (parts.join(' ') || str(n?.text)).replace(/\s+/g, ' ') || undefined;
+}
+
 /** Reads an `order.placed` message. Throws MessageRefused when it is not a pharmacy order PharmTrack can take. */
 export function readPlacedOrder(env: SynergyEnvelope): PlacedOrder {
   const b = env.resource as Res;
@@ -199,7 +207,9 @@ export function readPlacedOrder(env: SynergyEnvelope): PlacedOrder {
       birthDate: str(patient?.birthDate) || undefined,
       gender: str(patient?.gender) || undefined,
       fileNumber: str(patient?.identifier?.[0]?.value) || undefined,
+      name: humanName(patient?.name?.[0]),
     },
+    sentAt: Number.isNaN(Date.parse(env.sentAt)) ? new Date() : new Date(env.sentAt),
     encounterId,
     priority: PRIORITY[str(first.priority)] ?? 'ROUTINE',
     authoredOn: str(first.authoredOn) || env.sentAt,

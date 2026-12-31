@@ -3,6 +3,7 @@ import { ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { Actor, assertFacilityAllowed, CurrentActor, Role, Roles, scopedFacility } from '../common/auth';
 import { PatientData } from '../common/patient-access';
+import { PatientsService } from '../patients/patients.service';
 import { AdrBatchDto, ControlledRegisterQuery, PagedPeriodQuery, GenerateReportDto, ListRunsQuery, PeriodQuery, StockOutQuery, SubmitReportDto } from './reports.dto';
 import { adherenceCsv, consumptionCsv, controlledRegisterCsv, prescribingCsv, ReportsService, stockOutCsv } from './reports.service';
 
@@ -24,7 +25,10 @@ function maybeCsv<T>(res: Response, format: string | undefined, filename: string
 @Controller('reports')
 @Roles(Role.PHARMACIST, Role.FACILITY_ADMIN, Role.SYSTEM)
 export class ReportsController {
-  constructor(private readonly service: ReportsService) {}
+  constructor(
+    private readonly service: ReportsService,
+    private readonly patients: PatientsService,
+  ) {}
 
   @Get('consumption')
   async consumption(@CurrentActor() actor: Actor, @Query() q: PeriodQuery, @Res({ passthrough: true }) res: Response) {
@@ -68,7 +72,7 @@ export class ReportsController {
     const csv = q.format === 'csv';
     const r = await this.service.adherence({ facilityId: scopedFacility(actor, q.facilityId), from, to, limit: csv ? undefined : (q.limit ?? 200), offset: csv ? 0 : q.offset });
     req.patientAccess = r.rows.map((x) => x.patientId);
-    return maybeCsv(res, q.format, 'refill-adherence.csv', r, (b) => adherenceCsv(b.rows));
+    return maybeCsv(res, q.format, 'refill-adherence.csv', { ...r, rows: await this.patients.attach(r.rows) }, (b) => adherenceCsv(b.rows));
   }
 
   /** Controlled-drug register with dual sign-off. Names patients, so access is logged. */
@@ -79,15 +83,16 @@ export class ReportsController {
     const r = await this.service.controlledRegister({ facilityId: scopedFacility(actor, q.facilityId), storeId: q.storeId, drugId: q.drugId, ...period(q.from, q.to), limit: csv ? undefined : (q.limit ?? 200), offset: csv ? 0 : q.offset });
     // The CSV is not JSON, so name its patients for the access log.
     req.patientAccess = r.entries.map((e) => e.patientId);
-    return maybeCsv(res, q.format, 'controlled-drug-register.csv', r, (b) => controlledRegisterCsv(b.entries));
+    return maybeCsv(res, q.format, 'controlled-drug-register.csv', { ...r, entries: await this.patients.attach(r.entries) }, (b) => controlledRegisterCsv(b.entries));
   }
 
   // ADR reporting to PPB
   @Get('adrs/ppb-queue')
   @PatientData('adrs.ppb-queue')
   @Roles(Role.PHARMACIST)
-  adrQueue() {
-    return this.service.adrQueue();
+  async adrQueue() {
+    const q = await this.service.adrQueue();
+    return { ...q, pending: await this.patients.attach(q.pending) };
   }
 
   @Post('adrs/ppb-batch')

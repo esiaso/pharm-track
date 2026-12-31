@@ -3,15 +3,17 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
+import { FileNumber, patientTitle } from '../../../../components/PatientName';
 import { Dl, Empty, ErrorBox } from '../../../../components/ui';
 import { api, useApi } from '../../../../lib/api';
 import { dateTime, label, recallClass } from '../../../../lib/format';
+import type { Patient } from '../../../../lib/types';
 
 type Recall = {
   id: string; hptCode: string; batchNumber: string; reason: string; recallClass: string | null; receivedAt: string;
   acknowledgedAt: string | null; acknowledgedBy: string | null; withdrawnAt: string | null; withdrawReason: string | null;
   drug: { genericName: string; strength: string; dosageForm: string } | null;
-  affected: { patientId: string; prescriptionExternalId: string; facilityId: string; dispenseOrderId: string; quantity: number; dispensedAt: string }[];
+  affected: { patientId: string; patient?: Patient | null; prescriptionExternalId: string; facilityId: string; dispenseOrderId: string; quantity: number; dispensedAt: string }[];
 };
 
 export default function RecallPage() {
@@ -51,7 +53,7 @@ export default function RecallPage() {
           <tbody>
             {r.affected.map((a) => (
               <tr key={`${a.dispenseOrderId}-${a.patientId}-${a.dispensedAt}`}>
-                <td><Link href={`/patients/${encodeURIComponent(a.patientId)}`}>{a.patientId}</Link></td>
+                <td><Link href={`/patients/${encodeURIComponent(a.patientId)}`}>{patientTitle(a)}</Link><FileNumber patient={a.patient} /></td>
                 <td><Link href={`/dispensing/${a.dispenseOrderId}`} className="mono">{a.prescriptionExternalId}</Link></td>
                 <td className="right">{a.quantity}</td>
                 <td>{dateTime(a.dispensedAt)}</td>

@@ -87,7 +87,7 @@ test('the search box finds a prescription by its number and a medicine by name',
   await expect(page).toHaveURL(/\/formulary\/[0-9a-f-]+$/);
 
   await box.fill('PAT-');
-  await expect(results).toContainText('Patients and prescriptions need the full number');
+  await expect(results).toContainText('Patients need the full file number, prescriptions the full number');
   expect(errors).toEqual([]);
 });
 

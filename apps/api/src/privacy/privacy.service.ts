@@ -4,6 +4,7 @@ import { Prisma } from '@prisma/client';
 import { Actor } from '../common/auth';
 import { AuditService } from '../common/audit.service';
 import { cutoff, MAX_PATIENTS_PER_RUN, REDACTED_SMS, RetentionPolicy, retentionFromEnv } from '../domain/retention';
+import { PatientsService } from '../patients/patients.service';
 import { Tx } from '../prisma/prisma.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { AccessLogQuery } from './privacy.dto';
@@ -32,13 +33,14 @@ export class PrivacyService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly patients: PatientsService,
   ) {}
 
   // ─── Access log ──────────────────────────────────────────────────────────
 
   async accessLog(q: AccessLogQuery) {
     const where: Prisma.PatientAccessLogWhereInput = {
-      ...(q.patientId ? { patientId: q.patientId } : {}),
+      ...(q.patientId ? { patientId: { in: await this.patients.idsFor(q.patientId) } } : {}),
       ...(q.actorId ? { actorId: q.actorId } : {}),
       ...(q.from || q.to ? { at: { ...(q.from ? { gte: new Date(q.from) } : {}), ...(q.to ? { lt: new Date(q.to) } : {}) } } : {}),
     };
@@ -46,14 +48,15 @@ export class PrivacyService {
       this.prisma.patientAccessLog.findMany({ where, orderBy: { at: 'desc' }, take: q.limit ?? 200 }),
       this.prisma.patientAccessLog.count({ where }),
     ]);
-    return { total, rows };
+    return { total, rows: await this.patients.attach(rows) };
   }
 
   // ─── Right of access ─────────────────────────────────────────────────────
 
   /** Everything PharmTrack holds about a patient, for a data subject access request. */
   async exportPatient(patientId: string, actor: Actor) {
-    const [contact, allergies, adrs, prescriptions, refills, notifications, controlled, access] = await Promise.all([
+    const [patient, contact, allergies, adrs, prescriptions, refills, notifications, controlled, access] = await Promise.all([
+      this.prisma.patient.findUnique({ where: { id: patientId }, select: { name: true, fileNumber: true, asOf: true } }),
       this.prisma.patientContactPreference.findUnique({ where: { patientId } }),
       this.prisma.allergy.findMany({ where: { patientId }, include: { drug: { select: { genericName: true, strength: true, hptCode: true } } }, orderBy: { recordedAt: 'asc' } }),
       this.prisma.adverseDrugReaction.findMany({ where: { patientId }, include: { drug: { select: { genericName: true, strength: true, hptCode: true } } }, orderBy: { reportedAt: 'asc' } }),
@@ -77,7 +80,8 @@ export class PrivacyService {
       patientId,
       generatedAt: new Date().toISOString(),
       generatedBy: actor.id,
-      note: 'Data held by PharmTrack (the SynergyOne pharmacy module). Demographics and clinical notes are held by CliniTrack.',
+      note: 'Data held by PharmTrack (the SynergyOne pharmacy module). Other demographics and clinical notes are held by CliniTrack.',
+      patient,
       contactPreferences: contact,
       allergies,
       adverseDrugReactions: adrs,
@@ -220,6 +224,7 @@ export class PrivacyService {
     await tx.allergy.deleteMany({ where: { patientId: { in: patientIds } } });
     await tx.adverseDrugReaction.deleteMany({ where: { patientId: { in: patientIds } } });
     await tx.patientContactPreference.deleteMany({ where: { patientId: { in: patientIds } } });
+    await tx.patient.deleteMany({ where: { id: { in: patientIds } } });
   }
 
   /** Daily at 01:30 Nairobi time, when RETENTION_ENABLED=true. */

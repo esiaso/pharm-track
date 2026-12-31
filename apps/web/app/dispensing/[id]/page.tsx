@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
+import { patientLine } from '../../../components/PatientName';
 import { HARD_STOP_REASON_MIN, SafetyAlerts } from '../../../components/SafetyAlerts';
 import { Badge, Dl, Empty, ErrorBox, Field } from '../../../components/ui';
 import { api, ApiError, download, useApi } from '../../../lib/api';
@@ -58,7 +59,7 @@ export default function OrderPage() {
         <div>
           <Link href="/dispensing" className="small">← Dispensing queue</Link>
           <h1>
-            {rx.patientId} · {order.kind === 'REFILL' ? `Refill ${order.fillSequence}` : 'First fill'}
+            {patientLine(rx)} · {order.kind === 'REFILL' ? `Refill ${order.fillSequence}` : 'First fill'}
           </h1>
         </div>
         <span className="spacer" />
@@ -134,7 +135,7 @@ export default function OrderPage() {
         <div className="print-only stack">
           {order.lines.map((l) => (
             <div key={l.id} className="label-preview">
-              {rx.patientId}{'\n'}{l.labelText}{'\n'}Batch {l.batchNumber} · Exp {date(l.expiryDate)} · Qty {n(l.quantity)}
+              {patientLine(rx)}{'\n'}{l.labelText}{'\n'}Batch {l.batchNumber} · Exp {date(l.expiryDate)} · Qty {n(l.quantity)}
             </div>
           ))}
         </div>
@@ -552,7 +553,7 @@ function ZebraLabels({ orderId, storeId, onDone, onError }: { orderId: string; s
     <div className="card stack no-print">
       <h3>Zebra labels</h3>
       <div className="row" style={{ alignItems: 'flex-end' }}>
-        <Field label="Patient name on the label (optional)"><input value={patientName} maxLength={60} onChange={(e) => setPatientName(e.target.value)} placeholder="Patient id is printed if left blank" /></Field>
+        <Field label="Different name on the label (optional)"><input value={patientName} maxLength={60} onChange={(e) => setPatientName(e.target.value)} placeholder="The patient's name and file number are printed if left blank" /></Field>
         <Field label="Copies"><input type="number" min={1} max={20} value={copies} onChange={(e) => setCopies(Math.max(1, Math.min(20, Number(e.target.value) || 1)))} style={{ width: 80 }} /></Field>
       </div>
       <div className="row">

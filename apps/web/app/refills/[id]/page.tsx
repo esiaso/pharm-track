@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { patientLine } from '../../../components/PatientName';
 import { Badge, Dl, Empty, ErrorBox } from '../../../components/ui';
 import { useApi } from '../../../lib/api';
 import { date, dateTime, label, n } from '../../../lib/format';
@@ -24,7 +25,7 @@ export default function RefillDetail() {
     <section className="stack">
       <div>
         <Link href="/refills" className="small">← Refills</Link>
-        <h1>{item.drug.genericName} {item.drug.strength} · {s.patientId}</h1>
+        <h1>{item.drug.genericName} {item.drug.strength} · {patientLine(s)}</h1>
       </div>
       <div className="card">
         <Dl

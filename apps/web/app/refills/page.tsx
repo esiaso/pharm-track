@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { FileNumber, patientTitle } from '../../components/PatientName';
 import { Badge, Empty, ErrorBox } from '../../components/ui';
 import { api, useApi } from '../../lib/api';
 import { date } from '../../lib/format';
@@ -49,7 +50,7 @@ export default function RefillsPage() {
         <h1>Refills</h1>
         <span className="spacer" />
         <span className="muted small">Facility {session.facilityId}</span>
-        <input aria-label="Patient id" placeholder="Patient id" size={12} defaultValue="" onKeyDown={(e) => e.key === 'Enter' && setPatient(e.currentTarget.value.trim())} onBlur={(e) => setPatient(e.currentTarget.value.trim())} />
+        <input aria-label="File number" placeholder="File number" size={12} defaultValue="" onKeyDown={(e) => e.key === 'Enter' && setPatient(e.currentTarget.value.trim())} onBlur={(e) => setPatient(e.currentTarget.value.trim())} />
         <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">Open (upcoming, due, overdue){summary.data ? ` · ${summary.data.open.toLocaleString()}` : ''}</option>
           {STATUSES.map((s) => (
@@ -68,7 +69,7 @@ export default function RefillsPage() {
           <tbody>
             {data?.map((r) => (
               <tr key={r.id}>
-                <td><Link href={`/patients/${encodeURIComponent(r.patientId)}`}>{r.patientId}</Link></td>
+                <td><Link href={`/patients/${encodeURIComponent(r.patientId)}`}>{patientTitle(r)}</Link><FileNumber patient={r.patient} /></td>
                 <td><Link href={`/refills/${r.id}`}>{r.prescriptionItem?.drug.genericName} {r.prescriptionItem?.drug.strength}</Link></td>
                 <td><Badge value={r.status} /></td>
                 <td>{r.nextDueDate ? date(r.nextDueDate) : <span className="muted">After first fill</span>}</td>

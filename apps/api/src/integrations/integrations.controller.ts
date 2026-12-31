@@ -1,13 +1,17 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Actor, CurrentActor, Role, Roles, ServiceToken } from '../common/auth';
+import { PatientsService } from '../patients/patients.service';
 import { SupplyTrackEventDto } from './integrations.dto';
 import { IntegrationsService } from './integrations.service';
 
 @ApiTags('integrations')
 @Controller('integrations')
 export class IntegrationsController {
-  constructor(private readonly service: IntegrationsService) {}
+  constructor(
+    private readonly service: IntegrationsService,
+    private readonly patients: PatientsService,
+  ) {}
 
   @Get('summary')
   @Roles(Role.PHARMACIST)
@@ -49,8 +53,9 @@ export class IntegrationsController {
 
   @Get('recalls/:id')
   @Roles(Role.PHARMACIST, Role.PHARMACY_TECHNICIAN)
-  recall(@Param('id') id: string) {
-    return this.service.getRecall(id);
+  async recall(@Param('id') id: string) {
+    const recall = await this.service.getRecall(id);
+    return { ...recall, affected: await this.patients.attach(recall.affected) };
   }
 
   @Post('recalls/:id/acknowledge')

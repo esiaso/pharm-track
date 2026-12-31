@@ -9,6 +9,7 @@ import { DispensingModule } from './dispensing/dispensing.module';
 import { FormularyModule } from './formulary/formulary.module';
 import { IntegrationsModule } from './integrations/integrations.module';
 import { ClinitrackModule } from './integrations/clinitrack/clinitrack.module';
+import { PatientsModule } from './patients/patients.module';
 import { PrescriptionsModule } from './prescriptions/prescriptions.module';
 import { PrismaModule, PrismaService } from './prisma/prisma.service';
 import { RecordsModule } from './records/records.module';
@@ -52,6 +53,7 @@ class HealthController {
     ScheduleModule.forRoot(),
     PrismaModule,
     AuditModule,
+    PatientsModule,
     IntegrationsModule,
     ContentModule,
     DssModule,

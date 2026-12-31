@@ -3,6 +3,7 @@ import { Drug, Prisma } from '@prisma/client';
 import { Actor, Role } from '../../common/auth';
 import { normaliseHpt } from '../../domain/codes';
 import { PrescriptionsService } from '../../prescriptions/prescriptions.service';
+import { PatientsService } from '../../patients/patients.service';
 import { SignedPrescriptionDto } from '../../prescriptions/prescriptions.dto';
 import { PrismaService } from '../../prisma/prisma.service';
 import {
@@ -41,6 +42,7 @@ export class ClinitrackMessagesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly prescriptions: PrescriptionsService,
+    private readonly patients: PatientsService,
   ) {}
 
   async receive(body: unknown) {
@@ -102,6 +104,7 @@ export class ClinitrackMessagesService {
       items: order.lines.map((l) => this.item(l, drugs.get(l.ref)!)),
     };
     const { prescription, duplicate } = await this.prescriptions.receiveSigned(dto, ACTOR, { safety: 'record' });
+    await this.patients.remember({ ...order.patient, asOf: order.sentAt });
     const alerts = prescription.items.flatMap((i) => i.safetyAlerts).filter((a) => !a.overrideReason);
     return {
       summary: `${duplicate ? 'already queued' : 'queued for dispensing'}: ${order.lines.length} line(s)${alerts.length ? `, ${alerts.length} safety alert(s) for the pharmacist` : ''}`,
