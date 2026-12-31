@@ -50,6 +50,13 @@ describe('startup settings check', () => {
     ]);
   });
 
+  it('lets the connections be set up in PharmTrack instead', () => {
+    const r = checkConfig({ ...PROD_OK, CLINITRACK_BASE_URL: undefined, CLINITRACK_TOKEN: undefined, SUPPLYTRACK_BASE_URL: undefined, SUPPLYTRACK_TOKEN: undefined });
+    expect(r.errors).toEqual([]);
+    expect(r.warnings).toEqual([expect.stringMatching(/CliniTrack must be set up under Administration > Connectors/), expect.stringMatching(/SupplyTrack must be set up/)]);
+    expect(checkConfig({ ...PROD_OK, CONNECTOR_SECRETS_KEY: 'short' }).errors).toEqual([expect.stringMatching(/CONNECTOR_SECRETS_KEY needs 32/)]);
+  });
+
   it('warns about settings that work but are risky', () => {
     const r = checkConfig({ ...PROD_OK, SMS_PROVIDER: 'log', SUPPLYTRACK_TOKEN: '', RETENTION_ENABLED: '' });
     expect(r.errors).toEqual([]);

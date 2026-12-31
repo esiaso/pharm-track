@@ -47,6 +47,7 @@ const NAV: NavGroup[] = [
     items: [
       { href: '/staff', label: 'Users', icon: IconUsers, roles: ['ADMINISTRATOR', 'FACILITY_ADMIN'] },
       { href: '/facilities', label: 'Facilities', icon: IconBuilding, roles: ['ADMINISTRATOR'] },
+      { href: '/connectors', label: 'Connectors', icon: IconPlug, roles: ['ADMINISTRATOR'] },
       { href: '/privacy', label: 'Data protection', icon: IconShield, roles: ['ADMINISTRATOR'] },
       { href: '/settings', label: 'Settings', icon: IconSettings, roles: ['ADMINISTRATOR', 'PHARMACIST'] },
     ],

@@ -250,6 +250,134 @@
         ]
       }
     },
+    "/api/v1/connectors": {
+      "get": {
+        "operationId": "ConnectorsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Both connections: settings (keys only as set or not), last test and message traffic.",
+        "tags": [
+          "connectors"
+        ]
+      }
+    },
+    "/api/v1/connectors/{system}": {
+      "put": {
+        "operationId": "ConnectorsController_save",
+        "parameters": [
+          {
+            "name": "system",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveConnectorDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "connectors"
+        ]
+      },
+      "delete": {
+        "operationId": "ConnectorsController_reset",
+        "parameters": [
+          {
+            "name": "system",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Forgets what was saved here; the server settings apply again.",
+        "tags": [
+          "connectors"
+        ]
+      }
+    },
+    "/api/v1/connectors/{system}/test": {
+      "post": {
+        "operationId": "ConnectorsController_test",
+        "parameters": [
+          {
+            "name": "system",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Tests the connection in use, and keeps the result. Reads only.",
+        "tags": [
+          "connectors"
+        ]
+      }
+    },
+    "/api/v1/connectors/{system}/try": {
+      "post": {
+        "operationId": "ConnectorsController_try",
+        "parameters": [
+          {
+            "name": "system",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveConnectorDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Tests settings as typed, before they are saved. Reads only.",
+        "tags": [
+          "connectors"
+        ]
+      }
+    },
     "/api/v1/content/templates/{kind}": {
       "get": {
         "operationId": "ContentController_template",
@@ -4457,6 +4585,51 @@
         "required": [
           "type",
           "payload"
+        ]
+      },
+      "SaveConnectorDto": {
+        "type": "object",
+        "properties": {
+          "protocol": {
+            "type": "string",
+            "description": "CliniTrack: synergyone or pharmtrack-v1. SupplyTrack: hmis-api or pharmtrack-v1.",
+            "maxLength": 40
+          },
+          "baseUrl": {
+            "type": "string",
+            "description": "The other system's API, e.g. https://clinitrack.example/api/v1.",
+            "maxLength": 300
+          },
+          "secret": {
+            "type": "string",
+            "description": "A new key for PharmTrack to send.",
+            "maxLength": 500
+          },
+          "clearSecret": {
+            "type": "boolean",
+            "description": "Remove the saved key PharmTrack sends."
+          },
+          "inboundSecret": {
+            "type": "string",
+            "description": "A new token for the other system to send, 16+ characters.",
+            "maxLength": 500
+          },
+          "clearInboundSecret": {
+            "type": "boolean",
+            "description": "Remove the saved token the other system sends."
+          },
+          "batches": {
+            "description": "SupplyTrack's HMIS API only.",
+            "enum": [
+              "api",
+              "untracked"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "protocol",
+          "baseUrl"
         ]
       },
       "CodeSetCsvImportDto": {

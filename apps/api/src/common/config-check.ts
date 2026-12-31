@@ -41,10 +41,17 @@ export function checkConfig(env: Record<string, string | undefined> = process.en
     ['CLINITRACK', env.CLINITRACK_BASE_URL, env.CLINITRACK_TOKEN],
     ['SUPPLYTRACK', env.SUPPLYTRACK_BASE_URL, env.SUPPLYTRACK_PROTOCOL === 'hmis-api' ? env.SUPPLYTRACK_API_KEY : env.SUPPLYTRACK_TOKEN],
   ] as const) {
-    if (prod && isLocal(url)) errors.push(`${name}_BASE_URL must point at the ${name === 'CLINITRACK' ? 'CliniTrack' : 'SupplyTrack'} service in production.`);
+    const label = name === 'CLINITRACK' ? 'CliniTrack' : 'SupplyTrack';
+    if (prod && !url) {
+      warnings.push(`${name}_BASE_URL is not set: ${label} must be set up under Administration > Connectors before PharmTrack can use it.`);
+      continue;
+    }
+    if (prod && isLocal(url)) errors.push(`${name}_BASE_URL must point at the ${label} service in production.`);
     if (prod && url && !url.startsWith('https://')) warnings.push(`${name}_BASE_URL is not https; patient data would travel unencrypted unless the network is private.`);
-    if (prod && !token) warnings.push(`${name === 'SUPPLYTRACK' && env.SUPPLYTRACK_PROTOCOL === 'hmis-api' ? 'SUPPLYTRACK_API_KEY' : `${name}_TOKEN`} is not set; calls to ${name === 'CLINITRACK' ? 'CliniTrack' : 'SupplyTrack'} carry no credentials.`);
+    if (prod && !token) warnings.push(`${name === 'SUPPLYTRACK' && env.SUPPLYTRACK_PROTOCOL === 'hmis-api' ? 'SUPPLYTRACK_API_KEY' : `${name}_TOKEN`} is not set; calls to ${label} carry no credentials, unless a key is saved under Administration > Connectors.`);
   }
+
+  if (env.CONNECTOR_SECRETS_KEY && env.CONNECTOR_SECRETS_KEY.length < 32) errors.push('CONNECTOR_SECRETS_KEY needs 32 or more random characters: it encrypts the keys saved under Administration > Connectors.');
 
   errors.push(...clinitrackSettingErrors(env as NodeJS.ProcessEnv));
   errors.push(...dssSettingErrors(env));

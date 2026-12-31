@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import type { StockBatch } from '../domain/dispensing';
+import { connection } from './connectors/settings';
 import { callJson, IntegrationError } from './http';
 import { SupplyTrackClient } from './supplytrack.client';
 
@@ -29,13 +30,18 @@ import { SupplyTrackClient } from './supplytrack.client';
  */
 @Injectable()
 export class HmisApiSupplyTrackClient extends SupplyTrackClient {
-  private readonly base = process.env.SUPPLYTRACK_BASE_URL ?? 'http://localhost:3000/api/v1';
-  private readonly apiKey = process.env.SUPPLYTRACK_API_KEY ?? '';
+  private get connection() {
+    return connection('SUPPLYTRACK', 'hmis-api');
+  }
+  private get base() {
+    return this.connection.baseUrl;
+  }
   /** `api`: read batches from SupplyTrack (GET /integration/hmis/stock); `untracked`: one placeholder batch, SupplyTrack picks the batch. */
-  private readonly batches = process.env.SUPPLYTRACK_BATCHES === 'untracked' ? 'untracked' : 'api';
-
+  private get batches() {
+    return this.connection.batches;
+  }
   private get headers() {
-    return { 'x-api-key': this.apiKey };
+    return { 'x-api-key': this.connection.secret ?? '' };
   }
 
   async getBatches(storeId: string, hptCode: string): Promise<StockBatch[]> {

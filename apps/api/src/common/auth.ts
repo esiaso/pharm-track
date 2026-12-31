@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { timingSafeEqual } from 'node:crypto';
+import { inboundToken } from '../integrations/connectors/settings';
 import { readSessionToken } from './local-auth';
 import { SsoIdentity, SsoVerifier, ssoConfigFromEnv } from './sso';
 
@@ -36,8 +37,9 @@ const SERVICE_TOKEN_KEY = 'service-token';
  * For a sibling system that calls with its own fixed bearer token instead of
  * an SSO token (CliniTrack's companion messages carry `<COMPANION>_TOKEN`).
  * The caller must send `Authorization: Bearer <value of envVar>` (16+
- * characters); it then acts as a SYSTEM user named after the service. With
- * the setting unset, every call is refused. With `orSignedIn`, a call without
+ * characters), or the token saved for that system under Administration >
+ * Connectors; it then acts as a SYSTEM user named after the service. With
+ * neither set, every call is refused. With `orSignedIn`, a call without
  * that token is authenticated as usual instead (SSO / roles), so the endpoint
  * takes either.
  */
@@ -215,7 +217,7 @@ export class RolesGuard implements CanActivate {
     const service = this.reflector.get<{ service: string; envVar: string; orSignedIn?: boolean } | undefined>(SERVICE_TOKEN_KEY, ctx.getHandler());
     if (service) {
       const bearer = /^Bearer (.+)$/i.exec(String(req.headers?.authorization ?? ''))?.[1]?.trim();
-      if (webhookTokenOk(bearer, process.env[service.envVar])) {
+      if (webhookTokenOk(bearer, inboundToken(service.envVar))) {
         req.actor = { id: service.service, roles: [Role.SYSTEM] } satisfies Actor;
         return true;
       }

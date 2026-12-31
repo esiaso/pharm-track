@@ -20,7 +20,7 @@ In **SupplyTrack**:
    HPT code to an item or generic (DRUG), unless the item code or GTIN already is
    the HPT code.
 
-In **PharmTrack**:
+In **PharmTrack**, under Administration > Connectors ([CONNECTORS.md](../CONNECTORS.md)), or in the server settings:
 
 | Setting | Value |
 |---|---|

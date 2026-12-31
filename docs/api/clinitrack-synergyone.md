@@ -18,7 +18,7 @@ In **CliniTrack** (`apps/api/.env`, then the Integration screen):
 | `PHARMTRACK_INBOUND_TOKEN` | a second secret, the same as PharmTrack's `CLINITRACK_TOKEN` |
 | Route | Integration → PHARMACY → `pharmtrack` (per facility) |
 
-In **PharmTrack** (`apps/api/.env`):
+In **PharmTrack**, under Administration > Connectors ([CONNECTORS.md](../CONNECTORS.md)), or in the server settings (`apps/api/.env`):
 
 | Setting | Value |
 |---|---|

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { connection } from './connectors/settings';
 import { callJson } from './http';
 
 /**
@@ -12,13 +13,11 @@ export abstract class ClinitrackClient {
 
 @Injectable()
 export class HttpClinitrackClient extends ClinitrackClient {
-  private readonly base = process.env.CLINITRACK_BASE_URL ?? 'http://localhost:4000/api/v1';
-  private readonly token = process.env.CLINITRACK_TOKEN;
-
-  deliverEvent(type: string, payload: unknown, idempotencyKey: string) {
-    return callJson<{ reference?: string }>(this.base, 'POST', '/integrations/pharmtrack/events', {
+  async deliverEvent(type: string, payload: unknown, idempotencyKey: string) {
+    const { baseUrl, secret } = connection('CLINITRACK');
+    return callJson<{ reference?: string }>(baseUrl, 'POST', '/integrations/pharmtrack/events', {
       idempotencyKey,
-      token: this.token,
+      token: secret,
       body: { type, version: 1, occurredAt: new Date().toISOString(), idempotencyKey, payload },
     });
   }
