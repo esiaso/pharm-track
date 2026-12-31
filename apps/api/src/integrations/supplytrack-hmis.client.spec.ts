@@ -76,6 +76,18 @@ describe('HmisApiSupplyTrackClient (SupplyTrack HMIS API)', () => {
     await expect(c.returnStock({ storeId: 'OPD-PH', hptCode: 'GE10002', batchNumber: 'SUPPLYTRACK-FEFO', quantity: 1, reason: 'x', reference: 'r', idempotencyKey: 'k2' })).rejects.toMatchObject({ retryable: false, message: expect.stringMatching(/untracked/) });
   });
 
+  it('adds stock through /receipts, and keeps the refusal SupplyTrack sent', async () => {
+    const c = new HmisApiSupplyTrackClient();
+    const add = { storeId: 'OPD-PH', hptCode: 'GE10002', batchNumber: 'N1', expiryDate: '2028-07-31', quantity: 100, source: 'Delivery note 1', addedBy: 'pharm-1', idempotencyKey: 'stock.add:pharm-1:k' };
+    reply = () => new Response(JSON.stringify({ receiptNumber: 'SR-1', itemCode: 'METF500', stockLevels: [{ onHand: 340 }] }), { status: 200 });
+    expect(await c.addStock(add)).toEqual({ receiptNumber: 'SR-1', itemCode: 'METF500', onHand: 340 });
+    expect(calls[0].url).toBe('http://supplytrack.test/api/v1/integration/hmis/receipts');
+    expect(JSON.parse(String(calls[0].init.body))).toEqual({ reference: stockReference('stock.add:pharm-1:k'), storeCode: 'OPD-PH', item: 'GE10002', batchNumber: 'N1', expiryDate: '2028-07-31', quantity: 100, source: 'Delivery note 1', addedBy: 'pharm-1' });
+    reply = () => new Response('{"code":"BATCH_ON_HOLD","message":"Batch N1 is on hold"}', { status: 400 });
+    await expect(c.addStock({ ...add, witnessedBy: 'w', unitCost: 2, itemCode: 'METF500' })).rejects.toMatchObject({ status: 400, retryable: false, body: { code: 'BATCH_ON_HOLD', message: 'Batch N1 is on hold' } });
+    expect(JSON.parse(String(calls[1].init.body))).toMatchObject({ witnessName: 'w', unitCost: 2, itemCode: 'METF500' });
+  });
+
   it('refuses an item SupplyTrack does not know, without retrying', async () => {
     reply = () => new Response(JSON.stringify({ items: [{ ref: 'GE10002', status: 'NOT_FOUND' }] }), { status: 200 });
     await expect(new HmisApiSupplyTrackClient().reserve(req)).rejects.toMatchObject({ retryable: false, message: expect.stringMatching(/Mappings/) });

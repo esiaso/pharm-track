@@ -13,8 +13,8 @@ API: stores, prices, stock after dispensing"). With
 In **SupplyTrack**:
 
 1. *API clients*: create a key with the **`hmis`** scope, acting as a service
-   user with the **HMIS (integration)** role (it needs `pharmacy.dispense` and
-   `billing.read`) and the pharmacy stores PharmTrack dispenses from.
+   user with the **HMIS (integration)** role (it needs `pharmacy.dispense`,
+   `billing.read` and, for Add stock, `pharmacy.add_stock`) and the pharmacy stores PharmTrack dispenses from.
 2. *HMIS integration → Mappings*: map each PharmTrack store id to a store
    (LOCATION), unless the ids already are SupplyTrack store codes, and each PPB
    HPT code to an item or generic (DRUG), unless the item code or GTIN already is
@@ -40,6 +40,7 @@ In **PharmTrack**:
 | Controlled drugs | The witness (PharmTrack user id) is sent as `witnessName`; SupplyTrack records it on the stock movements. |
 | Release | Nothing to release. |
 | Return to stock (outbox) | `POST /integration/hmis/returns` `{ reference, storeCode, item, batchNumber, quantity, reason, witnessName? }`: back on the batch it was dispensed from, at most what was dispensed there through the API. Controlled drugs need a witness on the return (PharmTrack asks for one and sends it as `witnessName`). A dispense made with `SUPPLYTRACK_BATCHES=untracked` cannot be returned by batch (dead letter: adjust in SupplyTrack). A ward return of several medicines sends one message for each batch line. A return waits until its own dispense has been delivered, because SupplyTrack refuses a return of something it has not seen dispensed. |
+| Add stock (at once, not the outbox) | `POST /integration/hmis/receipts` `{ reference, storeCode, item, itemCode?, batchNumber, expiryDate, quantity, unitCost?, source, addedBy, witnessName? }`: a posted stock receipt in SupplyTrack. Only for stock that did not come on a SupplyTrack delivery or transfer, which SupplyTrack counts itself. Without a cost SupplyTrack keeps the current one. SupplyTrack's refusals (expiry date that differs, batch on hold, store being counted) are shown to the pharmacist. After a lost answer the same reference is sent again, so it is added once. |
 | Stock-out report | Not sent: SupplyTrack works stock-outs out from its own stock and pushes `stock.out`. The outbox entry completes with nothing sent; the report stays in PharmTrack (screen and CSV). |
 
 ## Events from SupplyTrack

@@ -573,7 +573,7 @@ export class DispensingService {
    * under recall, and without what PharmTrack dispensed but SupplyTrack has not
    * been told about yet (`reservations`: also taken earlier in this request).
    */
-  private async availableBatches(storeId: string, hptCode: string, reservations: string[] = []): Promise<StockBatch[]> {
+  async availableBatches(storeId: string, hptCode: string, reservations: string[] = []): Promise<StockBatch[]> {
     // Read first: a deduction that lands in between is then counted twice for a moment, never missed.
     const waiting = await this.prisma.outboxEvent.findMany({ where: { destination: 'SUPPLYTRACK', type: 'stock.commit', status: 'PENDING' }, select: { payload: true } });
     const taken = new Map<string, number>();

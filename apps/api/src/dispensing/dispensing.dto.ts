@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { ArrayMaxSize, ArrayMinSize, IsArray, IsIn, IsInt, IsNumber, IsOptional, IsPositive, IsString, Max, MaxLength, Min, MinLength, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsDateString, IsIn, IsInt, IsNumber, IsOptional, IsPositive, IsString, Matches, Max, MaxLength, Min, MinLength, ValidateNested } from 'class-validator';
 import { OverrideDto } from '../safety/safety.dto';
 
 export class VerifyDto {
@@ -52,6 +52,30 @@ export class ReturnableQuery {
   /** A full patient number or prescription number. */
   @IsString() @MinLength(2) @MaxLength(80) q: string;
   @IsOptional() @IsString() facilityId?: string;
+}
+
+export class StockQuery {
+  @IsString() @MinLength(1) @MaxLength(100) storeId: string;
+  @IsString() @MinLength(1) @MaxLength(100) hptCode: string;
+}
+
+/** Stock that reached the pharmacy other than by a SupplyTrack delivery or transfer. */
+export class AddStockDto {
+  @IsString() @MinLength(1) @MaxLength(100) storeId: string;
+  @IsString() @MinLength(1) @MaxLength(100) hptCode: string;
+  /** The SupplyTrack product, when it holds several for this medicine (from the `candidates` of ITEM_CHOICE_REQUIRED). */
+  @IsOptional() @IsString() @MaxLength(100) itemCode?: string;
+  @IsString() @MinLength(1) @MaxLength(60) batchNumber: string;
+  /** YYYY-MM-DD */
+  @Matches(/^\d{4}-\d{2}-\d{2}$/) @IsDateString({ strict: true }) expiryDate: string;
+  /** In units of issue. */
+  @IsNumber({ maxDecimalPlaces: 4 }) @IsPositive() quantity: number;
+  /** Cost of one unit. Without it SupplyTrack keeps the medicine's current cost. */
+  @IsOptional() @IsNumber({ maxDecimalPlaces: 4 }) @IsPositive() unitCost?: number;
+  /** Where it came from, e.g. a loan or a donation. */
+  @IsString() @MinLength(3) @MaxLength(300) source: string;
+  /** Controlled drugs: who witnessed it (not the person adding it). */
+  @IsOptional() @IsString() @MaxLength(120) witnessedBy?: string;
 }
 
 export class BillingStatusLineDto {

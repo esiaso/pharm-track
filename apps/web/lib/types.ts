@@ -130,6 +130,12 @@ export interface OrderStock {
   items: { prescriptionItemId: string; needed: number; options: StockOption[] }[];
 }
 
+/** What a pharmacy store holds of a medicine (GET /dispensing/stock). Null when SupplyTrack does not say. */
+export interface StoreStock {
+  available: number | null;
+  batches: { batchNumber: string; expiryDate: string; quantity: number }[] | null;
+}
+
 /** A dispensed line that can still come back (GET /dispensing/returnable). */
 export interface ReturnableLine {
   dispenseLineId: string;

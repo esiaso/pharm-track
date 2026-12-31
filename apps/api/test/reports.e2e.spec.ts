@@ -42,6 +42,9 @@ class FakeSupplyTrack extends SupplyTrackClient {
     this.reports.push(report);
     return { reference: `ST-SOR-${this.reports.length}` };
   }
+  async addStock() {
+    return {};
+  }
 }
 
 class FakeClinitrack extends ClinitrackClient {

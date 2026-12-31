@@ -15,6 +15,7 @@ result for a repeated key.
 | 3 | `POST /reservations/{id}/commit` | Deduct reserved stock (dispensed) |
 | 4 | `POST /reservations/{id}/release` | Cancel a reservation |
 | 5 | `POST /stock/returns` | Put returned medicine back into a batch |
+| 7 | `POST /stock/receipts` | Add stock that reached the pharmacy |
 
 ### 1. Batches
 
@@ -70,6 +71,22 @@ Sent monthly from the outbox when a pharmacist submits the stock-out report
 (schema: [`events/supplytrack.stockout.report.schema.json`](events/supplytrack.stockout.report.schema.json)).
 `202` with an optional `{ "reference": "…" }`. Episodes are built from the
 `stock.out` / `stock.low` / `stock.restored` events below.
+
+### 7. Stock added
+
+```json
+POST /stock/receipts
+{ "storeId": "STORE-OPD", "hptCode": "…", "itemCode": "…", "batchNumber": "B123", "expiryDate": "2028-07-31",
+  "quantity": 100, "unitCost": 4.5, "source": "Loan from Town Pharmacy", "addedBy": "u-pharm-1",
+  "witnessedBy": "u-pharm-2" }        (controlled drugs only)
+→ 200 { "receiptNumber": "SR-…", "itemCode": "…", "onHand": 440 }
+→ 4xx { "message": "…", "code": "…" }   (shown to the pharmacist)
+```
+
+Sent at once from the *Add stock* screen, not from the outbox. `itemCode` and
+`unitCost` are optional. When SupplyTrack holds several products for the medicine it
+answers `400` with `code` `ITEM_CHOICE_REQUIRED` and `candidates` (`itemCode`, `name`),
+and the pharmacist picks one.
 
 ### Events SupplyTrack sends to PharmTrack
 

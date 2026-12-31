@@ -5,6 +5,8 @@ export class IntegrationError extends Error {
     readonly status?: number,
     /** False for 4xx responses that will never succeed on retry. */
     readonly retryable = true,
+    /** The error the other system sent, when it was JSON. */
+    readonly body?: { message?: string | string[]; code?: string; candidates?: unknown },
   ) {
     super(message);
   }
@@ -34,7 +36,7 @@ export async function callJson<T>(
     const text = await res.text();
     if (!res.ok) {
       const retryable = res.status >= 500 || res.status === 408 || res.status === 429;
-      throw new IntegrationError(`${method} ${path} -> ${res.status}: ${text.slice(0, 300)}`, res.status, retryable);
+      throw new IntegrationError(`${method} ${path} -> ${res.status}: ${text.slice(0, 300)}`, res.status, retryable, jsonBody(text));
     }
     return (text ? JSON.parse(text) : undefined) as T;
   } catch (e) {
@@ -42,5 +44,14 @@ export async function callJson<T>(
     throw new IntegrationError(`${method} ${path} failed: ${(e as Error).message}`);
   } finally {
     clearTimeout(timer);
+  }
+}
+
+function jsonBody(text: string): IntegrationError['body'] {
+  try {
+    const v: unknown = JSON.parse(text);
+    return v && typeof v === 'object' ? v : undefined;
+  } catch {
+    return undefined;
   }
 }

@@ -32,6 +32,9 @@ class FakeSupplyTrack extends SupplyTrackClient {
   async commit() {}
   async release() {}
   async returnStock() {}
+  async addStock() {
+    return {};
+  }
   async submitStockOutReport() {
     return {};
   }

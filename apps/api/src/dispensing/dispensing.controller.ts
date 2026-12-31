@@ -5,9 +5,10 @@ import { DispenseStatus } from '@prisma/client';
 import { Actor, CurrentActor, IdempotencyKey, Role, Roles, scopedFacility } from '../common/auth';
 import { PatientData } from '../common/patient-access';
 import { CancelDto } from '../prescriptions/prescriptions.dto';
-import { BillingStatusDto, DispenseDto, LabelQuery, LabelRequestDto, ReturnableQuery, ReturnDto, ReturnsDto, VerifyDto } from './dispensing.dto';
+import { AddStockDto, BillingStatusDto, DispenseDto, LabelQuery, LabelRequestDto, ReturnableQuery, ReturnDto, ReturnsDto, StockQuery, VerifyDto } from './dispensing.dto';
 import { LabelsService } from './labels.service';
 import { DispensingService } from './dispensing.service';
+import { StockService } from './stock.service';
 
 const PHARMACY = [Role.PHARMACIST, Role.PHARMACY_TECHNICIAN];
 
@@ -17,6 +18,7 @@ export class DispensingController {
   constructor(
     private readonly service: DispensingService,
     private readonly labels: LabelsService,
+    private readonly stockService: StockService,
   ) {}
 
   /** Stores with a Zebra label printer on the network (LABEL_PRINTERS). */
@@ -122,6 +124,20 @@ export class DispensingController {
   @Roles(Role.PHARMACIST)
   returnMany(@Body() dto: ReturnsDto, @CurrentActor() actor: Actor) {
     return this.service.returnMany(dto, actor);
+  }
+
+  /** What a pharmacy store holds of one medicine now, by batch (from SupplyTrack). */
+  @Get('stock')
+  @Roles(Role.PHARMACIST)
+  inStore(@Query() q: StockQuery, @CurrentActor() actor: Actor) {
+    return this.stockService.inStore(q.storeId, q.hptCode, actor);
+  }
+
+  /** Adds stock that reached the pharmacy to SupplyTrack, at once. */
+  @Post('stock')
+  @Roles(Role.PHARMACIST)
+  addStock(@Body() dto: AddStockDto, @CurrentActor() actor: Actor, @IdempotencyKey() key?: string) {
+    return this.stockService.add(dto, actor, key);
   }
 
   /** CliniTrack callback with billing references / outcomes. */

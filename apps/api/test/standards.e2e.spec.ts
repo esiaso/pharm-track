@@ -41,6 +41,9 @@ class FakeSupplyTrack extends SupplyTrackClient {
   async submitStockOutReport() {
     return {};
   }
+  async addStock() {
+    return {};
+  }
 }
 class FakeClinitrack extends ClinitrackClient {
   async deliverEvent() {

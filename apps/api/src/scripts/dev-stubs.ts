@@ -77,6 +77,18 @@ createServer(async (req, res) => {
     console.log(`[supplytrack] stock-out report ${b.facilityId} ${b.period} v${b.version}: ${b.items?.length ?? 0} items`);
     return send(res, 202, { reference: `ST-SOR-${Date.now()}` });
   }
+  if (req.method === 'POST' && url.pathname === '/api/v1/stock/receipts') {
+    const b = await body(req);
+    const batches = batchesFor(b.storeId, b.hptCode);
+    const batch = batches.find((x) => x.batchNumber === b.batchNumber);
+    if (batch && batch.expiryDate !== b.expiryDate) return send(res, 400, { message: `Batch ${b.batchNumber} already exists with expiry ${batch.expiryDate}` });
+    if (batch) batch.quantityAvailable += b.quantity;
+    else batches.push({ batchNumber: b.batchNumber, expiryDate: b.expiryDate, quantityAvailable: b.quantity });
+    console.log(`[SupplyTrack] stock added`, b);
+    const out = { receiptNumber: `SR-${String(seen.size + 1).padStart(5, '0')}`, onHand: batches.reduce((s, x) => s + x.quantityAvailable, 0) };
+    if (key) seen.set(key, out);
+    return send(res, 200, out);
+  }
   if (req.method === 'POST' && url.pathname === '/api/v1/stock/returns') {
     const b = await body(req);
     const batch = batchesFor(b.storeId, b.hptCode).find((x) => x.batchNumber === b.batchNumber);

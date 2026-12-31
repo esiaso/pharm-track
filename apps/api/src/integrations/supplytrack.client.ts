@@ -41,6 +41,26 @@ export abstract class SupplyTrackClient {
     /** Controlled drugs: who witnessed the return. */
     witnessedBy?: string;
   }): Promise<void>;
+  /**
+   * Adds stock to the store. Idempotent on the key. SupplyTrack's own refusals
+   * come back as an IntegrationError with their `body`.
+   */
+  abstract addStock(req: {
+    storeId: string;
+    hptCode: string;
+    /** SupplyTrack's product, when it holds several for the medicine. */
+    itemCode?: string;
+    batchNumber: string;
+    /** YYYY-MM-DD */
+    expiryDate: string;
+    quantity: number;
+    unitCost?: number;
+    source: string;
+    addedBy: string;
+    /** Controlled drugs: who witnessed it. */
+    witnessedBy?: string;
+    idempotencyKey: string;
+  }): Promise<{ receiptNumber?: string; itemCode?: string; onHand?: number }>;
   /** Monthly stock-out report for a facility. Returns SupplyTrack's reference. */
   abstract submitStockOutReport(report: unknown, idempotencyKey: string): Promise<{ reference?: string }>;
 }
@@ -99,6 +119,11 @@ export class HttpSupplyTrackClient extends SupplyTrackClient {
   async returnStock(req: Parameters<SupplyTrackClient['returnStock']>[0]) {
     const { idempotencyKey, ...body } = req;
     await callJson(this.base, 'POST', '/stock/returns', { idempotencyKey, token: this.token, body });
+  }
+
+  async addStock(req: Parameters<SupplyTrackClient['addStock']>[0]) {
+    const { idempotencyKey, ...body } = req;
+    return (await callJson<{ receiptNumber?: string; itemCode?: string; onHand?: number } | undefined>(this.base, 'POST', '/stock/receipts', { idempotencyKey, token: this.token, body })) ?? {};
   }
 
   submitStockOutReport(report: unknown, idempotencyKey: string) {

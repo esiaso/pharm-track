@@ -73,6 +73,42 @@ test('the pharmacist sees SupplyTrack stock before dispensing, and it moves with
   expect(errors).toEqual([]);
 });
 
+test('a pharmacist adds stock, sees it in the store at once, and is told when SupplyTrack refuses', async ({ page }) => {
+  const errors = consoleErrors(page);
+  await signIn(page, 'PHARMACIST');
+  await page.goto('/stock');
+  await page.getByLabel('Medicine', { exact: true }).fill('paracetamol');
+  await page.getByRole('button', { name: 'Find medicine' }).click();
+  await page.getByRole('button', { name: /^Choose Paracetamol/ }).first().click();
+  const now = page.getByText(/in this pharmacy now/);
+  await expect(now).toContainText('1,040');
+  const save = page.getByRole('button', { name: 'Add stock' });
+  await expect(save).toBeDisabled();
+  await page.getByLabel('Batch number').fill('NEW-77');
+  await page.getByLabel('Expiry date').fill('2020-01-31');
+  await expect(page.getByText('This batch has expired.')).toBeVisible();
+  await page.getByLabel('Expiry date').fill('2099-08-31');
+  await page.getByLabel(/^Quantity/).fill('200');
+  await page.getByLabel('Where it came from').fill('Loan from Town Pharmacy');
+  await page.getByRole('checkbox').check();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/add-stock.png`, fullPage: true });
+  await save.click();
+  await expect(page.getByRole('status')).toContainText('200 tablet of Paracetamol');
+  await expect(now).toContainText('1,240');
+  await expect(page.getByRole('row').filter({ hasText: 'NEW-77' }).first()).toBeVisible();
+  expect(errors).toEqual([]);
+
+  // The same batch with another expiry date: SupplyTrack's reason is shown and nothing is lost from the form.
+  await page.getByLabel('Batch number').fill('NEW-77');
+  await page.getByLabel('Expiry date').fill('2099-09-30');
+  await page.getByLabel(/^Quantity/).fill('10');
+  await page.getByLabel('Where it came from').fill('Loan from Hill Pharmacy');
+  await page.getByRole('checkbox').check();
+  await save.click();
+  await expect(page.getByRole('alert').filter({ hasText: 'already exists with expiry 2099-08-31' })).toBeVisible();
+  await expect(page.getByLabel('Batch number')).toHaveValue('NEW-77');
+});
+
 test('an item that is short says so, and a failed stock check does not block the order', async ({ page, request }) => {
   const { orderId } = await receivePrescription(request, { patientId: 'PAT-SHORT' });
   await signIn(page, 'PHARMACIST');
