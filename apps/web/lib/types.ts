@@ -83,6 +83,12 @@ export interface DispenseLine {
   controlledEntry: { witnessedBy: string; dispensedBy: string } | null;
 }
 
+/** A patient's name and file number, as CliniTrack sent them; null when it never did. */
+export interface Patient {
+  name: string | null;
+  fileNumber: string | null;
+}
+
 export interface DispenseOrder {
   id: string;
   prescriptionId: string;
@@ -101,6 +107,7 @@ export interface DispenseOrder {
     id: string;
     externalId: string;
     patientId: string;
+    patient?: Patient | null;
     encounterId: string;
     prescriberId: string;
     facilityId: string;
@@ -141,6 +148,7 @@ export interface ReturnableLine {
   dispenseLineId: string;
   dispenseOrderId: string;
   patientId: string;
+  patient?: Patient | null;
   prescriptionExternalId: string;
   storeId: string;
   genericName: string;
@@ -164,7 +172,7 @@ export interface QueueOrder {
   priority: string;
   status: string;
   createdAt: string;
-  prescription: { patientId: string; externalId: string; prescriberId: string; queueTokenNumber?: string | null };
+  prescription: { patientId: string; patient?: Patient | null; externalId: string; prescriberId: string; queueTokenNumber?: string | null };
 }
 
 /** An open fill a Marezi token is matched to. */
@@ -172,6 +180,7 @@ export interface QueueOrderRef {
   orderId: string;
   externalId: string;
   patientId: string;
+  patient?: Patient | null;
   status: string;
   kind: 'INITIAL' | 'REFILL';
   fillSequence: number;
@@ -224,6 +233,7 @@ export interface RefillSchedule {
   id: string;
   prescriptionItemId: string;
   patientId: string;
+  patient?: Patient | null;
   facilityId: string;
   refillsAuthorised: number;
   refillsUsed: number;

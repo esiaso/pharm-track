@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException, 
 import type { MareziQueueServing, MareziQueueSettings } from '@prisma/client';
 import { AuditService } from '../common/audit.service';
 import type { Actor } from '../common/auth';
+import { PatientLabel, PatientsService } from '../patients/patients.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { MareziRelayClient, RelayError, type RelayCalled } from './marezi-relay.client';
 import type { ChooseCounterDto, HoldDto, QueueSettingsDto, SendOnDto } from './queue.dto';
@@ -18,7 +19,7 @@ export interface SendOnPoint {
 /** Fills that are still to be worked: what a called patient is at the pharmacy for. */
 const OPEN = ['PENDING', 'IN_VERIFICATION', 'VERIFIED', 'PARTIALLY_DISPENSED'] as const;
 
-type OrderRef = { orderId: string; externalId: string; patientId: string; status: string; kind: string; fillSequence: number; storeId: string };
+type OrderRef = { orderId: string; externalId: string; patientId: string; patient: PatientLabel | null; status: string; kind: string; fillSequence: number; storeId: string };
 
 /**
  * The Marezi eQMS panel on the dispensing screen. Staff pick the counter they are at, then call, recall,
@@ -31,6 +32,7 @@ export class QueueService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly relay: MareziRelayClient,
+    private readonly patients: PatientsService,
     private readonly audit: AuditService,
   ) {}
 
@@ -240,7 +242,7 @@ export class QueueService {
       select: { externalId: true, patientId: true, dispenseOrders: { where: { status: { in: [...OPEN] } }, select: { id: true, status: true, kind: true, fillSequence: true, storeId: true } } },
       orderBy: { signedAt: 'asc' },
     });
-    const orders: OrderRef[] = rx.flatMap((p) => p.dispenseOrders.map((o) => ({ orderId: o.id, externalId: p.externalId, patientId: p.patientId, status: o.status, kind: o.kind, fillSequence: o.fillSequence, storeId: o.storeId })));
+    const orders: OrderRef[] = (await this.patients.attach(rx)).flatMap((p) => p.dispenseOrders.map((o) => ({ orderId: o.id, externalId: p.externalId, patientId: p.patientId, patient: p.patient, status: o.status, kind: o.kind, fillSequence: o.fillSequence, storeId: o.storeId })));
     return {
       tokenId: s.tokenId,
       tokenNumber: s.tokenNumber,
@@ -263,9 +265,9 @@ export class QueueService {
       where: { facilityId, status: { not: 'CANCELLED' }, queueTokenId: { in: ids } },
       select: { queueTokenId: true, externalId: true, patientId: true, dispenseOrders: { where: { status: { in: [...OPEN] } }, select: { id: true, status: true, kind: true, fillSequence: true, storeId: true } } },
     });
-    for (const p of rx) {
+    for (const p of await this.patients.attach(rx)) {
       const list = out.get(p.queueTokenId!) ?? [];
-      list.push(...p.dispenseOrders.map((o) => ({ orderId: o.id, externalId: p.externalId, patientId: p.patientId, status: o.status, kind: o.kind, fillSequence: o.fillSequence, storeId: o.storeId })));
+      list.push(...p.dispenseOrders.map((o) => ({ orderId: o.id, externalId: p.externalId, patientId: p.patientId, patient: p.patient, status: o.status, kind: o.kind, fillSequence: o.fillSequence, storeId: o.storeId })));
       out.set(p.queueTokenId!, list);
     }
     return out;

@@ -3,10 +3,11 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
+import { patientTitle } from '../../../components/PatientName';
 import { Badge, Empty, ErrorBox, Field } from '../../../components/ui';
 import { api, useApi } from '../../../lib/api';
 import { date, label, n } from '../../../lib/format';
-import type { Allergy, PrescriptionItem, RefillSchedule } from '../../../lib/types';
+import type { Allergy, Patient, PrescriptionItem, RefillSchedule } from '../../../lib/types';
 
 type HistoryRx = {
   id: string;
@@ -22,6 +23,8 @@ type Contact = { firstName: string | null; phoneE164: string | null; smsOptIn: b
 export default function PatientPage() {
   const { id } = useParams<{ id: string }>();
   const pid = decodeURIComponent(id);
+  // 404 when CliniTrack never sent this patient's name: the page then shows the id.
+  const who = useApi<Patient>(`/patients/${encodeURIComponent(pid)}`);
   const allergies = useApi<Allergy[]>(`/patients/${encodeURIComponent(pid)}/allergies?includeInactive=true`);
   const history = useApi<HistoryRx[]>(`/patients/${encodeURIComponent(pid)}/medication-history`);
   const adrs = useApi<Adr[]>(`/adrs?patientId=${encodeURIComponent(pid)}`);
@@ -32,7 +35,8 @@ export default function PatientPage() {
     <section className="stack">
       <div>
         <Link href="/patients" className="small">← Patients</Link>
-        <h1>{pid}</h1>
+        <h1>{!who.data && !who.error ? '…' : patientTitle({ patientId: pid, patient: who.data })}</h1>
+        {who.data?.name && who.data.fileNumber && <p className="small">File number <span className="mono">{who.data.fileNumber}</span></p>}
         <p className="muted small">
           SMS reminders:{' '}
           {contact.data?.smsOptIn ? `on (${contact.data.phoneE164}, ${contact.data.language === 'sw' ? 'Kiswahili' : 'English'})` : 'off. Consent is recorded in CliniTrack.'}

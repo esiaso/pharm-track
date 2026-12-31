@@ -3,6 +3,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { NotificationPurpose } from '@prisma/client';
 import { Actor, CurrentActor, Role, Roles, Webhook } from '../common/auth';
 import { PatientData } from '../common/patient-access';
+import { PatientsService } from '../patients/patients.service';
 import { NotificationsService } from './notifications.service';
 import { ContactPreferenceDto, DeliveryReportDto, FacilityProfileDto, RefillListQuery, RequestRefillDto, SmsTemplateDto } from './refills.dto';
 import { RefillsService } from './refills.service';
@@ -15,12 +16,15 @@ export class RefillsController {
   constructor(
     private readonly refills: RefillsService,
     private readonly notifications: NotificationsService,
+    private readonly patients: PatientsService,
   ) {}
 
+  /** The refill queue. `patientId` also takes a file number. */
   @Get('refills')
   @Roles(...PHARMACY, Role.SYSTEM, Role.PRESCRIBER)
-  list(@Query() q: RefillListQuery) {
-    return this.refills.list(q);
+  async list(@Query() q: RefillListQuery) {
+    const patientIds = q.patientId ? await this.patients.idsFor(q.patientId) : undefined;
+    return this.patients.attach(await this.refills.list({ ...q, patientIds }));
   }
 
   /** How many refills a facility has in each status, for queue totals and paging. */
@@ -33,8 +37,8 @@ export class RefillsController {
   @Get('refills/:id')
   @PatientData('refill.read')
   @Roles(...PHARMACY, Role.SYSTEM, Role.PRESCRIBER)
-  get(@Param('id') id: string) {
-    return this.refills.get(id);
+  async get(@Param('id') id: string) {
+    return this.patients.attachOne(await this.refills.get(id));
   }
 
   @Get('refills/:id/adherence')

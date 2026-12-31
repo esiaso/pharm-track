@@ -4,11 +4,13 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { ComponentType, FormEvent, ReactNode, SVGProps, useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
+import type { Patient } from '../lib/types';
 import { hasRole, roleName, ROLES, Session, useSession } from '../lib/session';
 import {
   IconBook, IconBox, IconBuilding, IconChart, IconChevronDown, IconClose, IconFlask, IconHome, IconMenu, IconMoon, IconPanel, IconPill,
   IconPlug, IconRepeat, IconReturn, IconSearch, IconSettings, IconShield, IconSun, IconUsers, Logo,
 } from './Icons';
+import { patientLine, patientTitle } from './PatientName';
 import { PharmTrackLogo } from './Brand';
 
 type NavItem = { href: string; label: string; icon: ComponentType<SVGProps<SVGSVGElement>>; roles?: string[] };
@@ -183,13 +185,13 @@ function Topbar({ onMenu, onExpand }: { onMenu: () => void; onExpand?: () => voi
 
 type Found = { href: string; label: string; detail?: string; icon: ComponentType<SVGProps<SVGSVGElement>> };
 type SearchResults = {
-  patients: { patientId: string }[];
-  prescriptions: { externalId: string; patientId: string; orderId: string | null; status: string }[];
+  patients: { patientId: string; patient?: Patient | null }[];
+  prescriptions: { externalId: string; patientId: string; patient?: Patient | null; orderId: string | null; status: string }[];
   drugs: { id: string; genericName: string; strength: string; dosageForm: string; hptCode: string }[];
 };
 
 /**
- * Jump to a page, a patient or prescription (exact number), or a medicine
+ * Jump to a page, a patient (exact file number) or prescription (exact number), or a medicine
  * (part of its name or HPT code). Ctrl/⌘ K focuses it.
  */
 function PageSearch() {
@@ -219,11 +221,11 @@ function PageSearch() {
           setFound({
             q: term,
             items: [
-              ...r.patients.map((p) => ({ href: `/patients/${encodeURIComponent(p.patientId)}`, label: `Patient ${p.patientId}`, icon: IconUsers })),
+              ...r.patients.map((p) => ({ href: `/patients/${encodeURIComponent(p.patientId)}`, label: patientTitle(p), detail: p.patient?.name && p.patient.fileNumber ? p.patient.fileNumber : 'Patient', icon: IconUsers })),
               ...r.prescriptions.map((p) => ({
                 href: p.orderId ? `/dispensing/${p.orderId}` : `/patients/${encodeURIComponent(p.patientId)}`,
                 label: `Prescription ${p.externalId}`,
-                detail: `Patient ${p.patientId}`,
+                detail: patientLine(p),
                 icon: IconPill,
               })),
               ...r.drugs.map((d) => ({ href: `/formulary/${d.id}`, label: `${d.genericName} ${d.strength}`, detail: `${d.dosageForm.toLowerCase()} · ${d.hptCode}`, icon: IconBook })),
@@ -247,7 +249,7 @@ function PageSearch() {
       <kbd>⌘ K</kbd>
       {focus && term && (
         <ul className="search-results card">
-          {items.length === 0 && <li className="muted small">{searching ? 'Searching…' : `Nothing found for “${term}”. Patients and prescriptions need the full number.`}</li>}
+          {items.length === 0 && <li className="muted small">{searching ? 'Searching…' : `Nothing found for “${term}”. Patients need the full file number, prescriptions the full number.`}</li>}
           {items.map((n) => (
             <li key={n.href}>
               <button type="button" onMouseDown={() => go(n.href)}>

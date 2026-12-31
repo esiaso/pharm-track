@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { MareziQueuePanel } from '../../components/MareziQueuePanel';
+import { FileNumber, patientTitle } from '../../components/PatientName';
 import { Badge, Empty, ErrorBox } from '../../components/ui';
 import { useApi } from '../../lib/api';
 import { dateTime } from '../../lib/format';
@@ -47,7 +48,7 @@ export default function DispensingQueue() {
             {data?.map((o) => (
               <tr key={o.id} className="clickable" onClick={() => router.push(`/dispensing/${o.id}`)}>
                 <td><Badge value={o.priority} /></td>
-                <td><a href={`/dispensing/${o.id}`} onClick={(e) => e.preventDefault()}>{o.prescription.patientId}</a>{o.prescription.queueTokenNumber && <span className="token-chip" title="Marezi token">{o.prescription.queueTokenNumber}</span>}</td>
+                <td><a href={`/dispensing/${o.id}`} onClick={(e) => e.preventDefault()}>{patientTitle(o.prescription)}</a>{o.prescription.queueTokenNumber && <span className="token-chip" title="Marezi token">{o.prescription.queueTokenNumber}</span>}<FileNumber patient={o.prescription.patient} /></td>
                 <td className="mono">{o.prescription.externalId}</td>
                 <td>{o.kind === 'REFILL' ? `Refill ${o.fillSequence}` : 'First fill'}</td>
                 <td>{o.prescription.prescriberId}</td>

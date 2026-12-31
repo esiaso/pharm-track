@@ -12,6 +12,7 @@ health data and are worth checking alongside.
 | Data | Why | Where from |
 |---|---|---|
 | Patient id, encounter id (CliniTrack ids) | Link prescriptions, fills and safety records to a patient | CliniTrack |
+| Name and file number | So pharmacy staff can tell who a prescription, label or refill is for, and hand medicine to the right person | CliniTrack (copied from each order) |
 | Prescriptions, dispensing, batches, labels, counselling notes | Dispensing and medication safety | CliniTrack and pharmacy staff |
 | Allergies, adverse drug reactions | Safety checks, PPB pharmacovigilance | CliniTrack and pharmacy staff |
 | Clinical context sent with a prescription (age, weight, pregnancy, renal function, diagnoses) | Safety checks | CliniTrack |
@@ -20,9 +21,13 @@ health data and are worth checking alongside.
 | SMS messages sent | Delivery tracking | PharmTrack |
 | Access log, audit log | Accountability | PharmTrack |
 
-PharmTrack holds **no names (beyond the SMS first name), national ids,
-addresses or dates of birth**. Demographics stay in CliniTrack (data
-minimisation, DPA s.25(c)).
+PharmTrack's patient records hold **no national ids, addresses or dates of
+birth**. Other demographics stay in CliniTrack (data minimisation, DPA
+s.25(c)). Until December 2026 the name was left out too, and screens showed
+CliniTrack's internal id, which staff could not match to a person.
+
+CliniTrack's order messages are also kept as received (`InboundMessage`), and
+those do carry the name, sex and date of birth. See open item 9.
 
 Health data is **sensitive personal data** (s.2, s.44). Processing it is allowed
 here because it is done by or under the responsibility of health care providers
@@ -35,7 +40,7 @@ for care, under a duty of confidentiality (s.46), and to meet legal obligations
 |---|---|
 | **Lawful basis and purpose** (s.25, s.30, s.46) | Data is used for dispensing, safety, billing through CliniTrack, legal registers and reporting. Reports to SHA/DHA and SupplyTrack carry codes and counts, not patient ids. |
 | **Consent for SMS** (s.30, s.32) | SMS goes only to patients who opted in (mirrored from CliniTrack). **New:** consent is checked again when each message is sent, withdrawing consent stops messages already waiting, and the original consent time is kept while consent continues. |
-| **Data minimisation** (s.25(c)) | Only the SMS first name is kept. **New:** FHIR searches on patient data must name a patient, so the facade cannot be used to copy every patient's records. |
+| **Data minimisation** (s.25(c)) | Beyond the SMS contact details, only the name and file number are kept, to identify the patient at the counter. **New:** FHIR searches on patient data must name a patient, so the facade cannot be used to copy every patient's records. |
 | **Accountability: who saw what** (s.25, s.41) | **New:** a patient access log. Every API or FHIR response that returns a patient's data writes who, when, what, from which facility and for what stated purpose (`x-purpose-of-use`). If the log cannot be written, the data is not returned. Administrators search it on the Data protection screen. Changes were already in the audit log. |
 | **Right of access** (s.26(b)) | **New:** a full JSON export of everything PharmTrack holds for a patient, including who has read their data. |
 | **Rectification** (s.40) | Allergies and ADRs can be corrected or marked entered in error; every change is audited. Prescriptions are corrected in CliniTrack. |
@@ -70,9 +75,13 @@ for SynergyOne as a whole.
 6. **Encryption at rest and backup retention**: set on the database and backup
    storage. Backups keep data the retention job has removed until they expire.
 7. **Queue screens** (dispensing queue, refill lists) are not logged per
-   patient; detail screens, patient records and FHIR are. Decide whether
-   list views must be logged too.
+   patient; detail screens, patient records and FHIR are. These lists now show
+   names and file numbers, which makes the question more pressing. Decide
+   whether list views must be logged too.
 8. **Breach procedure** for SynergyOne as a whole, alongside the suite DPIA.
+9. **CliniTrack messages as received** (`InboundMessage`) hold the patient's
+   name, sex and date of birth, and no retention setting removes them yet.
+   Decide how long to keep them.
 
 ## Settings
 

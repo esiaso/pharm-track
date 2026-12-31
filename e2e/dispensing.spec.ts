@@ -54,7 +54,7 @@ test('the pharmacist sees SupplyTrack stock before dispensing, and it moves with
   await expect(page.getByText(/^Dispensed\. Stock deduction and billing/)).toBeVisible();
 
   await page.getByRole('navigation').getByRole('link', { name: 'Ward returns' }).click();
-  await page.getByLabel('Patient or prescription number').fill('PAT-STOCK');
+  await page.getByLabel('File or prescription number').fill('PAT-STOCK');
   await page.getByRole('button', { name: 'Find medicines' }).click();
   const save = page.getByRole('button', { name: 'Record return' });
   await page.getByRole('spinbutton', { name: /Units back: Amlodipine/ }).fill('31');
@@ -163,4 +163,24 @@ test('where the facility allows it, a pharmacist records a consultant override o
   await verify.click();
   await expect(page.getByRole('heading', { name: 'Dispense', exact: true })).toBeVisible();
   await expect(page.getByText(/authorised by consultant dr\.consultant/).first()).toBeVisible();
+});
+
+test('staff see the patient’s name and file number instead of CliniTrack’s id', async ({ page, request }) => {
+  const patientId = '5b0f7c1e-2d34-4c7a-9a51-0f6f6f1c2ab3';
+  const { externalId } = await receivePrescription(request, { patientId, patient: { name: 'Akinyi Otieno', fileNumber: 'F-000123' } });
+  await signIn(page, 'PHARMACIST');
+
+  await page.goto('/dispensing');
+  const row = page.getByRole('row').filter({ hasText: externalId });
+  await expect(row).toContainText('Akinyi Otieno');
+  await expect(row).toContainText('F-000123');
+  await expect(page.getByText(patientId)).toHaveCount(0);
+  await row.getByRole('link').first().click();
+  await expect(page.getByRole('heading', { name: 'Akinyi Otieno · F-000123 · First fill' })).toBeVisible();
+
+  await page.goto('/patients');
+  await page.getByLabel('File number').fill('f-000123');
+  await page.getByRole('button', { name: 'Open' }).click();
+  await expect(page.getByRole('heading', { name: 'Akinyi Otieno' })).toBeVisible();
+  await expect(page.getByText(patientId)).toHaveCount(0);
 });

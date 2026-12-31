@@ -15,6 +15,7 @@ import { OutboxService } from '../integrations/outbox.service';
 import { IntegrationError } from '../integrations/http';
 import { SupplyTrackClient } from '../integrations/supplytrack.client';
 import { UNTRACKED_BATCH } from '../integrations/supplytrack-hmis.client';
+import { PatientsService } from '../patients/patients.service';
 import { num, PrismaService, Tx } from '../prisma/prisma.service';
 import { NotificationsService } from '../refills/notifications.service';
 import { RefillsService } from '../refills/refills.service';
@@ -59,6 +60,7 @@ export class DispensingService {
     private readonly refills: RefillsService,
     private readonly notifications: NotificationsService,
     private readonly integrations: IntegrationsService,
+    private readonly patients: PatientsService,
   ) {}
 
   /** Dispensing queue for a pharmacy store: STAT first, then oldest. */
@@ -395,14 +397,15 @@ export class DispensingService {
     return { returned: lines.length, dispenseOrderIds: [...new Set(lines.map((l) => l.dispenseOrderId))] };
   }
 
-  /** Dispensed lines with something left to return. Matches only a full patient or prescription number, like the search box. */
+  /** Dispensed lines with something left to return. Matches only a full file number, patient id or prescription number, like the search box. */
   async returnable(q: string, facilityId?: string) {
     const term = q.trim();
     const exact = [...new Set([term, term.toUpperCase()])];
+    const patientIds = await this.patients.idsFor(term);
     const lines = await this.prisma.dispenseLine.findMany({
       where: {
         quantityReturned: { lt: this.prisma.dispenseLine.fields.quantity },
-        dispenseOrder: { facilityId, prescription: { OR: [{ externalId: { in: exact } }, { patientId: { in: exact } }] } },
+        dispenseOrder: { facilityId, prescription: { OR: [{ externalId: { in: exact } }, { patientId: { in: patientIds } }] } },
       },
       include: { drug: true, dispenseOrder: { include: { prescription: { select: { externalId: true, patientId: true } } } } },
       orderBy: [{ dispensedAt: 'desc' }, { id: 'asc' }],

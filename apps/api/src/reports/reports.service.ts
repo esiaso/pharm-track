@@ -7,6 +7,7 @@ import { toCsv } from '../domain/csv';
 import { fhirConfigFromEnv, toMeasureReport } from '../domain/fhir';
 import { adrDueBy, dddCount, Encounter, indicatorsByPrescriber, monthPeriod, prescribingIndicators, round, stockOutDays, wasOutAt } from '../domain/reports';
 import { OutboxService } from '../integrations/outbox.service';
+import type { PatientLabel } from '../patients/patients.service';
 import { num, PrismaService } from '../prisma/prisma.service';
 import { toPpbReport } from '../records/records.service';
 import { ADHERENT_PDC, adherenceSummary, daysOfSupply } from '../domain/refills';
@@ -616,23 +617,25 @@ export function prescribingCsv(rows: ({ prescriberId: string } & Record<string, 
   return toCsv(headers, rows);
 }
 
-export function controlledRegisterCsv(rows: { recordedAt: Date; facilityId: string; storeId: string; hptCode: string; genericName: string; strength: string; schedule: string; patientId: string; prescriptionRef: string; prescriberId: string; batchNumber: string; quantity: number; quantityReturned: number; unitOfIssue: string; dispensedBy: string; witnessedBy: string }[]) {
+export function controlledRegisterCsv(rows: { recordedAt: Date; facilityId: string; storeId: string; hptCode: string; genericName: string; strength: string; schedule: string; patientId: string; patient: PatientLabel | null; prescriptionRef: string; prescriberId: string; batchNumber: string; quantity: number; quantityReturned: number; unitOfIssue: string; dispensedBy: string; witnessedBy: string }[]) {
   return toCsv(
-    ['recorded_at', 'facility_id', 'store_id', 'hpt_code', 'generic_name', 'strength', 'schedule', 'patient_id', 'prescription_ref', 'prescriber_id', 'batch_number', 'quantity', 'quantity_returned', 'unit', 'dispensed_by', 'witnessed_by'],
+    ['recorded_at', 'facility_id', 'store_id', 'hpt_code', 'generic_name', 'strength', 'schedule', 'patient_id', 'prescription_ref', 'prescriber_id', 'batch_number', 'quantity', 'quantity_returned', 'unit', 'dispensed_by', 'witnessed_by', 'patient_name', 'patient_file_number'],
     rows.map((r) => ({
       recorded_at: r.recordedAt.toISOString(), facility_id: r.facilityId, store_id: r.storeId, hpt_code: r.hptCode, generic_name: r.genericName, strength: r.strength,
       schedule: r.schedule, patient_id: r.patientId, prescription_ref: r.prescriptionRef, prescriber_id: r.prescriberId, batch_number: r.batchNumber,
       quantity: r.quantity, quantity_returned: r.quantityReturned, unit: r.unitOfIssue, dispensed_by: r.dispensedBy, witnessed_by: r.witnessedBy,
+      patient_name: r.patient?.name ?? '', patient_file_number: r.patient?.fileNumber ?? '',
     })),
   );
 }
 
-export function adherenceCsv(rows: { patientId: string; hptCode: string; genericName: string; strength: string; fills: number; daysOfSupplyPerFill: number; observedDays: number; pdc: number | null; adherent: boolean; lateRefills: number; averageDaysLate: number; status: string }[]) {
+export function adherenceCsv(rows: { patientId: string; patient: PatientLabel | null; hptCode: string; genericName: string; strength: string; fills: number; daysOfSupplyPerFill: number; observedDays: number; pdc: number | null; adherent: boolean; lateRefills: number; averageDaysLate: number; status: string }[]) {
   return toCsv(
-    ['patient_id', 'hpt_code', 'generic_name', 'strength', 'fills', 'days_of_supply_per_fill', 'observed_days', 'pdc_pct', 'adherent', 'late_refills', 'average_days_late', 'status'],
+    ['patient_id', 'hpt_code', 'generic_name', 'strength', 'fills', 'days_of_supply_per_fill', 'observed_days', 'pdc_pct', 'adherent', 'late_refills', 'average_days_late', 'status', 'patient_name', 'patient_file_number'],
     rows.map((r) => ({
       patient_id: r.patientId, hpt_code: r.hptCode, generic_name: r.genericName, strength: r.strength, fills: r.fills, days_of_supply_per_fill: r.daysOfSupplyPerFill,
       observed_days: r.observedDays, pdc_pct: r.pdc === null ? '' : round(r.pdc * 100, 1), adherent: r.adherent ? 'yes' : 'no', late_refills: r.lateRefills, average_days_late: r.averageDaysLate, status: r.status,
+      patient_name: r.patient?.name ?? '', patient_file_number: r.patient?.fileNumber ?? '',
     })),
   );
 }

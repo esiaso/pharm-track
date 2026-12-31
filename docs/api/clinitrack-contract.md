@@ -58,6 +58,7 @@ POST /prescriptions
 {
   "externalId": "CT-RX-000123",          // CliniTrack id, idempotency key
   "patientId": "PAT-1", "encounterId": "ENC-9", "prescriberId": "DR-4",
+  "patient": { "name": "Akinyi Otieno", "fileNumber": "F-000123" },  // optional; shown instead of the id
   "facilityId": "FAC-1", "storeId": "STORE-OPD",
   "signedAt": "2026-11-22T09:00:00Z", "priority": "ROUTINE",
   "refillValidityDays": 180,

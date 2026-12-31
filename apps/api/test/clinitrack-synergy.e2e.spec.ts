@@ -117,6 +117,36 @@ run('CliniTrack companion protocol', () => {
     expect(row).toMatchObject({ status: 'PROCESSED', attempts: 2 });
   });
 
+  it('shows the patient by name and file number, and finds them by file number', async () => {
+    const patient = { name: 'Akinyi Otieno', fileNumber: 'F-000123' };
+    const get = async (path: string) => (await api().get(`/api/v1${path}`).set(PHARMACIST).expect(200)).body;
+
+    const queue = await get('/dispensing/queue?storeId=STORE-1');
+    const row = queue.find((o: any) => o.prescription.externalId === placed.orderId);
+    expect(row.prescription).toMatchObject({ patientId: placed.patientId, patient });
+    expect((await get(`/dispensing/orders/${row.id}`)).prescription).toMatchObject({ patientId: placed.patientId, patient });
+    expect(await get(`/patients/${placed.patientId}`)).toEqual({ patientId: placed.patientId, ...patient });
+    await api().get('/api/v1/patients/never-sent').set(PHARMACIST).expect(404);
+
+    expect((await get('/search?q=f-000123&facilityId=FAC-1')).patients).toEqual([{ patientId: placed.patientId, patient }]);
+    // Part of a file number finds nobody: the box must not list patients.
+    expect((await get('/search?q=F-0001&facilityId=FAC-1')).patients).toEqual([]);
+    expect(await prisma.patientAccessLog.count({ where: { patientId: placed.patientId, action: 'patient.read' } })).toBe(1);
+  });
+
+  it('takes a corrected name from a newer order, and keeps it when an older message arrives late', async () => {
+    const send = async (sentAt: string, given: string) => {
+      const o = orderPlaced({ items: [metformin], patientId: 'PAT-RENAMED' });
+      o.env.sentAt = sentAt;
+      (o.env.resource.entry[0]!.resource as any).name[0].given = [given, 'Atieno'];
+      await post(o.env).expect(200);
+      return (await prisma.patient.findUniqueOrThrow({ where: { id: 'PAT-RENAMED' } })).name;
+    };
+    expect(await send('2026-12-01T08:00:00Z', 'Akiny')).toBe('Akiny Atieno Otieno');
+    expect(await send('2026-12-03T08:00:00Z', 'Akinyi')).toBe('Akinyi Atieno Otieno');
+    expect(await send('2026-12-02T08:00:00Z', 'Akiny')).toBe('Akinyi Atieno Otieno');
+  });
+
   it('queues the order as one prescription with CliniTrack\'s ids, store and structured directions', async () => {
     const rx = await prisma.prescription.findUniqueOrThrow({ where: { externalId: placed.orderId }, include: { items: true, dispenseOrders: true } });
     expect(rx).toMatchObject({ patientId: placed.patientId, encounterId: placed.encounterId, facilityId: 'FAC-1', storeId: 'STORE-1', prescriberId: 'Dr. Wanjiru Kamau' });

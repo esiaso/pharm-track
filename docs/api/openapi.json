@@ -29,6 +29,30 @@
         ]
       }
     },
+    "/api/v1/patients/{patientId}": {
+      "get": {
+        "operationId": "PatientsController_get",
+        "parameters": [
+          {
+            "name": "patientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "A patient's name and file number, as CliniTrack last sent them. 404 when CliniTrack never sent any.",
+        "tags": [
+          "patients"
+        ]
+      }
+    },
     "/api/v1/integrations/summary": {
       "get": {
         "operationId": "IntegrationsController_summary",
@@ -1912,12 +1936,16 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
                 }
               }
             }
           }
         },
+        "summary": "The refill queue. `patientId` also takes a file number.",
         "tags": [
           "refills"
         ]
@@ -2461,14 +2489,7 @@
         ],
         "responses": {
           "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "description": ""
           }
         },
         "tags": [
@@ -2491,14 +2512,7 @@
         ],
         "responses": {
           "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "description": ""
           }
         },
         "tags": [
@@ -2762,10 +2776,20 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
           }
         },
-        "summary": "Dispensed medicines that can still come back, by full patient or prescription number.",
+        "summary": "Dispensed medicines that can still come back, by full file number, patient id or prescription number.",
         "tags": [
           "dispensing"
         ]
@@ -5444,6 +5468,19 @@
           }
         }
       },
+      "PatientDetailsDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "fileNumber": {
+            "type": "string",
+            "maxLength": 60
+          }
+        }
+      },
       "PrescriptionItemDto": {
         "type": "object",
         "properties": {
@@ -5556,6 +5593,9 @@
           },
           "patientId": {
             "type": "string"
+          },
+          "patient": {
+            "$ref": "#/components/schemas/PatientDetailsDto"
           },
           "encounterId": {
             "type": "string"
