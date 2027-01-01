@@ -14,7 +14,7 @@ const MAX_DRUGS = 6;
 /**
  * The search box. Patients (by file number or id) and prescriptions match only on the exact number
  * (so the box cannot be used to list patients); medicines match on part of the
- * name or the start of the HPT code.
+ * name, the start of the HPT code, or the whole internal code.
  */
 @Injectable()
 export class SearchService {
@@ -48,6 +48,7 @@ export class SearchService {
             { genericName: { contains: term, mode: 'insensitive' } },
             { hptCode: { startsWith: term.toUpperCase() } },
             { brandNames: { has: term } },
+            { formularyItems: { some: { listed: true, internalCode: { in: exact } } } },
           ],
         },
         select: { id: true, genericName: true, strength: true, dosageForm: true, hptCode: true },

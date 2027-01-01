@@ -857,6 +857,138 @@
         ]
       }
     },
+    "/api/v1/formulary/items": {
+      "get": {
+        "operationId": "FormularyItemsController_list",
+        "parameters": [
+          {
+            "name": "show",
+            "required": false,
+            "in": "query",
+            "description": "Left out: every item active in SupplyTrack. INACTIVE: those that are not, whatever their status.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "IN_FORMULARY",
+                "INCOMPLETE",
+                "UNMATCHED",
+                "LEFT_OUT",
+                "INACTIVE"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 10000,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "formulary"
+        ]
+      }
+    },
+    "/api/v1/formulary/items/medicines": {
+      "get": {
+        "operationId": "FormularyItemsController_medicines",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "formulary"
+        ]
+      }
+    },
+    "/api/v1/formulary/items/pull": {
+      "post": {
+        "operationId": "FormularyItemsController_pull",
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": ""
+          }
+        },
+        "summary": "Starts a pull; GET /formulary/items says when it has finished.",
+        "tags": [
+          "formulary"
+        ]
+      }
+    },
+    "/api/v1/formulary/items/{internalCode}": {
+      "put": {
+        "operationId": "FormularyItemsController_set",
+        "parameters": [
+          {
+            "name": "internalCode",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetFormularyItemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "formulary"
+        ]
+      }
+    },
     "/api/v1/formulary/drugs": {
       "get": {
         "operationId": "FormularyController_search",
@@ -919,6 +1051,49 @@
         "responses": {
           "201": {
             "description": ""
+          }
+        },
+        "tags": [
+          "formulary"
+        ]
+      }
+    },
+    "/api/v1/formulary/atc": {
+      "get": {
+        "operationId": "FormularyController_searchAtc",
+        "parameters": [
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "description": "Words of the name, or the start of a code.",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "level",
+            "required": false,
+            "in": "query",
+            "description": "1 to 5: only codes of this level. 5 is a substance, the levels above it are classes.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 5,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -4811,6 +4986,20 @@
           "reason",
           "csv"
         ]
+      },
+      "SetFormularyItemDto": {
+        "type": "object",
+        "properties": {
+          "clinitrackCode": {
+            "type": "string",
+            "description": "The CliniTrack medicine this item is.",
+            "maxLength": 100
+          },
+          "leftOut": {
+            "type": "boolean",
+            "description": "Keep the item out of the formulary."
+          }
+        }
       },
       "CreateDrugDto": {
         "type": "object",

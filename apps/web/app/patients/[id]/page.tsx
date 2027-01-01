@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
+import { CodeLookup } from '../../../components/CodeLookup';
 import { patientTitle } from '../../../components/PatientName';
 import { Badge, Empty, ErrorBox, Field } from '../../../components/ui';
 import { api, useApi } from '../../../lib/api';
@@ -134,6 +135,12 @@ function download(name: string, data: unknown) {
 function AddAllergy({ patientId, onSaved }: { patientId: string; onSaved: () => void }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [type, setType] = useState('DRUG_CLASS');
+  const [agent, setAgent] = useState('');
+  const [filled, setFilled] = useState('');
+  // The agent follows the code picked, until it is written by hand.
+  const fill = (name: string) => { if (!agent.trim() || agent === filled) { setAgent(name); setFilled(name); } };
+  const reset = () => { setOpen(false); setType('DRUG_CLASS'); setAgent(''); setFilled(''); };
   if (!open) return <div><button onClick={() => setOpen(true)}>Record allergy</button></div>;
   return (
     <form
@@ -155,7 +162,7 @@ function AddAllergy({ patientId, onSaved }: { patientId: string; onSaved: () => 
               verificationStatus: f.verificationStatus,
             },
           });
-          setOpen(false);
+          reset();
           onSaved();
         } catch (err) {
           setError((err as Error).message);
@@ -165,14 +172,15 @@ function AddAllergy({ patientId, onSaved }: { patientId: string; onSaved: () => 
       <ErrorBox error={error} />
       <div className="row">
         <Field label="Type">
-          <select name="agentType" defaultValue="DRUG_CLASS">
+          <select name="agentType" value={type} onChange={(e) => { setType(e.target.value); if (agent === filled) setAgent(''); }}>
             <option value="DRUG">Specific drug (HPT code)</option>
-            <option value="DRUG_CLASS">Drug class (ATC prefix)</option>
+            <option value="DRUG_CLASS">Drug class (ATC code)</option>
             <option value="NON_DRUG">Non-drug</option>
           </select>
         </Field>
-        <Field label="HPT code or ATC prefix"><input name="code" placeholder="e.g. J01C" /></Field>
-        <Field label="Agent"><input name="agentText" required placeholder="e.g. Penicillins" /></Field>
+        {type === 'DRUG' && <CodeLookup key="hpt" kind="hpt" label="Drug (HPT code)" name="code" required placeholder="e.g. amoxicillin" onPick={(p) => fill(p.name)} />}
+        {type === 'DRUG_CLASS' && <CodeLookup key="atc" kind="atc" label="Drug class (ATC code)" name="code" required placeholder="e.g. penicillins, or J01C" onPick={(p) => fill(p.name)} />}
+        <Field label="Agent"><input name="agentText" required placeholder="e.g. Penicillins" value={agent} onChange={(e) => setAgent(e.target.value)} /></Field>
         <Field label="Reaction"><input name="reaction" placeholder="e.g. Rash" /></Field>
         <Field label="Severity">
           <select name="severity" defaultValue="MODERATE">
@@ -185,7 +193,7 @@ function AddAllergy({ patientId, onSaved }: { patientId: string; onSaved: () => 
           </select>
         </Field>
       </div>
-      <div className="row"><button className="primary">Save allergy</button><button type="button" onClick={() => setOpen(false)}>Cancel</button></div>
+      <div className="row"><button className="primary">Save allergy</button><button type="button" onClick={reset}>Cancel</button></div>
     </form>
   );
 }
@@ -212,7 +220,7 @@ function ReportAdr({ patientId, onSaved }: { patientId: string; onSaved: () => v
     >
       <ErrorBox error={error} />
       <div className="row">
-        <Field label="Suspected drug (HPT code)"><input name="hptCode" required /></Field>
+        <CodeLookup kind="hpt" label="Suspected drug (HPT code)" name="hptCode" required />
         <Field label="Onset date"><input name="onsetDate" type="date" required /></Field>
         <Field label="Seriousness">
           <select name="seriousness" defaultValue="NON_SERIOUS">

@@ -13,6 +13,7 @@ const TONE: Record<string, string> = {
   BELOW_THRESHOLD: 'warn', PUBLISHED: 'ok', WITHDRAWN: 'neutral',
   QUEUED: 'info', SENT: 'ok', DELIVERED: 'ok', FAILED: 'danger', SKIPPED_NO_CONSENT: 'neutral',
   BILLED: 'ok', REVERSED: 'neutral', CONFIRMED: 'danger', UNCONFIRMED: 'warn', REFUTED: 'neutral',
+  IN_FORMULARY: 'ok', INCOMPLETE: 'warn', UNMATCHED: 'danger', LEFT_OUT: 'neutral', INACTIVE: 'neutral',
   SEVERE: 'danger', LIFE_THREATENING: 'danger', MODERATE: 'warn', MILD: 'info',
 };
 

@@ -142,9 +142,94 @@ model Drug {
   allergies           Allergy[]
   controlledEntries   ControlledDrugRegisterEntry[]
   externalCodes       ExternalDrugCode[]
+  /// The SupplyTrack items that are this drug; their item codes are its internal codes.
+  formularyItems      FormularyItem[]
 
   @@index([atcCode])
   @@index([genericName])
+}
+
+/// A pharmaceutical item of SupplyTrack, matched to a CliniTrack medicine for its HPT and ATC codes.
+/// Several items (brands) can be one drug, because CliniTrack prescribes by generic.
+model FormularyItem {
+  /// SupplyTrack's item code: the internal code.
+  internalCode   String              @id
+  name           String
+  brandName      String?
+  manufacturer   String?
+  genericName    String?
+  strength       String?
+  dosageForm     String?
+  route          String?
+  unit           String?
+  packSize       String?
+  controlled     Boolean             @default(false)
+  /// As SupplyTrack names it, e.g. SCHEDULE_II.
+  schedule       String?
+  /// What SupplyTrack itself holds; the codes used are CliniTrack's.
+  supplyHptCode  String?
+  supplyAtcCode  String?
+  /// Active in SupplyTrack.
+  active         Boolean             @default(true)
+  /// False once SupplyTrack no longer lists it.
+  listed         Boolean             @default(true)
+  /// The CliniTrack medicine a person chose; wins over matching.
+  chosenCode     String?
+  chosenBy       String?
+  /// Kept out of the formulary by a person.
+  leftOut        Boolean             @default(false)
+  clinitrackCode String?
+  /// LINK (CliniTrack's Check Point), CODE, HPT or PERSON.
+  matchedBy      String?
+  hptCode        String?
+  atcCode        String?
+  status         FormularyItemStatus @default(UNMATCHED)
+  /// Why it is not in the formulary, or what to check.
+  note           String?
+  drugId         String?
+  drug           Drug?               @relation(fields: [drugId], references: [id])
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@index([status])
+  @@index([drugId])
+}
+
+enum FormularyItemStatus {
+  IN_FORMULARY
+  /// Matched, but a code or detail is missing or does not agree.
+  INCOMPLETE
+  UNMATCHED
+  LEFT_OUT
+}
+
+/// CliniTrack's medicines as last pulled, to match SupplyTrack items to.
+model ClinitrackMedicine {
+  code           String   @id
+  name           String
+  unit           String?
+  strength       String?
+  form           String?
+  route          String?
+  hptCode        String?
+  atcCode        String?
+  active         Boolean
+  supplyItemCode String?
+  updatedAt      DateTime @updatedAt
+}
+
+/// Each pull of SupplyTrack's items and CliniTrack's medicines.
+model FormularyPull {
+  id         String    @id @default(uuid())
+  /// RUNNING, DONE or FAILED.
+  status     String
+  startedBy  String
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+  counts     Json?
+  error      String?
+
+  @@index([startedAt])
 }
 
 enum FormularyStatus {

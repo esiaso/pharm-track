@@ -21,6 +21,8 @@ export interface Drug {
   substitutionGroupId: string | null;
   version: number;
   facilityStatus?: string | null;
+  /** SupplyTrack's item codes of this drug. */
+  internalCodes?: string[];
 }
 
 export interface Alert {

@@ -58,6 +58,8 @@ Facilities. `DSS_KNOWLEDGE_PUBLISH=on` in production still asks for
 
 The token the other system sends is proved by its first message: see **Last received**.
 
+The same connections bring SupplyTrack's items and CliniTrack's medicines into the formulary: see [FORMULARY.md](FORMULARY.md).
+
 ## API
 
 `GET /api/v1/connectors`, `PUT` and `DELETE /api/v1/connectors/{clinitrack|supplytrack}`,
