@@ -15,7 +15,7 @@ import { OutboxService } from '../src/integrations/outbox.service';
 import { SupplyTrackClient } from '../src/integrations/supplytrack.client';
 import { bodyParsers } from '../src/common/hardening';
 import { seedSampleData } from '../src/seed/sample-data';
-import { asClinitrackReads, orderCancelled, orderPlaced } from './fixtures/clinitrack-messages';
+import { allergyRecorded, asClinitrackReads, orderCancelled, orderPlaced } from './fixtures/clinitrack-messages';
 
 const run = process.env.E2E_DATABASE_URL ? describe : describe.skip;
 if (process.env.E2E_DATABASE_URL) process.env.DATABASE_URL = process.env.E2E_DATABASE_URL;
@@ -259,6 +259,108 @@ run('CliniTrack companion protocol', () => {
     expect(rx.status).toBe('CANCELLED');
     const unknown = await post(orderCancelled('00000000-0000-4000-8000-000000000000', ['00000000-0000-4000-8000-000000000001'], 'x')).expect(200);
     expect(unknown.body.summary).toMatch(/not known/);
+  });
+
+  describe('allergies', () => {
+    const ATC = 'http://www.whocc.no/atc';
+    const nsaids = ['M01A', 'N02BA', 'B01AC06'].map((code) => ({ system: ATC, code }));
+    const ibuprofen = { code: 'GE10403', name: 'Ibuprofen 400mg tablet', quantity: 9, dose: '400 mg', route: 'ORAL', frequency: 'TDS', durationDays: 3 };
+    const first = orderPlaced({
+      items: [amox, ibuprofen, metformin],
+      allergies: [
+        { id: 'ct-pen', text: 'Penicillins', category: 'medication', reaction: 'Anaphylaxis', coding: [{ system: 'https://clinitrack.synergyone.ke/fhir/CodeSystem/drug-class', code: 'PENICILLINS' }, { system: ATC, code: 'J01CA' }, { system: ATC, code: 'J01CE' }] },
+        { id: 'ct-nsaid', text: 'NSAIDs (including aspirin)', category: 'medication', severity: 'moderate', coding: nsaids },
+        { id: 'ct-text', text: 'paracetamol syrup', severity: 'mild', verification: 'unconfirmed' },
+        { id: 'ct-nut', text: 'Peanuts', category: 'food', severity: 'mild' },
+        { id: 'ct-met', text: 'Metformin 500 mg tablet', category: 'medication', verification: 'refuted', coding: [{ system: 'https://clinitrack.synergyone.ke/fhir/CodeSystem/service-item', code: 'GE10002' }] },
+        { id: 'ct-err', text: 'Warfarin', category: 'medication', verification: 'entered-in-error' },
+        { id: 'ct-bad', text: 'Aspirin', severity: 'fatal' },
+      ],
+    });
+    const patientId = first.patientId;
+    const allergies = async (id = patientId) => (await api().get(`/api/v1/patients/${id}/allergies`).set(PHARMACIST).expect(200)).body as any[];
+    const outgoing = () => sent.filter((s) => s.body.type === 'allergy.recorded').map((s) => s.body);
+
+    it('saves the allergies in an order before its safety check, so the pharmacist is stopped', async () => {
+      const r = await post(first.env).expect(200);
+      expect(r.body.summary).toMatch(/6 allergy record\(s\) saved, 1 allergy record\(s\) not readable/);
+      const rx = await prisma.prescription.findUniqueOrThrow({ where: { externalId: first.orderId }, include: { items: { include: { drug: true, safetyAlerts: true } }, dispenseOrders: true } });
+      const alerts = rx.items.flatMap((i) => i.safetyAlerts.filter((a) => a.type === 'ALLERGY').map((a) => `${i.drug.genericName}:${a.severity}`));
+      // The refuted metformin allergy raises nothing.
+      expect(alerts.sort()).toEqual(['Amoxicillin:HARD_STOP', 'Ibuprofen:WARNING']);
+      await api().post(`/api/v1/dispensing/orders/${rx.dispenseOrders[0].id}/verify`).set(PHARMACIST).send({}).expect(422);
+
+      const rows = await prisma.allergy.findMany({ where: { patientId }, include: { drug: true } });
+      const by = (id: string) => rows.find((a) => a.externalId === id)!;
+      expect(rows.every((a) => a.source === 'CLINITRACK' && a.recordedBy === 'Nurse Triage')).toBe(true);
+      expect(by('ct-pen')).toMatchObject({ agentType: 'DRUG_CLASS', atcPrefix: 'J01CA', atcPrefixes: ['J01CA', 'J01CE'], reaction: 'Anaphylaxis', severity: 'SEVERE', verificationStatus: 'CONFIRMED' });
+      expect(by('ct-text')).toMatchObject({ agentType: 'DRUG', drug: { genericName: 'Paracetamol' }, reaction: null });
+      expect(by('ct-nut')).toMatchObject({ agentType: 'NON_DRUG', drugId: null });
+      expect(by('ct-met')).toMatchObject({ verificationStatus: 'REFUTED', status: 'ACTIVE' });
+      expect(by('ct-err')).toMatchObject({ status: 'ENTERED_IN_ERROR' });
+      await app.get(OutboxService).dispatchDue();
+      expect(outgoing()).toEqual([]);
+    });
+
+    it('takes a change from CliniTrack, and ignores an older one that arrives late', async () => {
+      const at = (s: number) => new Date(Date.now() + s * 1000);
+      const nsaid = (o: object) => allergyRecorded({ id: 'ct-nsaid', patientId, text: 'NSAIDs (including aspirin)', category: 'medication', coding: nsaids, ...o });
+      await post(nsaid({ severity: 'severe', updatedAt: at(20) })).expect(200);
+      expect((await post(nsaid({ severity: 'mild', updatedAt: at(10) })).expect(200)).body.summary).toMatch(/already up to date/);
+      expect((await allergies()).find((a) => a.externalId === 'ct-nsaid')).toMatchObject({ severity: 'SEVERE' });
+      await post(nsaid({ status: 'resolved', updatedAt: at(30) })).expect(200);
+      expect((await allergies()).map((a) => a.externalId)).not.toContain('ct-nsaid');
+      const bad = allergyRecorded({ id: 'ct-q', patientId, text: 'Latex', severity: 'fatal' });
+      expect((await post(bad).expect(422)).body.message).toMatch(/severity/);
+    });
+
+    it('sends an allergy the pharmacy records, links it to CliniTrack\'s copy, and never sends it back again', async () => {
+      const own = (await api().post('/api/v1/allergies').set(PHARMACIST).send({ patientId, agentType: 'DRUG', hptCode: 'GE10586', agentText: 'Warfarin 5 mg', severity: 'LIFE_THREATENING', reaction: 'Skin necrosis' }).expect(201)).body;
+      await app.get(OutboxService).dispatchDue();
+      expect(outgoing()).toHaveLength(1);
+      expect(outgoing()[0]).toMatchObject({
+        source: 'pharmtrack',
+        correlation: { orderId: first.orderId, patientId },
+        resource: {
+          resourceType: 'AllergyIntolerance',
+          meta: { lastUpdated: own.updatedAt },
+          identifier: [{ system: 'https://pharmtrack.synergyone.ke/allergy', value: own.id }],
+          clinicalStatus: { coding: [{ code: 'active' }] },
+          verificationStatus: { coding: [{ code: 'unconfirmed' }] },
+          category: ['medication'],
+          code: { coding: [{ code: 'GE10586' }, { system: ATC, code: 'B01AA03' }], text: 'Warfarin 5 mg' },
+          patient: { reference: `Patient/${patientId}` },
+          reaction: [{ manifestation: [{ text: 'Skin necrosis' }], severity: 'severe', extension: [{ valueBoolean: true }] }],
+        },
+      });
+      // CliniTrack answers with its own copy: linked, not a second allergy, and still life-threatening here.
+      await post(allergyRecorded({ id: 'ct-own', pharmtrackId: own.id, patientId, text: 'Warfarin 5 mg tablet', category: 'medication', verification: 'unconfirmed', reaction: 'Skin necrosis' })).expect(200);
+      const rows = (await allergies()).filter((a) => a.agentText.startsWith('Warfarin'));
+      expect(rows).toEqual([expect.objectContaining({ id: own.id, externalId: 'ct-own', source: 'PHARMTRACK', severity: 'LIFE_THREATENING' })]);
+      await app.get(OutboxService).dispatchDue();
+      expect(outgoing()).toHaveLength(1);
+    });
+
+    it('tells CliniTrack when the pharmacist confirms an allergy that came from there', async () => {
+      const text = (await allergies()).find((a) => a.externalId === 'ct-text')!;
+      await api().patch(`/api/v1/allergies/${text.id}`).set(PHARMACIST).send({ verificationStatus: 'CONFIRMED' }).expect(200);
+      await app.get(OutboxService).dispatchDue();
+      expect(outgoing().at(-1).resource).toMatchObject({
+        identifier: [{ value: text.id }, { system: 'https://clinitrack.synergyone.ke/allergy', value: 'ct-text' }],
+        verificationStatus: { coding: [{ code: 'confirmed' }] },
+      });
+    });
+
+    it('does not repeat an allergy both sides recorded, and sends none for a patient CliniTrack has no order for', async () => {
+      await api().post('/api/v1/allergies').set(PHARMACIST).send({ patientId, agentType: 'NON_DRUG', agentText: 'Latex', severity: 'MILD' }).expect(201);
+      await post(allergyRecorded({ id: 'ct-latex', patientId, text: 'latex', category: 'environment', severity: 'moderate' })).expect(200);
+      expect((await allergies()).filter((a) => /latex/i.test(a.agentText))).toEqual([expect.objectContaining({ externalId: 'ct-latex', severity: 'MODERATE' })]);
+      await app.get(OutboxService).dispatchDue();
+      const n = outgoing().length;
+      await api().post('/api/v1/allergies').set(PHARMACIST).send({ patientId: 'WALK-IN-1', agentType: 'NON_DRUG', agentText: 'Latex', severity: 'MILD' }).expect(201);
+      await app.get(OutboxService).dispatchDue();
+      expect(outgoing()).toHaveLength(n);
+    });
   });
 
   it('refuses a message type PharmTrack does not take', async () => {

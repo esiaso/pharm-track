@@ -6,6 +6,8 @@ import { PrescriptionsService } from '../../prescriptions/prescriptions.service'
 import { PatientsService } from '../../patients/patients.service';
 import { SignedPrescriptionDto } from '../../prescriptions/prescriptions.dto';
 import { PrismaService } from '../../prisma/prisma.service';
+import { AllergyIntakeService } from './allergy-intake.service';
+import { IncomingAllergy, readAllergy } from './allergy-messages';
 import {
   ageMonths,
   HPT_SYSTEMS,
@@ -43,6 +45,7 @@ export class ClinitrackMessagesService {
     private readonly prisma: PrismaService,
     private readonly prescriptions: PrescriptionsService,
     private readonly patients: PatientsService,
+    private readonly allergies: AllergyIntakeService,
   ) {}
 
   async receive(body: unknown) {
@@ -78,6 +81,8 @@ export class ClinitrackMessagesService {
         return this.placed(readPlacedOrder(env));
       case 'order.cancelled':
         return this.cancelled(env);
+      case 'allergy.recorded':
+        return this.allergy(env);
       default:
         throw new MessageRefused(`PharmTrack does not take CliniTrack message type "${env.type}".`);
     }
@@ -103,13 +108,38 @@ export class ClinitrackMessagesService {
       context: { ageMonths: ageMonths(order.patient.birthDate, new Date(order.authoredOn)) },
       items: order.lines.map((l) => this.item(l, drugs.get(l.ref)!)),
     };
+    // Before the safety check, which reads them.
+    const allergies = this.readable(order.allergies);
+    const saved = await this.allergies.save(order.patient.id, allergies, ACTOR);
+    const unread = order.allergies.length - allergies.length;
     const { prescription, duplicate } = await this.prescriptions.receiveSigned(dto, ACTOR, { safety: 'record' });
     await this.patients.remember({ ...order.patient, asOf: order.sentAt });
     const alerts = prescription.items.flatMap((i) => i.safetyAlerts).filter((a) => !a.overrideReason);
     return {
-      summary: `${duplicate ? 'already queued' : 'queued for dispensing'}: ${order.lines.length} line(s)${alerts.length ? `, ${alerts.length} safety alert(s) for the pharmacist` : ''}`,
+      summary: `${duplicate ? 'already queued' : 'queued for dispensing'}: ${order.lines.length} line(s)${alerts.length ? `, ${alerts.length} safety alert(s) for the pharmacist` : ''}${saved ? `, ${saved} allergy record(s) saved` : ''}${unread ? `, ${unread} allergy record(s) not readable` : ''}`,
       prescriptionId: prescription.id,
     };
+  }
+
+  /** An allergy added or changed in CliniTrack after the order. Orders not verified yet are checked against it then. */
+  private async allergy(env: SynergyEnvelope) {
+    const a = readAllergy(env.resource);
+    const patientId = /^Patient\/(.+)$/.exec(String((env.resource.patient as { reference?: unknown } | undefined)?.reference ?? ''))?.[1];
+    if (!patientId) throw new MessageRefused('The AllergyIntolerance names no patient.');
+    const saved = await this.allergies.save(patientId, [a], ACTOR);
+    return { summary: saved ? `allergy to ${a.text} saved` : `allergy to ${a.text}: already up to date` };
+  }
+
+  /** One bad allergy record does not hold up a patient's medicines; the reply says it was left out. */
+  private readable(resources: Record<string, unknown>[]): IncomingAllergy[] {
+    return resources.flatMap((r) => {
+      try {
+        return [readAllergy(r)];
+      } catch (e) {
+        this.log.warn(`Allergy left out of an order: ${(e as Error).message}`);
+        return [];
+      }
+    });
   }
 
   /** The PharmTrack line for a CliniTrack MedicationRequest. Missing structure falls back to the drug master. */

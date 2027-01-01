@@ -62,6 +62,13 @@ describe('runSafetyChecks', () => {
     expect(alerts[0]).toMatchObject({ type: 'ALLERGY', severity: 'HARD_STOP', key: 'ALLERGY:a1:HPT-AMX' });
   });
 
+  it('checks every ATC group of a class allergy', () => {
+    const p = patient({
+      allergies: [{ id: 'a1', agentType: 'DRUG_CLASS', atcPrefix: 'M01A', atcPrefixes: ['M01A', 'J01CA'], agentText: 'Two groups', severity: 'SEVERE', verificationStatus: 'CONFIRMED' }],
+    });
+    expect(runSafetyChecks(p, [item(amoxicillin)], rules)).toEqual([expect.objectContaining({ type: 'ALLERGY', severity: 'HARD_STOP' })]);
+  });
+
   it('downgrades an unconfirmed allergy to a warning and ignores refuted ones', () => {
     const p = patient({
       allergies: [
