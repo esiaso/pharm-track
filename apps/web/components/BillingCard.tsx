@@ -46,7 +46,7 @@ export function BillingCard({ billing, loading, error, otc, cashierTicket, itemN
           </table>
         </div>
       )}
-      {due > 0 && <p style={{ margin: 0 }}><strong>{kes(due)}</strong> to pay at the cashier{cashierTicket ? <> with ticket <strong>{cashierTicket}</strong></> : ''}.{otc ? ' This page shows the payment as soon as the cashier takes it.' : ''}</p>}
+      {due > 0 && <p style={{ margin: 0 }}><strong>{kes(due)}</strong> to pay at the cashier{cashierTicket ? <> with ticket <strong>{cashierTicket}</strong></> : ''}.{otc ? ' This page updates by itself once it is paid.' : ''}</p>}
       {receipts.length > 0 && <p className="small muted" style={{ margin: 0 }}>{receipts.map((r) => `${r.number ? `Receipt ${r.number}` : 'Payment'}, ${r.method.replace(/_/g, ' ').toLowerCase()}, ${dateTime(r.at)}`).join(' · ')}</p>}
     </section>
   );
