@@ -134,6 +134,12 @@ CliniTrack applies pricing rules and schemes (cash, insurance, SHA), invoices an
 claims. `fillType`/`fillSequence` let it apply refill rules (e.g. SHA chronic-care
 refills). It returns a `reference` or later calls `POST /dispensing/billing-status`.
 
+`billingCheck` (optional) is what the pharmacist saw of the bill just before the hand-over: `checkedAt`,
+`checkedBy`, `reason` and the `state` of each line. It comes from `POST /integrations/pharmtrack/billing-checks`;
+`customers` and `otc-sales` under the same path serve over-the-counter sales. The bodies are those in
+[clinitrack-synergyone.md](clinitrack-synergyone.md#billing-before-dispensing-and-over-the-counter-sales).
+A CliniTrack that answers 404 to them is taken as not having them.
+
 ## C. SHA / DHA reporting
 
 PharmTrack does not submit to SHA or DHA. CliniTrack does, using the ATC and HPT

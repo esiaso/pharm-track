@@ -248,7 +248,21 @@ export interface DispenseReply {
   note?: string;
   /** A refill of the line: sent as MedicationDispense.type RF, so CliniTrack bills it as a further supply. */
   refill?: boolean;
+  /** What the pharmacist saw of the bill before handing it over. */
+  billing?: { state: string; checkedAt: string; checkedBy: string; reason?: string };
 }
+
+/** CliniTrack keeps this with the bill (Billing > Pharmacy billing). */
+export const BILLING_CONFIRMATION_EXT = 'https://pharmtrack.synergyone.ke/fhir/StructureDefinition/billing-confirmation';
+const billingConfirmation = (b: NonNullable<DispenseReply['billing']>) => ({
+  url: BILLING_CONFIRMATION_EXT,
+  extension: [
+    { url: 'state', valueCode: b.state },
+    { url: 'checkedAt', valueDateTime: b.checkedAt },
+    { url: 'checkedBy', valueString: b.checkedBy },
+    ...(b.reason ? [{ url: 'reason', valueString: b.reason }] : []),
+  ],
+});
 
 function medication(m: DispenseReply['medication'], batch?: { lotNumber?: string; expirationDate?: string }) {
   return {
@@ -272,6 +286,7 @@ const REFILL_TYPE = { coding: [{ system: 'http://terminology.hl7.org/CodeSystem/
 export function dispensedResource(d: DispenseReply) {
   return {
     resourceType: 'MedicationDispense',
+    ...(d.billing ? { extension: [billingConfirmation(d.billing)] } : {}),
     status: 'completed',
     ...(d.refill ? { type: REFILL_TYPE } : {}),
     contained: [medication(d.medication, { lotNumber: d.batchNumber, expirationDate: d.expiryDate })],

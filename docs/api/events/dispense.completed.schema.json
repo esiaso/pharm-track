@@ -132,6 +132,60 @@
         ],
         "additionalProperties": false
       }
+    },
+    "billingCheck": {
+      "type": "object",
+      "description": "What the pharmacist saw of the bill in CliniTrack just before handing over. Left out when CliniTrack has no billing check.",
+      "properties": {
+        "checkedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "checkedBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Why it was dispensed although a line was not clear."
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "state": {
+                "type": "string",
+                "minLength": 1
+              },
+              "clear": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "ref",
+              "state",
+              "clear"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "checkedAt",
+        "checkedBy",
+        "reason",
+        "items"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [

@@ -78,6 +78,12 @@ export function facilityFor(code: string, env: NodeJS.ProcessEnv = process.env):
   return typeof v === 'string' && v ? v : (facilityByHmisCode(code)?.id ?? code);
 }
 
+/** CliniTrack's code for a PharmTrack facility: the other way round from facilityFor. */
+export function facilityCodeFor(facilityId: string, env: NodeJS.ProcessEnv = process.env): string {
+  const listed = Object.entries(json('CLINITRACK_FACILITIES', env.CLINITRACK_FACILITIES)).find(([, id]) => id === facilityId)?.[0];
+  return listed ?? registeredFacility(facilityId)?.hmisFacilityCode ?? facilityId;
+}
+
 /** The store for a facility and MedicationRequest category, or null when none is configured. */
 export function storeFor(facilityId: string, category: string, env: NodeJS.ProcessEnv = process.env): string | null {
   const map = json('CLINITRACK_STORES', env.CLINITRACK_STORES);

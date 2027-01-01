@@ -75,6 +75,13 @@ export class DispensingController {
     return this.service.stockForOrder(id, actor);
   }
 
+  /** Live billing in CliniTrack of each medicine still to be dispensed on the order: paid, covered, not paid… */
+  @Get('orders/:id/billing')
+  @Roles(...PHARMACY)
+  orderBilling(@Param('id') id: string, @CurrentActor() actor: Actor) {
+    return this.service.billingForOrder(id, actor);
+  }
+
   @Post('orders/:id/start-verification')
   @HttpCode(200)
   @Roles(Role.PHARMACIST)

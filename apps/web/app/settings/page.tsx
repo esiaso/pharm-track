@@ -8,7 +8,7 @@ import { dateTime } from '../../lib/format';
 import { hasRole, useSession } from '../../lib/session';
 import type { QueueSettings } from '../../lib/types';
 
-type Profile = { facilityId: string; name: string; phone: string | null; allowHardStopOverride: boolean; allergyGrading: 'CONFIRMED_SEVERE' | 'ANY_MATCH'; updatedAt: string } | null;
+type Profile = { facilityId: string; name: string; phone: string | null; allowHardStopOverride: boolean; allergyGrading: 'CONFIRMED_SEVERE' | 'ANY_MATCH'; billingRule: 'REQUIRE_REASON' | 'BLOCK' | 'SHOW'; updatedAt: string } | null;
 type Template = {
   purpose: string;
   language: 'en' | 'sw';
@@ -71,6 +71,7 @@ export default function SettingsPage() {
       </div>
       <ProfileCard fid={fid} profile={profile.data} error={profile.error} admin={admin} onSaved={(p) => profile.setData(p)} />
       <SafetyPolicyCard fid={fid} profile={profile.data} admin={admin} onSaved={(p) => profile.setData(p)} />
+      <BillingRuleCard fid={fid} profile={profile.data} admin={admin} onSaved={(p) => profile.setData(p)} />
       <QueueCard fid={fid} admin={admin} />
       <SmsSection fid={fid} data={templates.data} error={templates.error} admin={admin} facility={facility} reload={templates.reload} />
     </section>
@@ -169,6 +170,42 @@ function SafetyPolicyCard({ fid, profile, admin, onSaved }: { fid: string; profi
       <p className="small muted" style={{ margin: 0 }}>
         A drug in a class that may cross-react always gives a warning. CliniTrack follows this choice once it loads the next knowledge release.
       </p>
+      {!profile && <p className="small muted" style={{ margin: 0 }}>Save the facility profile first.</p>}
+    </div>
+  );
+}
+
+/** What happens at dispensing when CliniTrack does not show a prescription's billing as clear. */
+function BillingRuleCard({ fid, profile, admin, onSaved }: { fid: string; profile: Profile; admin: boolean; onSaved: (p: Profile) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  async function save(billingRule: string) {
+    if (!profile) return;
+    setBusy(true);
+    setErr(null);
+    try {
+      onSaved(await api<Profile>(`/facilities/${encodeURIComponent(fid)}/profile`, { method: 'PUT', body: { name: profile.name, phone: profile.phone ?? undefined, billingRule } }));
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="card stack">
+      <h3>Billing before dispensing</h3>
+      <p className="small muted" style={{ margin: 0 }}>
+        PharmTrack asks CliniTrack whether a medicine is paid or covered before it is handed over. Over-the-counter sales always have to be paid first.
+      </p>
+      <ErrorBox error={err} />
+      <label className="stack small" style={{ gap: 4 }}>
+        <span>When a prescription is not paid or covered</span>
+        <select value={profile?.billingRule ?? 'REQUIRE_REASON'} disabled={!admin || !profile || busy} onChange={(e) => void save(e.target.value)}>
+          <option value="REQUIRE_REASON">Ask for a reason, and keep it with the bill</option>
+          <option value="BLOCK">Do not dispense, except emergencies (STAT) with a reason</option>
+          <option value="SHOW">Show it only</option>
+        </select>
+      </label>
       {!profile && <p className="small muted" style={{ margin: 0 }}>Save the facility profile first.</p>}
     </div>
   );

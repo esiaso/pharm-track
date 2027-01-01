@@ -1018,6 +1018,15 @@
             }
           },
           {
+            "name": "overTheCounter",
+            "required": false,
+            "in": "query",
+            "description": "Only medicines that may be sold over the counter.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "limit",
             "required": false,
             "in": "query",
@@ -2719,6 +2728,37 @@
         ]
       }
     },
+    "/api/v1/dispensing/orders/{id}/billing": {
+      "get": {
+        "operationId": "DispensingController_orderBilling",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Live billing in CliniTrack of each medicine still to be dispensed on the order: paid, covered, not paid…",
+        "tags": [
+          "dispensing"
+        ]
+      }
+    },
     "/api/v1/dispensing/orders/{id}/start-verification": {
       "post": {
         "operationId": "DispensingController_start",
@@ -3129,6 +3169,100 @@
         },
         "tags": [
           "dispensing"
+        ]
+      }
+    },
+    "/api/v1/otc/customers": {
+      "get": {
+        "operationId": "OtcController_customers",
+        "parameters": [
+          {
+            "name": "facilityId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "maxLength": 60,
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "description": "A whole file number or phone number.",
+            "schema": {
+              "minLength": 4,
+              "maxLength": 40,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Customers CliniTrack has on file, by their whole file number or phone number.",
+        "tags": [
+          "over-the-counter"
+        ]
+      }
+    },
+    "/api/v1/otc/sales": {
+      "post": {
+        "operationId": "OtcController_sell",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SellDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Bills the medicines in CliniTrack and queues them for dispensing. The same saleId never sells twice.",
+        "tags": [
+          "over-the-counter"
+        ]
+      },
+      "get": {
+        "operationId": "OtcController_list",
+        "parameters": [
+          {
+            "name": "storeId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "maxLength": 60,
+              "type": "string"
+            }
+          },
+          {
+            "name": "date",
+            "required": false,
+            "in": "query",
+            "description": "YYYY-MM-DD in Kenya; default today.",
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "A day's sales at a pharmacy, with what is still to pay on each.",
+        "tags": [
+          "over-the-counter"
         ]
       }
     },
@@ -5084,6 +5218,10 @@
           },
           "substitutionGroupId": {
             "type": "string"
+          },
+          "overTheCounter": {
+            "type": "boolean",
+            "description": "May be sold over the counter, without a prescription."
           }
         },
         "required": [
@@ -5177,6 +5315,10 @@
           "substitutionGroupId": {
             "type": "string",
             "nullable": true
+          },
+          "overTheCounter": {
+            "type": "boolean",
+            "description": "May be sold over the counter, without a prescription."
           },
           "reason": {
             "type": "string",
@@ -5936,6 +6078,15 @@
               "CONFIRMED_SEVERE",
               "ANY_MATCH"
             ]
+          },
+          "billingRule": {
+            "type": "string",
+            "description": "When CliniTrack does not show a prescription's billing as clear: REQUIRE_REASON (default), BLOCK, or SHOW it only.",
+            "enum": [
+              "REQUIRE_REASON",
+              "BLOCK",
+              "SHOW"
+            ]
           }
         },
         "required": [
@@ -6082,6 +6233,12 @@
           "priceListCode": {
             "type": "string",
             "description": "Price list CliniTrack should bill against (e.g. SHA). Defaults to DEFAULT."
+          },
+          "billingReason": {
+            "type": "string",
+            "description": "Why it is handed over although CliniTrack does not show the billing as clear. CliniTrack keeps it with the bill.",
+            "minLength": 5,
+            "maxLength": 300
           }
         },
         "required": [
@@ -6260,6 +6417,144 @@
         },
         "required": [
           "lines"
+        ]
+      },
+      "NewCustomerDto": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "lastName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "sex": {
+            "type": "string",
+            "enum": [
+              "MALE",
+              "FEMALE",
+              "INTERSEX",
+              "UNKNOWN"
+            ]
+          },
+          "dateOfBirth": {
+            "type": "string"
+          },
+          "ageYears": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 120
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "confirmNotDuplicate": {
+            "type": "boolean",
+            "description": "The possible duplicates CliniTrack listed were looked at, and this is someone else."
+          }
+        },
+        "required": [
+          "firstName",
+          "lastName",
+          "sex"
+        ]
+      },
+      "SaleItemDto": {
+        "type": "object",
+        "properties": {
+          "hptCode": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "quantity": {
+            "type": "number",
+            "description": "In units of issue.",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "dose": {
+            "type": "number",
+            "minimum": 1
+          },
+          "doseUnit": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "frequency": {
+            "type": "string",
+            "description": "OD, BD, TDS, QDS, Q8H, PRN…",
+            "minLength": 1,
+            "maxLength": 30
+          },
+          "durationDays": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 90
+          },
+          "instructions": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "hptCode",
+          "quantity",
+          "dose",
+          "doseUnit",
+          "frequency",
+          "durationDays"
+        ]
+      },
+      "SellDto": {
+        "type": "object",
+        "properties": {
+          "saleId": {
+            "type": "string",
+            "description": "Made by the caller and kept until the sale succeeds: sending it again never sells twice.",
+            "format": "uuid"
+          },
+          "facilityId": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "storeId": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "patientId": {
+            "type": "string",
+            "description": "A customer CliniTrack has on file, or the details of a new one.",
+            "format": "uuid"
+          },
+          "newCustomer": {
+            "$ref": "#/components/schemas/NewCustomerDto"
+          },
+          "pregnant": {
+            "type": "boolean"
+          },
+          "lactating": {
+            "type": "boolean"
+          },
+          "items": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaleItemDto"
+            }
+          }
+        },
+        "required": [
+          "saleId",
+          "facilityId",
+          "storeId",
+          "items"
         ]
       },
       "AdrBatchDto": {

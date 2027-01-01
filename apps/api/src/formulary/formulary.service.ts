@@ -21,6 +21,7 @@ export class FormularyService {
   // ── Drug master ───────────────────────────────────────────────────────────
 
   async createDrug(dto: CreateDrugDto, actor: Actor): Promise<Drug> {
+    assertSellable(dto.overTheCounter, dto.controlledSchedule);
     const hptCode = normaliseHpt(dto.hptCode);
     const atcCode = normaliseAtc(dto.atcCode);
     await this.assertCodes(this.prisma, atcCode, hptCode);
@@ -39,6 +40,7 @@ export class FormularyService {
   async updateDrug(id: string, dto: UpdateDrugDto, actor: Actor): Promise<Drug> {
     const { reason, ...changes } = dto;
     const before = await this.getDrug(id);
+    assertSellable(changes.overTheCounter ?? before.overTheCounter, changes.controlledSchedule ?? before.controlledSchedule);
     if (changes.atcCode) {
       changes.atcCode = normaliseAtc(changes.atcCode);
       await this.assertCodes(this.prisma, changes.atcCode, before.hptCode);
@@ -97,6 +99,7 @@ export class FormularyService {
     const upper = term.toUpperCase();
     const where: Prisma.DrugWhereInput = {
       ...(q.includeInactive ? {} : { formularyStatus: { not: 'DISCONTINUED' } }),
+      ...(q.overTheCounter ? { overTheCounter: true, controlledSchedule: 'NONE', formularyStatus: 'ACTIVE' } : {}),
       ...(term
         ? {
             OR: [
@@ -299,6 +302,11 @@ export class FormularyService {
       version: drug.version,
     });
   }
+}
+
+/** Controlled drugs always need a prescription. */
+function assertSellable(overTheCounter: boolean | undefined, schedule: string | undefined) {
+  if (overTheCounter && schedule && schedule !== 'NONE') throw new BadRequestException('A controlled drug cannot be sold over the counter.');
 }
 
 function snapshot(drug: Drug): Prisma.InputJsonValue {

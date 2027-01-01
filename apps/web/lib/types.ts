@@ -19,6 +19,8 @@ export interface Drug {
   pregnancyRisk: string;
   lactationRisk: string;
   substitutionGroupId: string | null;
+  /** May be sold without a prescription. */
+  overTheCounter: boolean;
   version: number;
   facilityStatus?: string | null;
   /** SupplyTrack's item codes of this drug. */
@@ -116,9 +118,42 @@ export interface DispenseOrder {
     status: string;
     signedAt: string;
     clinicalContext: Record<string, unknown> | null;
+    channel: 'PRESCRIBED' | 'OTC';
+    orderNumber: string | null;
+    cashierTicket: string | null;
     items: PrescriptionItem[];
   };
   lines: DispenseLine[];
+  billingChecks: { id: string; outcome: string; reason: string | null; checkedBy: string; checkedByName: string | null; checkedAt: string }[];
+}
+
+export interface Receipt {
+  number: string | null;
+  method: string;
+  at: string;
+}
+
+/** Live billing in CliniTrack of what is left to dispense (GET /dispensing/orders/:id/billing). */
+export interface OrderBilling {
+  outcome: 'CLEAR' | 'NOT_CLEAR' | 'UNKNOWN' | 'NOT_SUPPORTED';
+  checkedAt: string;
+  rule: 'REQUIRE_REASON' | 'BLOCK' | 'SHOW';
+  reasonAllowed: boolean;
+  lines: { prescriptionItemId: string; state: string; clear: boolean; message: string; patientKes: number; dueKes: number; receipts: Receipt[] }[];
+}
+
+/** A medicine sale without a prescription (GET /otc/sales). */
+export interface OtcSale {
+  saleId: string;
+  dispenseOrderId: string | null;
+  status: string;
+  orderNumber: string | null;
+  cashierTicket: string | null;
+  soldAt: string;
+  patientId: string;
+  patient?: Patient | null;
+  items: { id: string; name: string; quantity: number; unitOfIssue: string }[];
+  billing: { paid: boolean; patientKes: number; dueKes: number; unpriced: boolean; receipts: Receipt[] } | null;
 }
 
 /** Live SupplyTrack stock of a medicine in the order's store (GET /dispensing/orders/:id/stock). */
@@ -174,7 +209,7 @@ export interface QueueOrder {
   priority: string;
   status: string;
   createdAt: string;
-  prescription: { patientId: string; patient?: Patient | null; externalId: string; prescriberId: string; queueTokenNumber?: string | null };
+  prescription: { patientId: string; patient?: Patient | null; externalId: string; prescriberId: string; queueTokenNumber?: string | null; channel?: 'PRESCRIBED' | 'OTC'; orderNumber?: string | null };
 }
 
 /** An open fill a Marezi token is matched to. */

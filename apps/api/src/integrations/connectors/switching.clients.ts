@@ -16,8 +16,21 @@ export class SwitchingClinitrackClient extends ClinitrackClient {
     this.synergy = new SynergyClinitrackClient(prisma);
   }
 
+  private get now(): ClinitrackClient {
+    return currentConnection('CLINITRACK').protocol === 'synergyone' ? this.synergy : this.v1;
+  }
+
   deliverEvent(type: string, payload: unknown, idempotencyKey: string) {
-    return (currentConnection('CLINITRACK').protocol === 'synergyone' ? this.synergy : this.v1).deliverEvent(type, payload, idempotencyKey);
+    return this.now.deliverEvent(type, payload, idempotencyKey);
+  }
+  billing(refs: string[]) {
+    return this.now.billing(refs);
+  }
+  customers(facilityCode: string, q: string) {
+    return this.now.customers(facilityCode, q);
+  }
+  sell(sale: Parameters<ClinitrackClient['sell']>[0]) {
+    return this.now.sell(sale);
   }
 }
 

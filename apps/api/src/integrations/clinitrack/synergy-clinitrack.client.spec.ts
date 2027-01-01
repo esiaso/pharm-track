@@ -37,6 +37,17 @@ describe('SynergyClinitrackClient', () => {
     expect(sent[0].resource.note[0].text).toMatch(/LATE \(10/);
   });
 
+  it('carries what the pharmacist saw of the bill, with the reason only when the line was not clear', async () => {
+    const check = (clear: boolean) => ({ ...payload, billingCheck: { checkedAt: '2026-11-29T07:59:00Z', checkedBy: 'Akinyi', reason: 'Pays on discharge', items: [{ ref: 'ct-item-1', state: clear ? 'PAID' : 'UNPAID', clear }] } });
+    await new SynergyClinitrackClient(prisma()).deliverEvent('dispense.completed', check(false), 'k1');
+    await new SynergyClinitrackClient(prisma()).deliverEvent('dispense.completed', check(true), 'k2');
+    const at = [{ url: 'checkedAt', valueDateTime: '2026-11-29T07:59:00Z' }, { url: 'checkedBy', valueString: 'Akinyi' }];
+    expect(sent[0].resource.extension).toEqual([
+      { url: 'https://pharmtrack.synergyone.ke/fhir/StructureDefinition/billing-confirmation', extension: [{ url: 'state', valueCode: 'UNPAID' }, ...at, { url: 'reason', valueString: 'Pays on discharge' }] },
+    ]);
+    expect(sent[1].resource.extension[0].extension).toEqual([{ url: 'state', valueCode: 'PAID' }, ...at]);
+  });
+
   it('bills every line it can when CliniTrack refuses one, then fails with the refused line only', async () => {
     global.fetch = (async (_url: string, init: RequestInit) => {
       const body = JSON.parse(String(init.body));

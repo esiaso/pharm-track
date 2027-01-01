@@ -63,6 +63,7 @@ export default function DrugPage() {
             ['Pack', `${d.packSize} × ${d.unitOfIssue.toLowerCase()}`],
             ['Status', <Badge key="s" value={d.formularyStatus} />],
             ['Controlled', d.controlledSchedule === 'NONE' ? 'No' : label(d.controlledSchedule)],
+            ['Over the counter', d.overTheCounter ? 'May be sold without a prescription' : 'Needs a prescription'],
             ['Pregnancy', label(d.pregnancyRisk)],
             ['Lactation', label(d.lactationRisk)],
             ['Version', String(d.version)],
@@ -83,6 +84,7 @@ export default function DrugPage() {
                 pregnancyRisk: f.pregnancyRisk,
                 lactationRisk: f.lactationRisk,
                 brandNames: f.brandNames.split(',').map((s) => s.trim()).filter(Boolean),
+                overTheCounter: d.controlledSchedule === 'NONE' ? f.overTheCounter === 'on' : undefined,
                 reason: f.reason,
               }, 'PATCH', 'Saved as a new version and sent to CliniTrack.');
             }}
@@ -92,6 +94,12 @@ export default function DrugPage() {
             <Field label="Suite status">
               <select name="formularyStatus" defaultValue={d.formularyStatus}>{STATUSES.map((s) => <option key={s} value={s}>{label(s)}</option>)}</select>
             </Field>
+            {d.controlledSchedule === 'NONE' && (
+              <label className="row small">
+                <input key={String(d.overTheCounter)} type="checkbox" name="overTheCounter" defaultChecked={d.overTheCounter} />
+                May be sold over the counter, without a prescription
+              </label>
+            )}
             <div className="row">
               <Field label="Pregnancy risk"><select name="pregnancyRisk" defaultValue={d.pregnancyRisk}>{RISKS.map((s) => <option key={s} value={s}>{label(s)}</option>)}</select></Field>
               <Field label="Lactation risk"><select name="lactationRisk" defaultValue={d.lactationRisk}>{RISKS.map((s) => <option key={s} value={s}>{label(s)}</option>)}</select></Field>

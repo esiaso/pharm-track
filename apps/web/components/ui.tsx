@@ -14,6 +14,7 @@ const TONE: Record<string, string> = {
   QUEUED: 'info', SENT: 'ok', DELIVERED: 'ok', FAILED: 'danger', SKIPPED_NO_CONSENT: 'neutral',
   BILLED: 'ok', REVERSED: 'neutral', CONFIRMED: 'danger', UNCONFIRMED: 'warn', REFUTED: 'neutral',
   IN_FORMULARY: 'ok', INCOMPLETE: 'warn', UNMATCHED: 'danger', LEFT_OUT: 'neutral', INACTIVE: 'neutral',
+  PAID: 'ok', COVERED: 'ok', ON_ACCOUNT: 'ok', BILLED_ON_DISPENSE: 'info', UNPAID: 'danger', UNPRICED: 'warn', PREAUTH: 'warn', NOT_BILLED: 'warn', UNKNOWN: 'warn',
   SEVERE: 'danger', LIFE_THREATENING: 'danger', MODERATE: 'warn', MILD: 'info',
 };
 

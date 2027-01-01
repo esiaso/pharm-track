@@ -2,14 +2,15 @@
 
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { BillingCard } from '../../../components/BillingCard';
 import { patientLine } from '../../../components/PatientName';
 import { HARD_STOP_REASON_MIN, SafetyAlerts } from '../../../components/SafetyAlerts';
 import { Badge, Dl, Empty, ErrorBox, Field } from '../../../components/ui';
 import { api, ApiError, download, useApi } from '../../../lib/api';
 import { date, dateTime, label, n } from '../../../lib/format';
 import { useSession } from '../../../lib/session';
-import type { Alert, DispenseOrder, Drug, OrderStock, PrescriptionItem, StockOption } from '../../../lib/types';
+import type { Alert, DispenseOrder, Drug, OrderBilling, OrderStock, PrescriptionItem, StockOption } from '../../../lib/types';
 
 type Blocked = { blocking: Alert[]; unacknowledged: Alert[]; overridable: string[] };
 
@@ -18,6 +19,16 @@ export default function OrderPage() {
   const { data: order, error, reload } = useApi<DispenseOrder>(`/dispensing/orders/${id}`);
   const toFill = !!order && ['PENDING', 'IN_VERIFICATION', 'VERIFIED', 'PARTIALLY_DISPENSED'].includes(order.status);
   const stock = useApi<OrderStock>(toFill ? `/dispensing/orders/${id}/stock` : null);
+  const bill = useApi<OrderBilling>(toFill ? `/dispensing/orders/${id}/billing` : null);
+  const otc = order?.prescription.channel === 'OTC';
+  // A sale waits for its payment: look again by itself while this page is in front.
+  const waiting = otc && toFill && bill.data?.outcome !== 'CLEAR';
+  const checkBill = bill.reload;
+  useEffect(() => {
+    if (!waiting) return;
+    const t = setInterval(() => document.visibilityState === 'visible' && void checkBill(), 15_000);
+    return () => clearInterval(t);
+  }, [waiting, checkBill]);
   const [actionError, setActionError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -48,6 +59,7 @@ export default function OrderPage() {
       setNotice(done);
       await reload();
       void stock.reload();
+      void bill.reload();
     } catch (e) {
       setActionError((e as Error).message);
     }
@@ -59,7 +71,7 @@ export default function OrderPage() {
         <div>
           <Link href="/dispensing" className="small">← Dispensing queue</Link>
           <h1>
-            {patientLine(rx)} · {order.kind === 'REFILL' ? `Refill ${order.fillSequence}` : 'First fill'}
+            {patientLine(rx)} · {otc ? 'Over-the-counter sale' : order.kind === 'REFILL' ? `Refill ${order.fillSequence}` : 'First fill'}
           </h1>
         </div>
         <span className="spacer" />
@@ -69,10 +81,19 @@ export default function OrderPage() {
       <div className="card">
         <Dl
           items={[
-            ['Prescription', <span className="mono" key="x">{rx.externalId}</span>],
-            ['Prescriber', rx.prescriberId],
-            ['Signed', dateTime(rx.signedAt)],
-            ['Encounter', rx.encounterId],
+            ...(otc
+              ? ([
+                  ['Order in CliniTrack', <span className="mono" key="x">{rx.orderNumber}</span>],
+                  ['Cashier ticket', rx.cashierTicket ?? '–'],
+                  ['Sold by', rx.prescriberId],
+                  ['Sold', dateTime(rx.signedAt)],
+                ] as [string, React.ReactNode][])
+              : ([
+                  ['Prescription', <span className="mono" key="x">{rx.externalId}</span>],
+                  ['Prescriber', rx.prescriberId],
+                  ['Signed', dateTime(rx.signedAt)],
+                  ['Encounter', rx.encounterId],
+                ] as [string, React.ReactNode][])),
             ['Store', order.storeId],
             ['Age', ctx.ageMonths != null ? `${Math.floor(ctx.ageMonths / 12)} y` : '–'],
             ['Weight', ctx.weightKg != null ? `${ctx.weightKg} kg` : '–'],
@@ -87,6 +108,8 @@ export default function OrderPage() {
 
       <ErrorBox error={actionError} />
       {notice && <div className="notice">{notice}</div>}
+
+      {toFill && <BillingCard billing={bill.data} loading={bill.loading} error={bill.error} otc={otc} cashierTicket={rx.cashierTicket} itemName={itemName} onCheck={() => void bill.reload()} />}
 
       <div className="row">
         <h2>Items</h2>
@@ -110,10 +133,13 @@ export default function OrderPage() {
       )}
 
       {(order.status === 'VERIFIED' || order.status === 'PARTIALLY_DISPENSED') && (
-        <DispensePanel order={order} items={items} dispensedFor={dispensedFor} stockOf={(itemId) => (stock.error ? undefined : stockOf(itemId))} onDone={(msg) => run(async () => {}, msg)} />
+        <DispensePanel order={order} items={items} dispensedFor={dispensedFor} stockOf={(itemId) => (stock.error ? undefined : stockOf(itemId))} billing={bill.data} onBillingRefused={() => void bill.reload()} onDone={(msg) => run(async () => {}, msg)} />
       )}
 
       <h2>Dispensed</h2>
+      {order.billingChecks.filter((c) => c.reason).map((c) => (
+        <p key={c.id} className="small muted">Dispensed before the billing was clear, by {c.checkedByName ?? c.checkedBy} on {dateTime(c.checkedAt)}: “{c.reason}”</p>
+      ))}
       <DispensedLines order={order} onChanged={(msg) => run(async () => {}, msg)} />
 
       {order.lines.length > 0 && <ZebraLabels orderId={id} storeId={order.storeId} onDone={(msg) => setNotice(msg)} onError={setActionError} />}
@@ -280,12 +306,16 @@ function DispensePanel({
   items,
   dispensedFor,
   stockOf,
+  billing,
+  onBillingRefused,
   onDone,
 }: {
   order: DispenseOrder;
   items: PrescriptionItem[];
   dispensedFor: (id: string) => number;
   stockOf: (id: string) => StockOption[] | undefined;
+  billing: OrderBilling | null;
+  onBillingRefused: () => void;
   onDone: (msg: string) => void;
 }) {
   const open = items.filter((i) => n(i.quantity) - dispensedFor(i.id) > 0);
@@ -309,6 +339,11 @@ function DispensePanel({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [key] = useState(() => crypto.randomUUID());
+  const [billingReason, setBillingReason] = useState('');
+  const otc = order.prescription.channel === 'OTC';
+  const notClear = billing && billing.outcome !== 'NOT_SUPPORTED' && (otc || billing.rule !== 'SHOW') ? billing.lines.filter((l) => !l.clear && forms[l.prescriptionItemId]?.include) : [];
+  const needsReason = notClear.length > 0 && billing!.reasonAllowed;
+  const stopped = notClear.length > 0 && !billing!.reasonAllowed;
   const set = (id: string, patch: Partial<LineForm>) => setForms({ ...forms, [id]: { ...forms[id]!, ...patch } });
 
   async function submit() {
@@ -330,9 +365,10 @@ function DispensePanel({
           };
         });
       if (lines.length === 0) throw new Error('Choose at least one item to dispense.');
-      await api(`/dispensing/orders/${order.id}/dispense`, { body: { lines, priceListCode }, idempotencyKey: key });
+      await api(`/dispensing/orders/${order.id}/dispense`, { body: { lines, priceListCode, ...(needsReason ? { billingReason: billingReason.trim() } : {}) }, idempotencyKey: key });
       onDone('Dispensed. Stock deduction and billing are on their way to SupplyTrack and CliniTrack.');
     } catch (e) {
+      if (e instanceof ApiError && e.body?.code === 'BILLING_NOT_CLEARED') onBillingRefused();
       setError((e as Error).message);
     } finally {
       setBusy(false);
@@ -346,25 +382,36 @@ function DispensePanel({
       <p className="muted small">Batches are picked earliest-expiry-first from SupplyTrack. Leave an item unticked to dispense it later.</p>
       <ErrorBox error={error} />
       {open.map((i) => (
-        <DispenseItemForm key={i.id} item={i} remaining={n(i.quantity) - dispensedFor(i.id)} form={forms[i.id]!} stock={stockOf(i.id)} onChange={(p) => set(i.id, p)} />
+        <DispenseItemForm key={i.id} item={i} remaining={n(i.quantity) - dispensedFor(i.id)} form={forms[i.id]!} whole={otc} stock={stockOf(i.id)} onChange={(p) => set(i.id, p)} />
       ))}
+      {needsReason && (
+        <div className="alert warn stack">
+          <span>{billing!.outcome === 'UNKNOWN' ? 'The billing could not be checked.' : 'The billing of a ticked medicine is not clear.'} CliniTrack keeps your name and this reason with the bill.</span>
+          <Field label="Reason for dispensing before the billing is clear">
+            <input value={billingReason} maxLength={300} onChange={(e) => setBillingReason(e.target.value)} />
+          </Field>
+        </div>
+      )}
+      {stopped && <div className="alert danger" role="status">{otc ? 'The customer pays first.' : 'This facility does not dispense until the billing is clear.'} Untick what is not paid, or send the {otc ? 'customer' : 'patient'} to the cashier.</div>}
       <div className="row">
-        <Field label="Bill against price list">
-          <select value={priceListCode} onChange={(e) => setPriceListCode(e.target.value)}>
-            <option value="DEFAULT">Default</option>
-            <option value="SHA">SHA</option>
-          </select>
-        </Field>
+        {!otc && (
+          <Field label="Bill against price list">
+            <select value={priceListCode} onChange={(e) => setPriceListCode(e.target.value)}>
+              <option value="DEFAULT">Default</option>
+              <option value="SHA">SHA</option>
+            </select>
+          </Field>
+        )}
         <span className="spacer" />
-        <button className="primary" onClick={submit} disabled={busy}>{busy ? 'Dispensing…' : 'Dispense'}</button>
+        <button className="primary" onClick={submit} disabled={busy || stopped || (needsReason && billingReason.trim().length < 5)}>{busy ? 'Dispensing…' : 'Dispense'}</button>
       </div>
     </div>
   );
 }
 
-function DispenseItemForm({ item, remaining, form, stock, onChange }: { item: PrescriptionItem; remaining: number; form: LineForm; stock?: StockOption[]; onChange: (p: Partial<LineForm>) => void }) {
+function DispenseItemForm({ item, remaining, form, whole, stock, onChange }: { item: PrescriptionItem; remaining: number; form: LineForm; whole: boolean; stock?: StockOption[]; onChange: (p: Partial<LineForm>) => void }) {
   const { session } = useSession();
-  const { data: subs } = useApi<Drug[]>(item.drug.substitutionGroupId ? `/formulary/drugs/${item.drugId}/substitutes` : null);
+  const { data: subs } = useApi<Drug[]>(item.drug.substitutionGroupId && !whole ? `/formulary/drugs/${item.drugId}/substitutes` : null);
   const controlled = item.drug.controlledSchedule !== 'NONE';
   const unit = item.drug.unitOfIssue.toLowerCase();
   const chosen = stock?.find((o) => (form.substituteHptCode ? o.hptCode === form.substituteHptCode : !o.substitute));
@@ -385,7 +432,7 @@ function DispenseItemForm({ item, remaining, form, stock, onChange }: { item: Pr
         <>
           <div className="row">
             <Field label="Quantity">
-              <input type="number" min={1} max={remaining} value={form.quantity} onChange={(e) => onChange({ quantity: e.target.value })} style={{ width: 100 }} />
+              <input type="number" min={1} max={remaining} value={form.quantity} readOnly={whole} title={whole ? 'Paid for, so handed over in full' : undefined} onChange={(e) => onChange({ quantity: e.target.value })} style={{ width: 100 }} />
             </Field>
             {subs && subs.length > 0 && (
               <Field label="Substitute">

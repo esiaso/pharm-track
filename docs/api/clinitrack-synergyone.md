@@ -69,6 +69,37 @@ is the outbox key plus the order item id, so a retry is a duplicate to CliniTrac
 | `allergy.recorded` | `allergy.recorded`: an allergy recorded in PharmTrack, or a change made here to any allergy, CliniTrack's included. Only for a patient CliniTrack has sent an order for |
 | `prescription.accepted`, `drug.upserted`, `price.updated`, `report.submitted` | not sent: CliniTrack has no message for them (marked delivered) |
 
+## Billing before dispensing, and over-the-counter sales
+
+Needs a CliniTrack with its pharmacy billing update. Update CliniTrack first: until then PharmTrack
+shows "CliniTrack does not share billing yet" and dispenses as before, and refuses over-the-counter sales.
+
+| Call (under `/integration/inbound/pharmtrack`) | When |
+| --- | --- |
+| `POST /billing-checks` `{items:[order item id]}` | The order screen opens, and again at every hand-over before stock is taken |
+| `POST /customers` `{facilityCode, q}` | A customer is looked up by whole file or phone number |
+| `POST /otc-sales` `{saleId, facilityCode, soldBy, patientId or newPatient, items}` | A sale is made. CliniTrack opens a walk-in visit, an order and the charges. The same `saleId` gives the same sale |
+
+What is not clear (`UNPAID`, `UNPRICED`, `PREAUTH`, `NOT_BILLED`, or no answer) follows the facility's rule
+(Settings, "Billing before dispensing"):
+
+| Rule | Prescriptions |
+| --- | --- |
+| `REQUIRE_REASON` (default) | Dispensed only with a reason |
+| `BLOCK` | Not dispensed. STAT orders, and any order while CliniTrack does not answer, go with a reason |
+| `SHOW` | Shown only |
+
+An over-the-counter sale always has to be paid, and each medicine is handed over in full. Cancelling the
+order cancels the bill. What was already paid stays as a credit for the cashier to refund.
+
+`medication.dispensed` carries the confirmation as the extension
+`https://pharmtrack.synergyone.ke/fhir/StructureDefinition/billing-confirmation` (`state`, `checkedAt`,
+`checkedBy`, `reason`). CliniTrack shows it under Billing > Pharmacy billing. Refills and top-ups are
+billed when they are handed over, so they show as `BILLED_ON_DISPENSE`.
+
+Only medicines marked "May be sold over the counter" on their formulary page can be sold, never
+controlled ones. Mark them before the first sale.
+
 ## Medicines for the formulary
 
 `GET {CLINITRACK_BASE_URL}/integration/inbound/pharmtrack/medicines`, with the same token, lists CliniTrack's medicines
