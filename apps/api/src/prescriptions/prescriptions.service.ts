@@ -10,6 +10,13 @@ import { PrismaService } from '../prisma/prisma.service';
 import { SafetyService } from '../safety/safety.service';
 import { CancelDto, SignedPrescriptionDto } from './prescriptions.dto';
 
+/** What marks a prescription as an over-the-counter sale, already billed in CliniTrack. */
+export interface OverTheCounterSale {
+  saleId: string;
+  orderNumber: string;
+  cashierTicket: string | null;
+}
+
 @Injectable()
 export class PrescriptionsService {
   constructor(
@@ -29,7 +36,7 @@ export class PrescriptionsService {
    * without overrides, and the pharmacist resolves them at verification, where
    * the same checks run again and block dispensing until each is dealt with.
    */
-  async receiveSigned(dto: SignedPrescriptionDto, actor: Actor, opts: { safety?: 'enforce' | 'record' } = {}) {
+  async receiveSigned(dto: SignedPrescriptionDto, actor: Actor, opts: { safety?: 'enforce' | 'record'; sale?: OverTheCounterSale } = {}) {
     const existing = await this.prisma.prescription.findUnique({ where: { externalId: dto.externalId }, include: this.include });
     if (existing) return { prescription: existing, duplicate: true };
 
@@ -62,6 +69,7 @@ export class PrescriptionsService {
             clinicalContext: JSON.parse(JSON.stringify(dto.context)) as Prisma.InputJsonValue,
             queueTokenId: dto.queue?.tokenId ?? null,
             queueTokenNumber: dto.queue?.tokenNumber ?? null,
+            ...(opts.sale ? { channel: 'OTC' as const, ...opts.sale } : {}),
           },
         });
         for (const l of lines) {
@@ -117,7 +125,7 @@ export class PrescriptionsService {
         await tx.dispenseOrder.create({
           data: { prescriptionId: rx.id, kind: 'INITIAL', fillSequence: 0, facilityId: dto.facilityId, storeId: dto.storeId, priority: dto.priority ?? 'ROUTINE' },
         });
-        await this.audit.log(tx, actor, 'prescription.receive', 'Prescription', rx.id, undefined, { externalId: dto.externalId, overrides: evaluation.overridden });
+        await this.audit.log(tx, actor, opts.sale ? 'otc.sale' : 'prescription.receive', 'Prescription', rx.id, undefined, { externalId: dto.externalId, overrides: evaluation.overridden });
         for (const o of evaluation.overridden.filter((x) => x.severity === 'HARD_STOP')) {
           await this.audit.log(tx, actor, 'safety.hard-stop-override', 'Prescription', rx.id, undefined, { alert: o.key, type: o.type, message: o.message, authorisedBy: o.authorisedBy, reason: o.reason });
         }

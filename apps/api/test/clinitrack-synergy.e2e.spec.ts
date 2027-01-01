@@ -60,6 +60,10 @@ run('CliniTrack companion protocol', () => {
     });
     global.fetch = (async (url: string, init: RequestInit) => {
       if (!String(url).startsWith('http://clinitrack.test')) return realFetch(url, init);
+      if (String(url).endsWith('/billing-checks')) {
+        const { items } = JSON.parse(String(init.body)) as { items: string[] };
+        return new Response(JSON.stringify({ items: items.map((id) => ({ id, state: 'PAID', clear: true, message: 'Paid', accountNumber: null, chargedKes: 1, patientKes: 1, dueKes: 0, payers: [], receipts: [] })) }), { status: 200 });
+      }
       sent.push({ url: String(url), headers: init.headers as Record<string, string>, body: JSON.parse(String(init.body)) });
       return new Response(JSON.stringify({ status: 'processed' }), { status: 200 });
     }) as typeof fetch;
@@ -168,6 +172,7 @@ run('CliniTrack companion protocol', () => {
     await app.get(OutboxService).dispatchDue();
 
     const dispensed = sent.filter((s) => s.body.type === 'medication.dispensed');
+    for (const s of dispensed) expect(s.body.resource.extension[0].extension[0]).toEqual({ url: 'state', valueCode: 'PAID' });
     expect(dispensed).toHaveLength(2);
     for (const s of dispensed) {
       expect(s.url).toBe('http://clinitrack.test/api/v1/integration/inbound/pharmtrack');

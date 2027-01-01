@@ -10,6 +10,8 @@ export function dateTime(v: string | null | undefined): string {
   return new Date(v).toLocaleString('en-KE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Nairobi' });
 }
 
+export const kes = (v: number) => `KES ${v.toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
 export const label = (s: string) => s.replace(/_/g, ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
 
 /** Recall classes arrive as e.g. "CLASS_II"; show "Class II". */

@@ -63,6 +63,8 @@ export class CreateDrugDto {
   @IsOptional() @IsEnum(ReproductiveRiskDto) pregnancyRisk?: ReproductiveRiskDto;
   @IsOptional() @IsEnum(ReproductiveRiskDto) lactationRisk?: ReproductiveRiskDto;
   @IsOptional() @IsString() substitutionGroupId?: string;
+  /** May be sold over the counter, without a prescription. */
+  @IsOptional() @IsBoolean() overTheCounter?: boolean;
 }
 
 export class UpdateDrugDto {
@@ -81,6 +83,8 @@ export class UpdateDrugDto {
   @IsOptional() @IsEnum(ReproductiveRiskDto) pregnancyRisk?: ReproductiveRiskDto;
   @IsOptional() @IsEnum(ReproductiveRiskDto) lactationRisk?: ReproductiveRiskDto;
   @IsOptional() @IsString() substitutionGroupId?: string | null;
+  /** May be sold over the counter, without a prescription. */
+  @IsOptional() @IsBoolean() overTheCounter?: boolean;
   /** Why the change was made; stored on the version snapshot. */
   @IsString() @MinLength(3) reason: string;
 }
@@ -127,5 +131,7 @@ export class SearchDrugsQuery {
   @IsOptional() @IsString() q?: string;
   @IsOptional() @IsString() facilityId?: string;
   @IsOptional() @Type(() => Boolean) @IsBoolean() includeInactive?: boolean;
+  /** Only medicines that may be sold over the counter. */
+  @IsOptional() @Type(() => Boolean) @IsBoolean() overTheCounter?: boolean;
   @IsOptional() @Type(() => Number) @IsInt() limit?: number;
 }

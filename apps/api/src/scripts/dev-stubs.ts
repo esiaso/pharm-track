@@ -157,6 +157,34 @@ async function mareziRelay(req: IncomingMessage, res: ServerResponse, url: URL, 
   return send(res, 200, path === 'complete' ? { completed: t.tokenId } : { held: t.tokenId, state: t.state });
 }
 
+// ── Stand-in for CliniTrack's billing of pharmacy lines and over-the-counter sales ──────
+const sales = new Map<string, { out: any; paid: boolean }>();
+const customers = [{ id: '7c0e5a52-5f0e-4a55-8a0e-1f6a5d0c9b01', fileNumber: 'F-000501', name: 'Baraka Mwangi', sex: 'MALE', dateOfBirth: '1988-04-12', phone: '0722000111' }];
+/** A line of a sale is unpaid until the stand-in cashier takes the money; a prescription line is paid, unless its ref says otherwise. */
+function billingOf(ref: string) {
+  const none = { accountNumber: 'INV-00042', chargedKes: 150, patientKes: 150, dueKes: 0, payers: [], receipts: [] as unknown[] };
+  const receipt = { number: 'RCT-00077', method: 'MPESA', at: new Date(Date.now() - 600_000).toISOString() };
+  const sale = [...sales.values()].find((x) => x.out.items.some((i: any) => i.id === ref));
+  if (sale ? !sale.paid : ref.startsWith('UNPAID')) return { ...none, state: 'UNPAID', clear: false, message: 'KES 150.00 to pay at the cashier', dueKes: 150 };
+  return { ...none, state: 'PAID', clear: true, message: 'Paid', receipts: [receipt] };
+}
+function sell(b: any) {
+  const before = sales.get(b.saleId);
+  if (before) return before.out;
+  let patient = customers.find((c) => c.id === b.patientId);
+  if (!patient) {
+    const n = b.newPatient;
+    patient = { id: randomUUID(), fileNumber: `F-${String(600 + customers.length).padStart(6, '0')}`, name: `${n.firstName} ${n.lastName}`, sex: n.sex, dateOfBirth: n.dateOfBirth ?? `${new Date().getFullYear() - n.ageYears}-01-01`, phone: n.phone ?? '' };
+    customers.push(patient);
+  }
+  const { phone: _phone, ...shown } = patient;
+  const num = String(sales.size + 1).padStart(5, '0');
+  const out: any = { saleId: b.saleId, order: { id: randomUUID(), number: `RX-${num}`, orderedAt: new Date().toISOString() }, visit: { id: randomUUID(), number: `V-${num}` }, patient: shown, cashierTicket: `C${num.slice(2)}`, items: b.items.map((i: any) => ({ id: randomUUID(), ref: i.ref, code: i.hptCode, name: i.name, hptCode: i.hptCode, quantity: i.quantity })) };
+  sales.set(b.saleId, { out, paid: false });
+  out.items = out.items.map((i: any) => ({ ...i, billing: billingOf(i.id) }));
+  return out;
+}
+
 let billSeq = 0;
 createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://x');
@@ -168,6 +196,23 @@ createServer(async (req, res) => {
     console.log(`[CliniTrack] ${ev.type}`, ev.type === 'dispense.completed' ? `${ev.payload.lines.length} line(s) → ${out.reference}` : '');
     if (key) seen.set(key, out);
     return send(res, 200, out);
+  }
+  const call = req.method === 'POST' && url.pathname.match(/^\/api\/v1\/integrations\/pharmtrack\/(billing-checks|customers|otc-sales)$/)?.[1];
+  if (call) {
+    const b = await body(req);
+    if (call === 'billing-checks') return send(res, 200, { checkedAt: new Date().toISOString(), items: b.items.map((id: string) => ({ id, ...billingOf(id) })) });
+    if (call === 'customers') return send(res, 200, { customers: customers.filter((c) => c.fileNumber.toLowerCase() === b.q.toLowerCase() || c.phone === b.q).map(({ phone: _p, ...c }) => c) });
+    const n = b.newPatient;
+    const same = n && !n.confirmNotDuplicate && !sales.has(b.saleId) ? customers.filter((c) => n.phone && c.phone === n.phone) : [];
+    if (same.length) return send(res, 409, { message: 'Possible duplicate', duplicates: same.map(({ phone: _p, ...c }) => ({ ...c, reason: 'Same phone number' })) });
+    return send(res, 200, sell(b));
+  }
+  // Test hook: the cashier takes the payment for a sale, by its order number.
+  if (req.method === 'POST' && url.pathname === '/api/v1/stand-in/cashier/pay') {
+    const b = await body(req);
+    const sale = [...sales.values()].find((x) => x.out.order.number === b.orderNumber);
+    if (sale) sale.paid = true;
+    return send(res, sale ? 200 : 404, {});
   }
   const relay = url.pathname.match(/^\/api\/v1\/integration\/eqms-relay\/pharmtrack\/([^/]+)\/(.+)$/);
   if (relay) return mareziRelay(req, res, url, relay[2]!);

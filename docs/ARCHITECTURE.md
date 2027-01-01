@@ -92,6 +92,12 @@ sequenceDiagram
 Returns send `stock.return` to SupplyTrack and `dispense.returned` to CliniTrack
 so the bill is reversed.
 
+Before anything is reserved, PharmTrack asks CliniTrack where each line stands with billing (`billing/`). What is
+not paid or covered needs a reason or is refused, by the facility's rule. The check is kept (`BillingCheck`) and goes
+to CliniTrack with `dispense.completed`. Over-the-counter sales (`otc/`) are billed in CliniTrack first, then become a
+prescription here with `channel` OTC and go through the same verification, dispensing, return and cancelling.
+See [clinitrack-synergyone.md](api/clinitrack-synergyone.md#billing-before-dispensing-and-over-the-counter-sales).
+
 ### Refills and SMS
 
 ```mermaid

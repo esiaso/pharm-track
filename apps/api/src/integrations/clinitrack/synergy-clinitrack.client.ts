@@ -4,12 +4,27 @@ import { ClinitrackClient } from '../clinitrack.client';
 import { connection } from '../connectors/settings';
 import { callJson, IntegrationError } from '../http';
 import { allergyResource, OutgoingAllergy } from './allergy-messages';
+import { ClinitrackBillingCalls, type SaleRequest } from './billing-calls';
 import { adverseEventResource, dispensedResource, envelope, notDispensedResource, returnedResource, SynergyEnvelope } from './fhir-messages';
 
 /** Events of PharmTrack's own contract that CliniTrack's companion protocol has no message for. */
 export const NOT_IN_COMPANION_PROTOCOL = ['prescription.accepted', 'drug.upserted', 'price.updated', 'report.submitted'];
 
 type Line = { dispenseLineId: string; quantity: number; batchNumber: string; expiryDate: string; hptCode: string; atcCode: string; genericName?: string; strength?: string };
+
+/** The billing check of a dispense, as it goes with dispense.completed. */
+export interface BillingCheckPayload {
+  checkedAt: string;
+  checkedBy: string;
+  reason: string | null;
+  items: { ref: string; state: string; clear: boolean }[];
+}
+
+/** What the pharmacist confirmed for one line. The reason goes only with the lines that needed it. */
+function confirmationFor(check: BillingCheckPayload | undefined, ref: string) {
+  const line = check?.items.find((i) => i.ref === ref);
+  return check && line ? { state: line.state, checkedAt: check.checkedAt, checkedBy: check.checkedBy, reason: line.clear ? undefined : (check.reason ?? undefined) } : undefined;
+}
 
 /**
  * PharmTrack's outbox events, sent to CliniTrack as CliniTrack expects them
@@ -29,9 +44,20 @@ type Line = { dispenseLineId: string; quantity: number; batchNumber: string; exp
 @Injectable()
 export class SynergyClinitrackClient extends ClinitrackClient {
   private readonly log = new Logger('CliniTrack');
+  private readonly calls = new ClinitrackBillingCalls('/integration/inbound/pharmtrack');
 
   constructor(private readonly prisma: PrismaService) {
     super();
+  }
+
+  billing(refs: string[]) {
+    return this.calls.billing(refs);
+  }
+  customers(facilityCode: string, q: string) {
+    return this.calls.customers(facilityCode, q);
+  }
+  sell(sale: SaleRequest) {
+    return this.calls.sell(sale);
   }
 
   async deliverEvent(type: string, payload: unknown, idempotencyKey: string): Promise<{ reference?: string } | void> {
@@ -117,6 +143,7 @@ export class SynergyClinitrackClient extends ClinitrackClient {
         medication: { hptCode: first.hptCode, atcCode: first.atcCode, name: [first.genericName, first.strength].filter(Boolean).join(' ') || undefined },
         note: others.length ? `Also from batch ${others.join(', ')}` : undefined,
         refill,
+        billing: confirmationFor(p.billingCheck as BillingCheckPayload | undefined, g.ref),
       }),
       p,
     );

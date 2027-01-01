@@ -124,6 +124,8 @@ model Drug {
   unitOfIssue         String // e.g. TABLET, BOTTLE, VIAL
   controlledSchedule  ControlledSchedule            @default(NONE)
   formularyStatus     FormularyStatus               @default(ACTIVE)
+  /// May be sold over the counter, without a prescription.
+  overTheCounter      Boolean                       @default(false)
   pregnancyRisk       ReproductiveRisk              @default(UNKNOWN)
   lactationRisk       ReproductiveRisk              @default(UNKNOWN)
   substitutionGroupId String?
@@ -646,22 +648,29 @@ enum PpbReportStatus {
 // ─────────────────────────────────────────────────────────────────────────────
 
 model Prescription {
-  id               String             @id @default(uuid())
+  id               String              @id @default(uuid())
   /// CliniTrack's prescription id. Unique so re-delivery is idempotent.
-  externalId       String             @unique
+  externalId       String              @unique
   patientId        String
   encounterId      String
   prescriberId     String
   facilityId       String
   storeId          String
-  status           PrescriptionStatus @default(SIGNED)
+  status           PrescriptionStatus  @default(SIGNED)
   signedAt         DateTime
-  receivedAt       DateTime           @default(now())
+  receivedAt       DateTime            @default(now())
   /// Patient context sent with the prescription and used for safety checks.
   clinicalContext  Json?
   /// The Marezi eQMS token the patient held when the prescription was sent (CliniTrack's `queue`), if any.
   queueTokenId     Int?
   queueTokenNumber String?
+  /// OTC: sold over the counter by prescriberId, and billed in CliniTrack before it is dispensed.
+  channel          PrescriptionChannel @default(PRESCRIBED)
+  /// OTC: the id the sale was started with, so a retry never sells twice.
+  saleId           String?             @unique
+  /// OTC: CliniTrack's order number and the customer's ticket at the cashier.
+  orderNumber      String?
+  cashierTicket    String?
   items            PrescriptionItem[]
   dispenseOrders   DispenseOrder[]
 
@@ -669,6 +678,11 @@ model Prescription {
   @@index([facilityId, status])
   @@index([signedAt])
   @@index([queueTokenId])
+}
+
+enum PrescriptionChannel {
+  PRESCRIBED
+  OTC
 }
 
 enum PrescriptionStatus {
@@ -777,6 +791,7 @@ model DispenseOrder {
   createdAt        DateTime         @default(now())
   updatedAt        DateTime         @updatedAt
   lines            DispenseLine[]
+  billingChecks    BillingCheck[]
 
   /// fillSequence counts fills of one item (0 is the initial fill), so it is not
   /// unique per prescription: two medicines on refill both have a fill 1, and a
@@ -784,6 +799,32 @@ model DispenseOrder {
   @@index([prescriptionId])
   @@index([refillScheduleId])
   @@index([storeId, status, priority])
+}
+
+/// What CliniTrack said of the bill each time medicines were handed over, and who went ahead on it.
+/// CliniTrack gets the same with the dispense (Billing > Pharmacy billing there).
+model BillingCheck {
+  id              String         @id @default(uuid())
+  dispenseOrderId String
+  dispenseOrder   DispenseOrder  @relation(fields: [dispenseOrderId], references: [id])
+  outcome         BillingOutcome
+  /// Each line handed over: [{ prescriptionItemId, ref, state, clear, message, dueKes, receipts }].
+  items           Json
+  /// Why it was handed over although the billing was not clear.
+  reason          String?
+  checkedBy       String
+  checkedByName   String?
+  checkedAt       DateTime       @default(now())
+
+  @@index([dispenseOrderId])
+  @@index([checkedAt])
+}
+
+enum BillingOutcome {
+  CLEAR
+  NOT_CLEAR
+  /// CliniTrack did not answer.
+  UNKNOWN
 }
 
 enum DispenseKind {
@@ -944,7 +985,18 @@ model FacilityProfile {
   allowHardStopOverride Boolean        @default(false)
   /// How severe an allergy alert is (DSS): CONFIRMED_SEVERE blocks only a confirmed severe allergy; ANY_MATCH blocks every same-drug or same-class match.
   allergyGrading        AllergyGrading @default(CONFIRMED_SEVERE)
+  /// What happens when CliniTrack says a prescription's billing is not clear.
+  billingRule           BillingRule    @default(REQUIRE_REASON)
   updatedAt             DateTime       @updatedAt
+}
+
+enum BillingRule {
+  /// Dispense only with a reason, which CliniTrack keeps.
+  REQUIRE_REASON
+  /// Do not dispense until the bill is clear. Urgent (STAT) orders, and a CliniTrack that does not answer, need a reason.
+  BLOCK
+  /// Show the bill, and never stop.
+  SHOW
 }
 
 enum AllergyGrading {

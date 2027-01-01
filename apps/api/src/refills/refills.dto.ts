@@ -22,6 +22,8 @@ export class FacilityProfileDto {
   @IsOptional() @IsBoolean() allowHardStopOverride?: boolean;
   /** How severe an allergy alert is: CONFIRMED_SEVERE (default) blocks only a confirmed severe allergy; ANY_MATCH blocks every same-drug or same-class match. */
   @IsOptional() @IsIn(['CONFIRMED_SEVERE', 'ANY_MATCH']) allergyGrading?: 'CONFIRMED_SEVERE' | 'ANY_MATCH';
+  /** When CliniTrack does not show a prescription's billing as clear: REQUIRE_REASON (default), BLOCK, or SHOW it only. */
+  @IsOptional() @IsIn(['REQUIRE_REASON', 'BLOCK', 'SHOW']) billingRule?: 'REQUIRE_REASON' | 'BLOCK' | 'SHOW';
 }
 
 export class SmsTemplateDto {

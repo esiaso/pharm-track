@@ -6,6 +6,7 @@ import { AuditModule } from './common/audit.service';
 import { RolesGuard } from './common/auth';
 import { IdempotencyInterceptor } from './common/idempotency.interceptor';
 import { DispensingModule } from './dispensing/dispensing.module';
+import { OtcModule } from './otc/otc.module';
 import { FormularyModule } from './formulary/formulary.module';
 import { IntegrationsModule } from './integrations/integrations.module';
 import { ClinitrackModule } from './integrations/clinitrack/clinitrack.module';
@@ -64,6 +65,7 @@ class HealthController {
     ClinitrackModule,
     RefillsModule,
     DispensingModule,
+    OtcModule,
     ReportsModule,
     FhirModule,
     PrivacyModule,

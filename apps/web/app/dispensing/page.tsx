@@ -49,8 +49,8 @@ export default function DispensingQueue() {
               <tr key={o.id} className="clickable" onClick={() => router.push(`/dispensing/${o.id}`)}>
                 <td><Badge value={o.priority} /></td>
                 <td><a href={`/dispensing/${o.id}`} onClick={(e) => e.preventDefault()}>{patientTitle(o.prescription)}</a>{o.prescription.queueTokenNumber && <span className="token-chip" title="Marezi token">{o.prescription.queueTokenNumber}</span>}<FileNumber patient={o.prescription.patient} /></td>
-                <td className="mono">{o.prescription.externalId}</td>
-                <td>{o.kind === 'REFILL' ? `Refill ${o.fillSequence}` : 'First fill'}</td>
+                <td className="mono">{o.prescription.channel === 'OTC' ? <>{o.prescription.orderNumber} <span className="badge info">Over the counter</span></> : o.prescription.externalId}</td>
+                <td>{o.kind === 'REFILL' ? `Refill ${o.fillSequence}` : o.prescription.channel === 'OTC' ? 'Sale' : 'First fill'}</td>
                 <td>{o.prescription.prescriberId}</td>
                 <td><Badge value={o.status} /></td>
                 <td>{dateTime(o.createdAt)}</td>

@@ -23,6 +23,8 @@ export class DispenseDto {
   @IsArray() @ArrayMinSize(1) @ValidateNested({ each: true }) @Type(() => DispenseLineRequestDto) lines: DispenseLineRequestDto[];
   /** Price list CliniTrack should bill against (e.g. SHA). Defaults to DEFAULT. */
   @IsOptional() @IsString() priceListCode?: string;
+  /** Why it is handed over although CliniTrack does not show the billing as clear. CliniTrack keeps it with the bill. */
+  @IsOptional() @IsString() @MinLength(5) @MaxLength(300) billingReason?: string;
 }
 
 export class ReturnDto {

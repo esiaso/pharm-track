@@ -3,6 +3,7 @@ import { BadRequestException, ConflictException, Injectable, Logger, NotFoundExc
 import { DispenseStatus, Drug, Prisma, PrescriptionItem } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 import { Actor, assertFacilityAllowed } from '../common/auth';
+import { BillingService } from '../billing/billing.service';
 import { AuditService } from '../common/audit.service';
 import { SafetyBlockedException } from '../common/errors';
 import { normaliseHpt } from '../domain/codes';
@@ -61,6 +62,7 @@ export class DispensingService {
     private readonly notifications: NotificationsService,
     private readonly integrations: IntegrationsService,
     private readonly patients: PatientsService,
+    private readonly billing: BillingService,
   ) {}
 
   /** Dispensing queue for a pharmacy store: STAT first, then oldest. */
@@ -68,7 +70,7 @@ export class DispensingService {
     return this.prisma.dispenseOrder.findMany({
       where: { storeId, status: { in: statuses ?? ['PENDING', 'IN_VERIFICATION', 'VERIFIED', 'PARTIALLY_DISPENSED'] } },
       orderBy: [{ priority: 'asc' }, { createdAt: 'asc' }],
-      include: { prescription: { select: { patientId: true, externalId: true, prescriberId: true, queueTokenNumber: true } } },
+      include: { prescription: { select: { patientId: true, externalId: true, prescriberId: true, queueTokenNumber: true, channel: true, orderNumber: true } } },
       take: 200,
     });
   }
@@ -80,6 +82,7 @@ export class DispensingService {
         prescription: { include: { items: { include: { drug: true, safetyAlerts: true } } } },
         refillSchedule: true,
         lines: { include: { controlledEntry: true } },
+        billingChecks: { orderBy: { checkedAt: 'asc' } },
       },
     });
     if (!order) throw new NotFoundException(`Dispense order ${id} not found.`);
@@ -210,8 +213,16 @@ export class DispensingService {
     return { storeId: order.storeId, checkedAt: new Date().toISOString(), items };
   }
 
+  /** Where what is left to dispense stands with billing in CliniTrack, as it is now. Nothing is recorded. */
+  async billingForOrder(id: string, actor: Actor) {
+    const order = await this.get(id);
+    assertFacilityAllowed(actor, { query: { facilityId: order.facilityId } });
+    const open = this.itemsForOrder(order).filter((i) => num(i.quantity)! - this.dispensedInOrder(order.lines, i.id) > 0);
+    return this.billing.check(order, open);
+  }
+
   /**
-   * Dispenses (fully or partly). For each line: pick batches FEFO from SupplyTrack,
+   * Dispenses (fully or partly). The bill is checked in CliniTrack first. For each line: pick batches FEFO from SupplyTrack,
    * reserve them, then in one transaction record the lines and queue the stock
    * deduction (SupplyTrack) and the billable items (CliniTrack) on the outbox.
    */
@@ -222,6 +233,9 @@ export class DispensingService {
     }
     const items = this.itemsForOrder(order);
     const rx = order.prescription;
+    for (const req of dto.lines) if (!items.some((i) => i.id === req.prescriptionItemId)) throw new BadRequestException(`Item ${req.prescriptionItemId} is not part of this order.`);
+    // Before any stock is taken. What was checked is kept with the order and goes to CliniTrack with the dispense.
+    const billing = await this.billing.assertCleared(order, items.filter((i) => dto.lines.some((l) => l.prescriptionItemId === i.id)), dto.billingReason);
 
     type Planned = {
       item: Item;
@@ -235,10 +249,13 @@ export class DispensingService {
     const planned: Planned[] = [];
     try {
       for (const [idx, req] of dto.lines.entries()) {
-        const item = items.find((i) => i.id === req.prescriptionItemId);
-        if (!item) throw new BadRequestException(`Item ${req.prescriptionItemId} is not part of this order.`);
+        const item = items.find((i) => i.id === req.prescriptionItemId)!;
         const remaining = num(item.quantity)! - this.dispensedInOrder(order.lines, item.id);
         if (req.quantity > remaining) throw new BadRequestException(`Only ${remaining} left to dispense for ${item.drug.genericName}.`);
+        // The customer has paid for all of it, and CliniTrack would credit the rest.
+        const wholeOnly = rx.channel === 'OTC';
+        if (wholeOnly && req.quantity < remaining) throw new BadRequestException(`${item.drug.genericName} was sold over the counter and is paid for: hand over all ${remaining}, or cancel the sale.`);
+        if (wholeOnly && req.substituteHptCode) throw new BadRequestException('The customer paid for this medicine: cancel the sale and sell the other one instead.');
         const drug = await this.resolveDrug(item, req);
         if (drug.controlledSchedule !== 'NONE') {
           if (!req.witnessedBy) throw new BadRequestException(`${drug.genericName} is a controlled drug and needs a witness.`);
@@ -247,6 +264,7 @@ export class DispensingService {
         const batches = await this.availableBatches(order.storeId, drug.hptCode, planned.map((p) => p.reservationId));
         const fefo = allocateFefo(batches, req.quantity, { minDaysToExpiry: item.durationDays });
         if (fefo.allocated === 0) throw new ConflictException(`${drug.genericName} (${drug.hptCode}) is out of stock in store ${order.storeId}.`);
+        if (wholeOnly && fefo.allocated < req.quantity) throw new ConflictException(`Only ${fefo.allocated} of ${drug.genericName} can be dispensed now, and ${req.quantity} were sold. Add stock first, or cancel the sale.`);
         const reservation = await this.supply.reserve({
           storeId: order.storeId,
           hptCode: drug.hptCode,
@@ -324,6 +342,7 @@ export class DispensingService {
 
         // Billable items to CliniTrack (initial fills and refills alike).
         const eventId = randomUUID();
+        const billingCheck = await this.billing.record(tx, order.id, billing, dto.billingReason, actor);
         await this.outbox.enqueue(tx, 'CLINITRACK', 'dispense.completed', `dispense.completed:${eventId}`, {
           dispenseEventId: eventId,
           dispenseOrderId: order.id,
@@ -338,6 +357,7 @@ export class DispensingService {
           priceListCode: dto.priceListCode ?? 'DEFAULT',
           dispensedAt: dispensedAt.toISOString(),
           dispensedBy: actor.id,
+          ...(billingCheck ? { billingCheck } : {}),
           lines: created.map((c) => ({
             dispenseLineId: c.id,
             hptCode: c.p.drug.hptCode,
@@ -373,6 +393,8 @@ export class DispensingService {
         await this.audit.log(tx, actor, 'dispense.dispense', 'DispenseOrder', order.id, undefined, {
           lines: created.map((c) => ({ id: c.id, hpt: c.p.drug.hptCode, qty: c.quantity, batch: c.batchNumber })),
           status,
+          billing: billing.outcome,
+          ...(billingCheck?.reason ? { billingReason: billingCheck.reason } : {}),
         });
       });
     } catch (e) {

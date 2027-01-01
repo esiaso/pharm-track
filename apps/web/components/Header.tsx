@@ -7,7 +7,7 @@ import { api } from '../lib/api';
 import type { Patient } from '../lib/types';
 import { hasRole, roleName, ROLES, Session, useSession } from '../lib/session';
 import {
-  IconBook, IconBox, IconBuilding, IconChart, IconChevronDown, IconClose, IconFlask, IconHome, IconMenu, IconMoon, IconPanel, IconPill,
+  IconBook, IconBox, IconBuilding, IconCash, IconChart, IconChevronDown, IconClose, IconFlask, IconHome, IconMenu, IconMoon, IconPanel, IconPill,
   IconPlug, IconRepeat, IconReturn, IconSearch, IconSettings, IconShield, IconSun, IconUsers, Logo,
 } from './Icons';
 import { patientLine, patientTitle } from './PatientName';
@@ -24,6 +24,7 @@ const NAV: NavGroup[] = [
     items: [
       { href: '/', label: 'Overview', icon: IconHome },
       { href: '/dispensing', label: 'Dispensing', icon: IconPill },
+      { href: '/otc', label: 'Over the counter', icon: IconCash, roles: ['PHARMACIST', 'PHARMACY_TECHNICIAN'] },
       { href: '/refills', label: 'Refills', icon: IconRepeat },
       { href: '/returns', label: 'Ward returns', icon: IconReturn, roles: ['PHARMACIST'] },
       { href: '/stock', label: 'Add stock', icon: IconBox, roles: ['PHARMACIST'] },

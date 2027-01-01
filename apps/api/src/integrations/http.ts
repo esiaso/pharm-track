@@ -6,7 +6,7 @@ export class IntegrationError extends Error {
     /** False for 4xx responses that will never succeed on retry. */
     readonly retryable = true,
     /** The error the other system sent, when it was JSON. */
-    readonly body?: { message?: string | string[]; code?: string; candidates?: unknown },
+    readonly body?: { message?: string | string[]; code?: string; candidates?: unknown; duplicates?: unknown; patientId?: unknown },
   ) {
     super(message);
   }
