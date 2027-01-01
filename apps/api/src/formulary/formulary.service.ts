@@ -5,7 +5,10 @@ import { AuditService } from '../common/audit.service';
 import { atcHierarchy, atcLevel, atcParent, isValidAtc, isValidHptFormat, normaliseAtc, normaliseHpt } from '../domain/codes';
 import { OutboxService } from '../integrations/outbox.service';
 import { PrismaService, Tx } from '../prisma/prisma.service';
-import { CreateDrugDto, FacilityFormularyDto, ImportAtcDto, ImportHptDto, SearchDrugsQuery, SetPriceDto, UpdateDrugDto } from './formulary.dto';
+import { CreateDrugDto, FacilityFormularyDto, ImportAtcDto, ImportHptDto, SearchAtcQuery, SearchDrugsQuery, SetPriceDto, UpdateDrugDto } from './formulary.dto';
+
+/** The SupplyTrack items that are a drug. */
+const INTERNAL = { where: { listed: true }, select: { internalCode: true }, orderBy: { internalCode: 'asc' } } satisfies Prisma.Drug$formularyItemsArgs;
 
 @Injectable()
 export class FormularyService {
@@ -58,18 +61,35 @@ export class FormularyService {
   async getByHpt(hptCode: string) {
     const drug = await this.prisma.drug.findUnique({
       where: { hptCode: normaliseHpt(hptCode) },
-      include: { atc: true, substitutionGroup: true },
+      include: { atc: true, substitutionGroup: true, formularyItems: INTERNAL },
     });
     if (!drug) throw new NotFoundException(`No drug with HPT code ${hptCode}.`);
-    return { ...drug, atcHierarchy: atcHierarchy(drug.atcCode) };
+    const { formularyItems, ...rest } = drug;
+    return { ...rest, internalCodes: formularyItems.map((i) => i.internalCode), atcHierarchy: atcHierarchy(drug.atcCode) };
   }
 
   versions(id: string) {
     return this.prisma.drugVersion.findMany({ where: { drugId: id }, orderBy: { version: 'desc' } });
   }
 
+  /** The loaded WHO ATC codes, classes first, to pick one on a form. Retired codes are left out. */
+  searchAtc({ q, level }: SearchAtcQuery) {
+    const words = q.trim().split(/\s+/).filter(Boolean).slice(0, 8);
+    if (!words.length) return [];
+    return this.prisma.atcCode.findMany({
+      where: {
+        retiredInRelease: null,
+        level,
+        OR: [{ code: { startsWith: q.trim().toUpperCase() } }, { AND: words.map((w) => ({ name: { contains: w, mode: 'insensitive' as const } })) }],
+      },
+      select: { code: true, name: true, level: true },
+      orderBy: [{ level: 'asc' }, { code: 'asc' }],
+      take: 20,
+    });
+  }
+
   /**
-   * Search by generic or brand name, ATC code / class prefix, or HPT code.
+   * Search by generic or brand name, ATC code / class prefix, HPT code, or internal code (SupplyTrack's item code).
    * When facilityId is given, the facility's own formulary status is returned too.
    */
   async search(q: SearchDrugsQuery) {
@@ -83,7 +103,8 @@ export class FormularyService {
               { genericName: { contains: term, mode: 'insensitive' } },
               { brandNames: { has: term } },
               ...(atcLevel(upper) !== null ? [{ atcCode: { startsWith: upper } }] : []),
-              { hptCode: upper },
+              { hptCode: { startsWith: upper } },
+              { formularyItems: { some: { listed: true, OR: [{ internalCode: { equals: term, mode: 'insensitive' } }, { brandName: { contains: term, mode: 'insensitive' } }] } } },
               { atc: { name: { contains: term, mode: 'insensitive' } } },
             ],
           }
@@ -93,13 +114,15 @@ export class FormularyService {
       where,
       take: Math.min(q.limit ?? 25, 100),
       orderBy: { genericName: 'asc' },
-      include: q.facilityId ? { facilityEntries: { where: { facilityId: q.facilityId } } } : undefined,
+      include: { formularyItems: INTERNAL, ...(q.facilityId ? { facilityEntries: { where: { facilityId: q.facilityId } } } : {}) },
     });
-    return drugs.map((d) => {
+    return drugs.map(({ formularyItems, ...d }) => {
       const entry = (d as Drug & { facilityEntries?: { status: string; approvalRequiredBy: string | null }[] }).facilityEntries?.[0];
       return {
         ...d,
         facilityEntries: undefined,
+        /** SupplyTrack's item codes of this drug. */
+        internalCodes: formularyItems.map((i) => i.internalCode),
         facilityStatus: entry?.status ?? null,
         approvalRequiredBy: entry?.approvalRequiredBy ?? null,
       };

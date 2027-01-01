@@ -43,6 +43,12 @@ In **PharmTrack**, under Administration > Connectors ([CONNECTORS.md](../CONNECT
 | Add stock (at once, not the outbox) | `POST /integration/hmis/receipts` `{ reference, storeCode, item, itemCode?, batchNumber, expiryDate, quantity, unitCost?, source, addedBy, witnessName? }`: a posted stock receipt in SupplyTrack. Only for stock that did not come on a SupplyTrack delivery or transfer, which SupplyTrack counts itself. Without a cost SupplyTrack keeps the current one. SupplyTrack's refusals (expiry date that differs, batch on hold, store being counted) are shown to the pharmacist. After a lost answer the same reference is sent again, so it is added once. |
 | Stock-out report | Not sent: SupplyTrack works stock-outs out from its own stock and pushes `stock.out`. The outbox entry completes with nothing sent; the report stays in PharmTrack (screen and CSV). |
 
+## Items for the formulary
+
+`GET /integration/hmis/items?page=&pageSize=` lists the pharmaceutical items with their generic, and an HPT code where
+SupplyTrack maps one. The service user needs `catalog.read`, which the HMIS (integration) role has.
+See [FORMULARY.md](../FORMULARY.md).
+
 ## Events from SupplyTrack
 
 With `PHARMTRACK_BASE_URL` (this API, e.g. `https://pharmtrack/api/v1`) and

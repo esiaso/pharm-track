@@ -10,6 +10,9 @@ import {
   IsOptional,
   IsPositive,
   IsString,
+  Max,
+  MaxLength,
+  Min,
   MinLength,
   ValidateNested,
 } from 'class-validator';
@@ -34,6 +37,13 @@ export enum ReproductiveRiskDto {
   CAUTION = 'CAUTION',
   AVOID = 'AVOID',
   CONTRAINDICATED = 'CONTRAINDICATED',
+}
+
+export class SearchAtcQuery {
+  /** Words of the name, or the start of a code. */
+  @IsString() @MaxLength(100) q: string;
+  /** 1 to 5: only codes of this level. 5 is a substance, the levels above it are classes. */
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(5) level?: number;
 }
 
 export class CreateDrugDto {

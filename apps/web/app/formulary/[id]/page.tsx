@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
+import { CodeLookup } from '../../../components/CodeLookup';
 import { Badge, Dl, Empty, ErrorBox, Field } from '../../../components/ui';
 import { api, useApi } from '../../../lib/api';
 import { date, dateTime, label, n } from '../../../lib/format';
@@ -53,6 +54,7 @@ export default function DrugPage() {
       <div className="card">
         <Dl
           items={[
+            ['Internal code (SupplyTrack)', <span key="i" className="mono">{d.internalCodes?.join(', ') || '–'}</span>],
             ['PPB HPT code', <span key="h" className="mono">{d.hptCode}</span>],
             ['WHO ATC code', <span key="a" className="mono">{d.atcCode}</span>],
             ['ATC hierarchy', <span key="ah" className="mono small">{d.atcHierarchy.join(' › ')}</span>],
@@ -76,6 +78,7 @@ export default function DrugPage() {
               e.preventDefault();
               const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
               void save(`/formulary/drugs/${id}`, {
+                atcCode: f.atcCode.trim().toUpperCase() === d.atcCode ? undefined : f.atcCode.trim(),
                 formularyStatus: f.formularyStatus,
                 pregnancyRisk: f.pregnancyRisk,
                 lactationRisk: f.lactationRisk,
@@ -85,6 +88,7 @@ export default function DrugPage() {
             }}
           >
             <h3>Edit drug</h3>
+            <CodeLookup key={d.atcCode} kind="atc-substance" label="WHO ATC code" name="atcCode" defaultValue={d.atcCode} required />
             <Field label="Suite status">
               <select name="formularyStatus" defaultValue={d.formularyStatus}>{STATUSES.map((s) => <option key={s} value={s}>{label(s)}</option>)}</select>
             </Field>

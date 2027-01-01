@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, Patch, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Actor, CurrentActor, Role, Roles } from '../common/auth';
-import { CreateDrugDto, FacilityFormularyDto, ImportAtcDto, ImportHptDto, SearchDrugsQuery, SetPriceDto, UpdateDrugDto } from './formulary.dto';
+import { CreateDrugDto, FacilityFormularyDto, ImportAtcDto, ImportHptDto, SearchAtcQuery, SearchDrugsQuery, SetPriceDto, UpdateDrugDto } from './formulary.dto';
 import { FormularyService } from './formulary.service';
 
 const READERS = [Role.PRESCRIBER, Role.PHARMACIST, Role.PHARMACY_TECHNICIAN, Role.STORE_KEEPER, Role.SYSTEM];
@@ -15,6 +15,12 @@ export class FormularyController {
   @Roles(...READERS)
   search(@Query() q: SearchDrugsQuery) {
     return this.service.search(q);
+  }
+
+  @Get('atc')
+  @Roles(...READERS)
+  searchAtc(@Query() q: SearchAtcQuery) {
+    return this.service.searchAtc(q);
   }
 
   @Get('drugs/by-hpt/:hptCode')

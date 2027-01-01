@@ -69,6 +69,11 @@ is the outbox key plus the order item id, so a retry is a duplicate to CliniTrac
 | `allergy.recorded` | `allergy.recorded`: an allergy recorded in PharmTrack, or a change made here to any allergy, CliniTrack's included. Only for a patient CliniTrack has sent an order for |
 | `prescription.accepted`, `drug.upserted`, `price.updated`, `report.submitted` | not sent: CliniTrack has no message for them (marked delivered) |
 
+## Medicines for the formulary
+
+`GET {CLINITRACK_BASE_URL}/integration/inbound/pharmtrack/medicines`, with the same token, lists CliniTrack's medicines
+with their HPT and ATC codes and the SupplyTrack item linked at the Check Point. See [FORMULARY.md](../FORMULARY.md).
+
 ## Allergies
 
 Both systems keep the list, and a change in either reaches the other.
